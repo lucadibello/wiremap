@@ -11,6 +11,7 @@ import { ChakraProvider } from "@chakra-ui/provider"
 import { theme } from "@chakra-ui/react"
 import Homepage from "./pages/homepage"
 import InspectPage from "./pages/inspect"
+import LoginPage from "./pages/login"
 
 const container = document.getElementById("root")
 if (!container) throw new Error('Failed to find the root element');
@@ -24,6 +25,10 @@ const router = createBrowserRouter([
   {
     path: "/inspect",
     element: <InspectPage />,
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
   }
 ])
 
