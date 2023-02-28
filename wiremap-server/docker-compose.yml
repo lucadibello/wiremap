@@ -10,3 +10,14 @@ services:
       POSTGRES_DB: wiremap
     ports:
       - "5432:5432"
+  keycloak:
+    build:
+        context: ./keycloak
+        dockerfile: Dockerfile
+    ports:
+        - "8081:8080"
+    depends_on:
+        - postgres
+    volumes:
+      - ./keycloak:/opt/keycloak/conf
+
