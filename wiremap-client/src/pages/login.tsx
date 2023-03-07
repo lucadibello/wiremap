@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FormControl,
   FormLabel,
@@ -19,6 +19,7 @@ import {
   LockIcon,
   EmailIcon,
 } from "@chakra-ui/icons";
+import axios from "axios";
 
 import { SubmitHandler, useForm } from "react-hook-form";
 
@@ -34,7 +35,22 @@ const LoginPage = () => {
     watch,
     formState: { errors },
   } = useForm<Inputs>();
-  const onSubmit: SubmitHandler<Inputs> = (data) => console.log(data);
+
+  const [error, setError] = useState(null);
+
+  const onSubmit: SubmitHandler<Inputs> = async (data) => {
+    const { username, password } = data;
+    try {
+      await axios
+        .post("http://localhost:3000/login", {
+          username,
+          password,
+        })
+        .then(function (response) {
+          console.log(response);
+        });
+    } catch (err) {}
+  };
 
   console.log(watch("username")); // watch input value by passing the name of it
 
@@ -52,6 +68,13 @@ const LoginPage = () => {
       <Heading as="h1" mb="2rem" textAlign="center" color="primary.500">
         Login
       </Heading>
+
+      {error && (
+        <Box mb="2rem" border="2px solid red" p="2rem" rounded="lg">
+          <WarningIcon />
+          <span>{error}</span>
+        </Box>
+      )}
 
       <Image
         marginEnd="0px"
