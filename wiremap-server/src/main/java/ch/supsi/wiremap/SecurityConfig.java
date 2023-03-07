@@ -37,6 +37,7 @@ public class SecurityConfig {
         // Setup authorization
         http.authorizeHttpRequests()
             .requestMatchers("/").permitAll()
+            .requestMatchers("/pcap").permitAll()
             .anyRequest().authenticated();
 
         // Setup session management

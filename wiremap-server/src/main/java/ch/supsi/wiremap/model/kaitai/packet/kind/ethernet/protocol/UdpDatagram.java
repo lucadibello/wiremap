@@ -1,4 +1,4 @@
-package ch.supsi.wiremap.model.kaitai;
+package ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.protocol;
 
 import io.kaitai.struct.ByteBufferKaitaiStream;
 import io.kaitai.struct.KaitaiStruct;

@@ -1,5 +1,10 @@
-package ch.supsi.wiremap.model.kaitai;
+package ch.supsi.wiremap.model.kaitai.packet.kind;
 
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv4Packet;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv6Packet;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.protocol.IcmpPacket;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.protocol.TcpSegment;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.protocol.UdpDatagram;
 import io.kaitai.struct.ByteBufferKaitaiStream;
 import io.kaitai.struct.KaitaiStruct;
 import io.kaitai.struct.KaitaiStream;

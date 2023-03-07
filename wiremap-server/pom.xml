@@ -75,6 +75,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
 		</dependency>
+
+		<!-- Kaitai Struct Runtime -->
+		<dependency>
+			<groupId>io.kaitai</groupId>
+			<artifactId>kaitai-struct-runtime</artifactId>
+			<version>0.10</version>
+		</dependency>
 	</dependencies>
 
 	<build>

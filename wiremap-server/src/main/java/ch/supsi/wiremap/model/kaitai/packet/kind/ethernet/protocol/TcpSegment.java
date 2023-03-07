@@ -1,4 +1,4 @@
-package ch.supsi.wiremap.model.kaitai;
+package ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.protocol;
 
 import io.kaitai.struct.ByteBufferKaitaiStream;
 import io.kaitai.struct.KaitaiStruct;
@@ -53,7 +53,7 @@ public class TcpSegment extends KaitaiStruct {
     private int checksum;
     private int urgentPointer;
     private byte[] body;
-    private TcpSegment _root;
+    private final TcpSegment _root;
     private KaitaiStruct _parent;
     public int srcPort() { return srcPort; }
     public int dstPort() { return dstPort; }
