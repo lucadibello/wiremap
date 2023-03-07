@@ -32,7 +32,9 @@ const Navbar = ({ links }: NavbarProps) => {
   return (
     <Box bg={bg} mb="4">
       <Box maxW="6xl" mx="auto" px={{ base: "6", md: "8" }}>
-        <div style={{ display: "flex", alignItems: "center" }}>
+        <div
+          style={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}
+        >
           {links.map((link) => (
             <Button key={link.label} colorScheme="teal" variant="ghost">
               <Link to={link.to}>{link.label}</Link>
@@ -45,6 +47,8 @@ const Navbar = ({ links }: NavbarProps) => {
             rightIcon={<ArrowForwardIcon />}
             colorScheme="teal"
             variant="outline"
+            as={Link}
+            to="/call-us"
           >
             Call us
           </Button>

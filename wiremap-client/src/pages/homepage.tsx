@@ -33,8 +33,8 @@ import ScatterChartGraph from "../components/scatterchartgraph";
 
 const links = [
   { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
+  { label: "Documentation", to: "/documentation" },
+  { label: "Settings", to: "/settings" },
 ];
 
 const Homepage = () => (
