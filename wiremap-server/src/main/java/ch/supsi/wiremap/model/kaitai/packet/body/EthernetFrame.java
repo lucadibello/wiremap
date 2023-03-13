@@ -1,7 +1,7 @@
 package ch.supsi.wiremap.model.kaitai.packet.body;
 
-import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv4Packet;
-import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv6Packet;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv4Payload;
+import ch.supsi.wiremap.model.kaitai.packet.kind.ethernet.Ipv6Payload;
 import io.kaitai.struct.ByteBufferKaitaiStream;
 import io.kaitai.struct.KaitaiStruct;
 import io.kaitai.struct.KaitaiStream;
@@ -22,25 +22,34 @@ public class EthernetFrame extends KaitaiStruct implements BasePacket {
     }
 
     public enum EtherTypeEnum {
-        IPV4(2048),
-        X_75_INTERNET(2049),
-        NBS_INTERNET(2050),
-        ECMA_INTERNET(2051),
-        CHAOSNET(2052),
-        X_25_LEVEL_3(2053),
-        ARP(2054),
-        IEEE_802_1Q_TPID(33024),
-        IPV6(34525);
+        IPV4(2048, "IPv4"),
+        X_75_INTERNET(2049, "X.75 Internet"),
+        NBS_INTERNET(2050, "NBS Internet"),
+        ECMA_INTERNET(2051,  "ECMA Internet"),
+        CHAOSNET(2052, "CHAOSnet"),
+        X_25_LEVEL_3(2053, "X.25 Level 3"),
+        ARP(2054, "ARP"),
+        IEEE_802_1Q_TPID(33024, "IEEE 802.1Q TPID"),
+        IPV6(34525, "IPv6");
 
         private final long id;
-        EtherTypeEnum(long id) { this.id = id; }
+        private final String name;
+
+        EtherTypeEnum(long id, String name) { this.id = id; this.name = name; }
         public long id() { return id; }
+        public String getName() { return name; }
         private static final Map<Long, EtherTypeEnum> byId = new HashMap<Long, EtherTypeEnum>(9);
         static {
             for (EtherTypeEnum e : EtherTypeEnum.values())
                 byId.put(e.id(), e);
         }
         public static EtherTypeEnum byId(long id) { return byId.get(id); }
+        public static EtherTypeEnum byName(String name) {
+            for (EtherTypeEnum e : EtherTypeEnum.values())
+                if (e.getName().equals(name))
+                    return e;
+            return null;
+        }
     }
 
     public EthernetFrame(KaitaiStream _io) {
@@ -74,13 +83,13 @@ public class EthernetFrame extends KaitaiStruct implements BasePacket {
                     case IPV4: {
                         this._raw_body = this._io.readBytesFull();
                         KaitaiStream _io__raw_body = new ByteBufferKaitaiStream(_raw_body);
-                        this.body = new Ipv4Packet(_io__raw_body);
+                        this.body = new Ipv4Payload(_io__raw_body);
                         break;
                     }
                     case IPV6: {
                         this._raw_body = this._io.readBytesFull();
                         KaitaiStream _io__raw_body = new ByteBufferKaitaiStream(_raw_body);
-                        this.body = new Ipv6Packet(_io__raw_body);
+                        this.body = new Ipv6Payload(_io__raw_body);
                         break;
                     }
                     default: {
@@ -125,8 +134,8 @@ public class EthernetFrame extends KaitaiStruct implements BasePacket {
         private long priority;
         private boolean dropEligible;
         private long vlanId;
-        private EthernetFrame _root;
-        private EthernetFrame _parent;
+        private final EthernetFrame _root;
+        private final EthernetFrame _parent;
 
         /**
          * Priority Code Point (PCP) is used to specify priority for
@@ -169,8 +178,8 @@ public class EthernetFrame extends KaitaiStruct implements BasePacket {
     private TagControlInfo tci;
     private EtherTypeEnum etherType2;
     private Object body;
-    private EthernetFrame _root;
-    private KaitaiStruct _parent;
+    private final EthernetFrame _root;
+    private final KaitaiStruct _parent;
     private byte[] _raw_body;
 
     /**
@@ -189,7 +198,7 @@ public class EthernetFrame extends KaitaiStruct implements BasePacket {
     public EtherTypeEnum etherType1() { return etherType1; }
     public TagControlInfo tci() { return tci; }
     public EtherTypeEnum etherType2() { return etherType2; }
-    public Object body() { return body; }
+    public Object rawBody() { return body; }
     public EthernetFrame _root() { return _root; }
     public KaitaiStruct _parent() { return _parent; }
     public byte[] _raw_body() { return _raw_body; }
