@@ -1,16 +1,22 @@
 package ch.supsi.wiremap.model.report;
 
-import ch.supsi.wiremap.model.report.core.Host;
+import ch.supsi.wiremap.model.report.core.NetworkHost;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
 public class PcapReport {
-    private final HashMap<String, Host> hosts = new HashMap<>();
+
+    private Date startTime;
+
+    private Date endTime;
+
+    private final HashMap<String, NetworkHost> hosts = new HashMap<>();
     private final List<EasyPacket> invalidPackets = new LinkedList<>();
 
-    public List<Host> getHosts() {
+    public List<NetworkHost> getHosts() {
         return new LinkedList<>(hosts.values());
     }
 
@@ -28,12 +34,28 @@ public class PcapReport {
         // Otherwise, search for the host with the same IP address (source ip)
         // If not found, create a new host and add it to the list
         // Then add the packet to the host
-        Host host = hosts.get(packet.getSourceIpAddress().getAddressString());
-        if (host == null) {
-            host = new Host(packet.getSourceIpAddress());
-            hosts.put(packet.getSourceIpAddress().getAddressString(), host);
+        NetworkHost networkHost = hosts.get(packet.getSourceIpAddress().getAddressString());
+        if (networkHost == null) {
+            networkHost = new NetworkHost(packet.getSourceMacAddress(), packet.getSourceIpAddress());
+            hosts.put(packet.getSourceIpAddress().getAddressString(), networkHost);
         }
         // register packet
-        host.addPacket(packet);
+        networkHost.addPacket(packet);
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Date endTime) {
+        this.endTime = endTime;
     }
 }

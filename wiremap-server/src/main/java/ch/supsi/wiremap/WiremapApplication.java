@@ -1,5 +1,8 @@
 package ch.supsi.wiremap;
 
+import ch.supsi.wiremap.controller.core.PcapController;
+import ch.supsi.wiremap.controller.core.ReportController;
+import ch.supsi.wiremap.service.PcapService;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -17,5 +20,15 @@ public class WiremapApplication {
 	@Bean
 	public RestTemplate restTemplate() {
 		return new RestTemplate();
+	}
+
+	@Bean
+	public PcapController pcapService() {
+		return new PcapController();
+	}
+
+	@Bean
+	public ReportController reportController() {
+		return new ReportController();
 	}
 }

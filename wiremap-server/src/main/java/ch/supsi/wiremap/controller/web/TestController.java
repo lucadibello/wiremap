@@ -1,4 +1,4 @@
-package ch.supsi.wiremap.controller;
+package ch.supsi.wiremap.controller.web;
 
 // GraphQL controller
 
