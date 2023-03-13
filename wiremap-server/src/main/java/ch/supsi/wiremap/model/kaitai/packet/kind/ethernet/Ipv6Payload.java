@@ -6,20 +6,20 @@ import io.kaitai.struct.KaitaiStruct;
 import io.kaitai.struct.KaitaiStream;
 import java.io.IOException;
 
-public class Ipv6Packet extends KaitaiStruct {
-    public static Ipv6Packet fromFile(String fileName) throws IOException {
-        return new Ipv6Packet(new ByteBufferKaitaiStream(fileName));
+public class Ipv6Payload extends KaitaiStruct {
+    public static Ipv6Payload fromFile(String fileName) throws IOException {
+        return new Ipv6Payload(new ByteBufferKaitaiStream(fileName));
     }
 
-    public Ipv6Packet(KaitaiStream _io) {
+    public Ipv6Payload(KaitaiStream _io) {
         this(_io, null, null);
     }
 
-    public Ipv6Packet(KaitaiStream _io, KaitaiStruct _parent) {
+    public Ipv6Payload(KaitaiStream _io, KaitaiStruct _parent) {
         this(_io, _parent, null);
     }
 
-    public Ipv6Packet(KaitaiStream _io, KaitaiStruct _parent, Ipv6Packet _root) {
+    public Ipv6Payload(KaitaiStream _io, KaitaiStruct _parent, Ipv6Payload _root) {
         super(_io);
         this._parent = _parent;
         this._root = _root == null ? this : _root;
@@ -48,8 +48,8 @@ public class Ipv6Packet extends KaitaiStruct {
     private byte[] dstIpv6Addr;
     private ProtocolBody nextHeader;
     private byte[] rest;
-    private Ipv6Packet _root;
-    private KaitaiStruct _parent;
+    private final Ipv6Payload _root;
+    private final KaitaiStruct _parent;
     public long version() { return version; }
     public long trafficClass() { return trafficClass; }
     public long flowLabel() { return flowLabel; }
@@ -60,6 +60,6 @@ public class Ipv6Packet extends KaitaiStruct {
     public byte[] dstIpv6Addr() { return dstIpv6Addr; }
     public ProtocolBody nextHeader() { return nextHeader; }
     public byte[] rest() { return rest; }
-    public Ipv6Packet _root() { return _root; }
+    public Ipv6Payload _root() { return _root; }
     public KaitaiStruct _parent() { return _parent; }
 }

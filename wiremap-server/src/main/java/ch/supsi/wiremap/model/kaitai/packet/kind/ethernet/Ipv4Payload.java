@@ -7,20 +7,20 @@ import io.kaitai.struct.KaitaiStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
-public class Ipv4Packet extends KaitaiStruct {
-    public static Ipv4Packet fromFile(String fileName) throws IOException {
-        return new Ipv4Packet(new ByteBufferKaitaiStream(fileName));
+public class Ipv4Payload extends KaitaiStruct {
+    public static Ipv4Payload fromFile(String fileName) throws IOException {
+        return new Ipv4Payload(new ByteBufferKaitaiStream(fileName));
     }
 
-    public Ipv4Packet(KaitaiStream _io) {
+    public Ipv4Payload(KaitaiStream _io) {
         this(_io, null, null);
     }
 
-    public Ipv4Packet(KaitaiStream _io, KaitaiStruct _parent) {
+    public Ipv4Payload(KaitaiStream _io, KaitaiStruct _parent) {
         this(_io, _parent, null);
     }
 
-    public Ipv4Packet(KaitaiStream _io, KaitaiStruct _parent, Ipv4Packet _root) {
+    public Ipv4Payload(KaitaiStream _io, KaitaiStruct _parent, Ipv4Payload _root) {
         super(_io);
         this._parent = _parent;
         this._root = _root == null ? this : _root;
@@ -53,32 +53,30 @@ public class Ipv4Packet extends KaitaiStruct {
             this(_io, null, null);
         }
 
-        public Ipv4Options(KaitaiStream _io, Ipv4Packet _parent) {
+        public Ipv4Options(KaitaiStream _io, Ipv4Payload _parent) {
             this(_io, _parent, null);
         }
 
-        public Ipv4Options(KaitaiStream _io, Ipv4Packet _parent, Ipv4Packet _root) {
+        public Ipv4Options(KaitaiStream _io, Ipv4Payload _parent, Ipv4Payload _root) {
             super(_io);
             this._parent = _parent;
             this._root = _root;
             _read();
         }
         private void _read() {
-            this.entries = new ArrayList<Ipv4Option>();
+            this.entries = new ArrayList<>();
             {
-                int i = 0;
                 while (!this._io.isEof()) {
                     this.entries.add(new Ipv4Option(this._io, this, _root));
-                    i++;
                 }
             }
         }
         private ArrayList<Ipv4Option> entries;
-        private Ipv4Packet _root;
-        private Ipv4Packet _parent;
+        private final Ipv4Payload _root;
+        private final Ipv4Payload _parent;
         public ArrayList<Ipv4Option> entries() { return entries; }
-        public Ipv4Packet _root() { return _root; }
-        public Ipv4Packet _parent() { return _parent; }
+        public Ipv4Payload _root() { return _root; }
+        public Ipv4Payload _parent() { return _parent; }
     }
     public static class Ipv4Option extends KaitaiStruct {
         public static Ipv4Option fromFile(String fileName) throws IOException {
@@ -89,11 +87,11 @@ public class Ipv4Packet extends KaitaiStruct {
             this(_io, null, null);
         }
 
-        public Ipv4Option(KaitaiStream _io, Ipv4Packet.Ipv4Options _parent) {
+        public Ipv4Option(KaitaiStream _io, Ipv4Payload.Ipv4Options _parent) {
             this(_io, _parent, null);
         }
 
-        public Ipv4Option(KaitaiStream _io, Ipv4Packet.Ipv4Options _parent, Ipv4Packet _root) {
+        public Ipv4Option(KaitaiStream _io, Ipv4Payload.Ipv4Options _parent, Ipv4Payload _root) {
             super(_io);
             this._parent = _parent;
             this._root = _root;
@@ -108,59 +106,53 @@ public class Ipv4Packet extends KaitaiStruct {
         public Integer copy() {
             if (this.copy != null)
                 return this.copy;
-            int _tmp = (int) (((b1() & 128) >> 7));
-            this.copy = _tmp;
+            this.copy = ((b1() & 128) >> 7);
             return this.copy;
         }
         private Integer optClass;
         public Integer optClass() {
             if (this.optClass != null)
                 return this.optClass;
-            int _tmp = (int) (((b1() & 96) >> 5));
-            this.optClass = _tmp;
+            this.optClass = ((b1() & 96) >> 5);
             return this.optClass;
         }
         private Integer number;
         public Integer number() {
             if (this.number != null)
                 return this.number;
-            int _tmp = (int) ((b1() & 31));
-            this.number = _tmp;
+            this.number = (b1() & 31);
             return this.number;
         }
         private int b1;
         private int len;
         private byte[] body;
-        private Ipv4Packet _root;
-        private Ipv4Packet.Ipv4Options _parent;
+        private final Ipv4Payload _root;
+        private final Ipv4Payload.Ipv4Options _parent;
         public int b1() { return b1; }
         public int len() { return len; }
         public byte[] body() { return body; }
-        public Ipv4Packet _root() { return _root; }
-        public Ipv4Packet.Ipv4Options _parent() { return _parent; }
+        public Ipv4Payload _root() { return _root; }
+        public Ipv4Payload.Ipv4Options _parent() { return _parent; }
     }
     private Integer version;
     public Integer version() {
         if (this.version != null)
             return this.version;
-        int _tmp = (int) (((b1() & 240) >> 4));
-        this.version = _tmp;
+        this.version = ((b1() & 240) >> 4);
         return this.version;
     }
     private Integer ihl;
     public Integer ihl() {
         if (this.ihl != null)
             return this.ihl;
-        int _tmp = (int) ((b1() & 15));
-        this.ihl = _tmp;
+        this.ihl = (b1() & 15);
         return this.ihl;
     }
     private Integer ihlBytes;
     public Integer ihlBytes() {
         if (this.ihlBytes != null)
             return this.ihlBytes;
-        int _tmp = (int) ((ihl() * 4));
-        this.ihlBytes = _tmp;
+        this.ihlBytes = (ihl() * 4);
         return this.ihlBytes;
     }
     private int b1;
@@ -175,8 +167,8 @@ public class Ipv4Packet extends KaitaiStruct {
     private byte[] dstIpAddr;
     private Ipv4Options options;
     private ProtocolBody body;
-    private Ipv4Packet _root;
-    private KaitaiStruct _parent;
+    private final Ipv4Payload _root;
+    private final KaitaiStruct _parent;
     private byte[] _raw_options;
     private byte[] _raw_body;
     public int b1() { return b1; }
@@ -191,7 +183,7 @@ public class Ipv4Packet extends KaitaiStruct {
     public byte[] dstIpAddr() { return dstIpAddr; }
     public Ipv4Options options() { return options; }
     public ProtocolBody body() { return body; }
-    public Ipv4Packet _root() { return _root; }
+    public Ipv4Payload _root() { return _root; }
     public KaitaiStruct _parent() { return _parent; }
     public byte[] _raw_options() { return _raw_options; }
     public byte[] _raw_body() { return _raw_body; }
