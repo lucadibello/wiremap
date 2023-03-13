@@ -1,23 +1,12 @@
-# Docker compoose file with postgresql with latest syntax version 3
+# Docker compoose file with postgresql with the latest syntax version 3
 version: '3'
 services:
-  postgres:
-    image: postgres:latest
+  timescaledb:
+    image: timescale/timescaledb-ha:pg14-latest
     restart: always
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_USER: postgres
       POSTGRES_DB: wiremap
     ports:
-      - "5432:5432"
-  keycloak:
-    build:
-        context: ./keycloak
-        dockerfile: Dockerfile
-    ports:
-        - "8081:8080"
-    depends_on:
-        - postgres
-    volumes:
-      - ./keycloak:/opt/keycloak/conf
-
+      - "5433:5432"
