@@ -1,6 +1,5 @@
 package ch.supsi.wiremap.model.storage;
 
-import ch.supsi.wiremap.model.report.core.NetworkHost;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 

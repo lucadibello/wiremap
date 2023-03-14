@@ -11,6 +11,8 @@ import ch.supsi.wiremap.model.report.core.Ipv6Address;
 import ch.supsi.wiremap.model.report.core.MacAddress;
 import ch.supsi.wiremap.model.storage.Host;
 import ch.supsi.wiremap.model.storage.Scan;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class PcapReportRepository {
@@ -69,6 +71,7 @@ public class PcapReportRepository {
         scan.setFinishedAt(report.getEndTime());
 
         // Convert each NetworkHost to a Host DAO instance
+        /*
         List<Host> hosts = report.getHosts().stream().map(host -> {
             // Create Host DAO instance
             final Host hostDao = new Host();
@@ -78,6 +81,18 @@ public class PcapReportRepository {
             hostDao.setTotalPackets(host.getPackets().size());
             return hostDao;
         }).toList();
+         */
+        List<Host> hosts = new ArrayList<>();
+        for (var host : report.getHosts()) {
+            // Create Host DAO instance
+            final Host hostDao = new Host();
+            // Set the host mac address + ip address
+            hostDao.setMacAddress(host.getMacAddress().getAddressString());
+            hostDao.setIpAddress(host.getIpAddress().getAddressString());
+            hostDao.setTotalPackets(host.getPackets().size());
+            hostDao.setScan(scan);
+            hosts.add(hostDao);
+        }
 
         // Set the hosts list
         scan.setHosts(hosts);

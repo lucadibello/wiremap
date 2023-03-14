@@ -22,7 +22,6 @@ public class RestTestController {
 
     private final ReportController reportController;
     private final ScanRepository scanRepository;
-
     private final HostRepository hostRepository;
 
     public RestTestController (PcapController pcapController, ReportController reportController,
@@ -51,8 +50,6 @@ public class RestTestController {
 
         // Save scan
         scanRepository.save(scan);
-
-        // Save hosts
         hostRepository.saveAll(scan.getHosts());
 
         System.out.println("Total hosts: " + scan.getHosts().size());

@@ -15,7 +15,6 @@ public class Host {
     @Column(name = "mac_address")
     private String macAddress;
 
-
     @Column(name = "total_packets")
     private long totalPackets;
 
@@ -50,19 +49,19 @@ public class Host {
         this.macAddress = macAddress;
     }
 
-    public Scan getScan() {
-        return scan;
-    }
-
-    public void setScan(Scan scan) {
-        this.scan = scan;
-    }
-
     public long getTotalPackets() {
         return totalPackets;
     }
 
     public void setTotalPackets(long totalPackets) {
         this.totalPackets = totalPackets;
+    }
+
+    public Scan getScan() {
+        return scan;
+    }
+
+    public void setScan(Scan scan) {
+        this.scan = scan;
     }
 }
