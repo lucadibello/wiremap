@@ -34,9 +34,7 @@ public class TimescaleService {
      */
     public void createPacketHypertable() {
         // Try with resources to connect to TimescaleDB using driver
-        try (Connection ignored = driver.connect()) {
-            System.out.println("Connected to TimescaleDB");
-
+        try {
             // If table does not exist, create it
             if (!driver.doesTableExist("packets")) {
                 System.out.println("Creating hypertable 'packets'...");
@@ -55,9 +53,9 @@ public class TimescaleService {
                         new HyperIndex("fast_scan_host_ip_multi_search", "packets", "time", List.of("scan_id", "host_id", "source_ip"), false),
                         new HyperIndex("fast_scan_host_mac_multi_search", "packets", "time", List.of("scan_id", "host_id", "source_mac"), false),
                 });
-                System.out.println("Hypertable 'packets' created successfully!");
+                System.out.println("Hypertable 'packets' created successfully! Happy querying!");
             } else {
-                System.out.println("Hypertable 'packets' already exists");
+                System.out.println("Hypertable 'packets' already exists. Skipping creation...");
             }
         } catch (SQLException e) {
             e.printStackTrace();
