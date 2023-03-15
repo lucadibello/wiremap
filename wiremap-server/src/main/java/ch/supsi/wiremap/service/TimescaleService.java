@@ -21,16 +21,18 @@ public class TimescaleService {
         this.driver = driver;
     }
 
-    /**
-     * Create a hypertable to store packets if it does not exist.
-     */
-    public void createPacketHypertable() {
+    public void printDriverInfo() {
         System.out.println("=== TIMESCALE DRIVER INFORMATION ===");
         System.out.println(" - Driver name: " + driver.getDriverName());
         System.out.println(" - URL: " + driver.getUrl());
         System.out.println(" - Username: " + driver.getUser());
         System.out.println("====================================");
+    }
 
+    /**
+     * Create a hypertable to store packets if it does not exist.
+     */
+    public void createPacketHypertable() {
         // Try with resources to connect to TimescaleDB using driver
         try (Connection ignored = driver.connect()) {
             System.out.println("Connected to TimescaleDB");
