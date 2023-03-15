@@ -24,7 +24,12 @@ public class WiremapApplication {
 	// Execute this method on startup
 	@Bean
 	public CommandLineRunner createHyperTable(TimescaleService service) {
-		return (args) -> service.createPacketHypertable();
+		return (args) -> {
+			// print driver information
+			service.printDriverInfo();
+			// Create packet hypertable if it doesn't exist
+			service.createPacketHypertable();
+		};
 	}
 
 
