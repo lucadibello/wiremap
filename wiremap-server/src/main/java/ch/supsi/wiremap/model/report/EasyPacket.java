@@ -9,7 +9,7 @@ public class EasyPacket {
 
     private boolean isInvalid = false;
 
-    private long transmissionTimeSeconds;
+    private long transmissionTimestampSeconds;
     private MacAddress sourceMacAddress;
     private MacAddress destinationMacAddress;
 
@@ -88,11 +88,11 @@ public class EasyPacket {
         this.protocol = protocol;
     }
 
-    public long getTransmissionTimeSeconds() {
-        return transmissionTimeSeconds;
+    public long getTransmissionTimestampSeconds() {
+        return transmissionTimestampSeconds;
     }
 
-    public void setTransmissionTimeSeconds(long transmissionTimeSeconds) {
-        this.transmissionTimeSeconds = transmissionTimeSeconds;
+    public void setTransmissionTimestampSeconds(long transmissionTimeSeconds) {
+        this.transmissionTimestampSeconds = transmissionTimeSeconds;
     }
 }
