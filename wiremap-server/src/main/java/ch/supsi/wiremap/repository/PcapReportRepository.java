@@ -31,7 +31,7 @@ public class PcapReportRepository {
             // Set ethernet type
             p.setEthernetPacketType(packet.body().etherType());
             // Set transmission time (timestamp in seconds)
-            p.setTransmissionTimeSeconds(packet.getPacket().tsSec());
+            p.setTransmissionTimestampSeconds(packet.getPacket().tsSec());
 
             // Decode the packet body type and extract the information
             try {
