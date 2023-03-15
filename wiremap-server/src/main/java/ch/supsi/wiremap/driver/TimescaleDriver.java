@@ -1,8 +1,11 @@
 package ch.supsi.wiremap.driver;
 
+import ch.supsi.wiremap.driver.core.HyperIndex;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 
 // Example SQL script: https://github.com/timescale/examples/blob/fcddc8d152918c11c47fb012a300a351e133c91e/hello-timescale/nyc_data_setup.sql
@@ -55,6 +58,74 @@ public class TimescaleDriver {
     public void disconnect() throws SQLException {
         if (connection != null) {
             connection.close();
+        }
+    }
+
+    /**
+     * Method that is used to check if a table exists in the database.
+     * @param tableName name of the table
+     * @return true if the table exists, false otherwise
+     */
+    public boolean doesTableExist(String tableName) throws SQLException {
+        // Get connection or establish a new one if it is not valid
+        Connection c = connect();
+        // Check if the table exists and return the result
+        return c.getMetaData().getTables(null, null, tableName, null).next();
+    }
+
+    /**
+     * Method that is used to create a table in the Timescale database.
+     * @param tableName name of the table
+     * @param sql SQL query to create the table
+     */
+    public void createTable(String tableName, final String sql) throws SQLException {
+        // Get connection or establish a new one if it is not valid
+        try (
+            Connection c = connect();
+            Statement stmt = c.createStatement()
+        ) {
+            // Create the table if it does not exist
+            if (!doesTableExist(tableName)) {
+                // Prepare statement
+                stmt.execute(sql);
+            } else {
+                throw new SQLException("Table '" + tableName + "' already exists");
+            }
+        }
+    }
+
+    /**
+     * Method that is used to create a hypertable in the Timescale database.
+     * @param tableName name of the table
+     */
+    public void createHypertable(String tableName, String timestampColumnName, String timeChunkInterval, HyperIndex[] indices) throws SQLException {
+        // Get connection or establish a new one if it is not valid
+        try (
+            Connection c = connect();
+            Statement stmt = c.createStatement()
+        ) {
+            // Ensure that the table exists
+            if (doesTableExist(tableName)) {
+                // Now, create a hypertable using specified information
+                final String sql = String.format(
+                        "SELECT create_hypertable('%s', '%s', chunk_time_interval => INTERVAL '%s', if_not_exists => TRUE, migrate_data => FALSE, create_default_indexes => FALSE)",
+                        tableName, timestampColumnName, timeChunkInterval
+                );
+                // Execute SQL
+                stmt.execute(sql);
+
+                // Create custom indices if specified
+                for (HyperIndex index : indices) {
+                    // Ensure that index table name is the same as the hypertable name to avoid possible errors
+                    if (!index.tableName().equals(tableName)) {
+                        throw new SQLException("Index table name must be the same as the hypertable name. Have you passed the correct indices?");
+                    }
+                    // Execute SQL for each index
+                    stmt.execute(index.toPostgresSQL());
+                }
+            } else {
+                throw new SQLException("Table '" + tableName + "' does not exist");
+            }
         }
     }
 
