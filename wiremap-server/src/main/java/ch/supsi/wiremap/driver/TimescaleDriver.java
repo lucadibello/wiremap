@@ -26,14 +26,12 @@ public class TimescaleDriver {
 
     private static Connection connection = null;
 
-    private String url;
+    private final String url;
 
-    private String user;
+    private final String user;
 
-    private String password;
+    private final String password;
 
-    public TimescaleDriver () {
-    }
 
     public TimescaleDriver(String url, String user, String password) {
         this.url = url;
@@ -144,10 +142,6 @@ public class TimescaleDriver {
 
     public String getUser() {
         return user;
-    }
-
-    public String getPassword() {
-        return password;
     }
 
     public String getDriverName() {
