@@ -11,8 +11,11 @@ public class EthernetPcap {
 
     private final List<EthernetPacket> packets = new ArrayList<>();
 
-    public EthernetPcap(Pcap pcap) {
+    private final String pcapFilePath;
+
+    public EthernetPcap(Pcap pcap, String pcapFilePath) {
         this.pcap = pcap;
+        this.pcapFilePath = pcapFilePath;
 
         // Extract only Ethernet frames
         for (ch.supsi.wiremap.model.kaitai.packet.Packet packet : pcap.packets()) {
@@ -32,6 +35,10 @@ public class EthernetPcap {
 
     public void setPcap(Pcap pcap) {
         this.pcap = pcap;
+    }
+
+    public String getPcapFilePath() {
+        return pcapFilePath;
     }
 
     public String toString() {

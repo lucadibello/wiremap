@@ -17,7 +17,7 @@ import java.util.List;
 
 public class PcapReportRepository {
     public PcapReport computeReport(EthernetPcap pcap) {
-        PcapReport report = new PcapReport();
+        PcapReport report = new PcapReport(pcap.getPcapFilePath());
         // Print all packets
         for (EthernetPacket packet : pcap.getPackets()) {
             // Create an EasyPacket instance to simplify the access to the packet data
@@ -65,25 +65,14 @@ public class PcapReportRepository {
 
     public Scan generateScan(PcapReport report) {
         Scan scan = new Scan();
+        scan.setFilename(report.getFilename());
 
         // Set scan start and end time
         scan.setStartedAt(report.getStartTime());
         scan.setFinishedAt(report.getEndTime());
 
         // Convert each NetworkHost to a Host DAO instance
-        /*
-        List<Host> hosts = report.getHosts().stream().map(host -> {
-            // Create Host DAO instance
-            final Host hostDao = new Host();
-            // Set the host mac address + ip address
-            hostDao.setMacAddress(host.getMacAddress().getAddressString());
-            hostDao.setIpAddress(host.getIpAddress().getAddressString());
-            hostDao.setTotalPackets(host.getPackets().size());
-            return hostDao;
-        }).toList();
-         */
-        List<Host> hosts = new ArrayList<>();
-        for (var host : report.getHosts()) {
+        List<Host> hosts = report.getHosts().parallelStream().map(host -> {
             // Create Host DAO instance
             final Host hostDao = new Host();
             // Set the host mac address + ip address
@@ -91,8 +80,9 @@ public class PcapReportRepository {
             hostDao.setIpAddress(host.getIpAddress().getAddressString());
             hostDao.setTotalPackets(host.getPackets().size());
             hostDao.setScan(scan);
-            hosts.add(hostDao);
-        }
+            // Return DAO
+            return hostDao;
+        }).toList();
 
         // Set the hosts list
         scan.setHosts(hosts);

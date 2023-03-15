@@ -13,6 +13,9 @@ public class Scan {
     @GeneratedValue
     private int id;
 
+    @Column
+    private String filename;
+
     @OneToMany(mappedBy = "scan")
     private List<Host> hosts = new ArrayList<>();
 
@@ -98,4 +101,11 @@ public class Scan {
         this.hosts.add(host);
     }
 
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        this.filename = filename;
+    }
 }

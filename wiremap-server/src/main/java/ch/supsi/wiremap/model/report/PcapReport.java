@@ -13,8 +13,14 @@ public class PcapReport {
 
     private Date endTime;
 
+    private final String filename;
+
     private final HashMap<String, NetworkHost> hosts = new HashMap<>();
     private final List<EasyPacket> invalidPackets = new LinkedList<>();
+
+    public PcapReport(String filename) {
+        this.filename = filename;
+    }
 
     public List<NetworkHost> getHosts() {
         return new LinkedList<>(hosts.values());
@@ -57,5 +63,9 @@ public class PcapReport {
 
     public void setEndTime(Date endTime) {
         this.endTime = endTime;
+    }
+
+    public String getFilename() {
+        return filename;
     }
 }
