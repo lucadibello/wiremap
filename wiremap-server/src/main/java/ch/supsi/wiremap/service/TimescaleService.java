@@ -29,7 +29,6 @@ public class TimescaleService {
         System.out.println(" - Driver name: " + driver.getDriverName());
         System.out.println(" - URL: " + driver.getUrl());
         System.out.println(" - Username: " + driver.getUser());
-        System.out.println(" - Password: " + driver.getPassword());
         System.out.println("====================================");
 
         // Try with resources to connect to TimescaleDB using driver
