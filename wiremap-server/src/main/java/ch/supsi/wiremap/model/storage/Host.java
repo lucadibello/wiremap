@@ -1,5 +1,6 @@
 package ch.supsi.wiremap.model.storage;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity(name = "Host")
@@ -19,6 +20,7 @@ public class Host {
     private long totalPackets;
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "scan_id")
     private Scan scan;
 

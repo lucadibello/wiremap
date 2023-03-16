@@ -4,7 +4,9 @@ import ch.supsi.wiremap.model.kaitai.proxy.EthernetPcap;
 import ch.supsi.wiremap.model.report.PcapReport;
 import ch.supsi.wiremap.model.storage.Scan;
 import ch.supsi.wiremap.repository.PcapReportRepository;
+import org.springframework.stereotype.Service;
 
+@Service("reportService")
 public class ReportService {
 
     private final PcapReportRepository pcapReportRepository;

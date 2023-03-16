@@ -3,19 +3,15 @@ package ch.supsi.wiremap.service;
 import ch.supsi.wiremap.config.Tables;
 import ch.supsi.wiremap.driver.TimescaleDriver;
 import ch.supsi.wiremap.driver.core.HyperIndex;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
+@Service
 public class TimescaleService {
 
-    @Autowired
-    private TimescaleDriver driver;
-
-    public TimescaleService() {
-    }
+    private final TimescaleDriver driver;
 
     public TimescaleService(TimescaleDriver driver) {
         this.driver = driver;

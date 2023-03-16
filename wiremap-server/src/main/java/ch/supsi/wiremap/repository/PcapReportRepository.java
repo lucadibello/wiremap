@@ -11,10 +11,11 @@ import ch.supsi.wiremap.model.report.core.Ipv6Address;
 import ch.supsi.wiremap.model.report.core.MacAddress;
 import ch.supsi.wiremap.model.storage.Host;
 import ch.supsi.wiremap.model.storage.Scan;
+import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 
+@Repository("pcapReportRepository")
 public class PcapReportRepository {
     public PcapReport computeReport(EthernetPcap pcap) {
         PcapReport report = new PcapReport(pcap.getPcapFilePath());

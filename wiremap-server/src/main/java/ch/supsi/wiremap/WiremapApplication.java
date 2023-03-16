@@ -39,21 +39,6 @@ public class WiremapApplication {
 	}
 
 	@Bean
-	public PcapController pcapService() {
-		return new PcapController();
-	}
-
-	@Bean
-	public ReportController reportController() {
-		return new ReportController();
-	}
-
-	@Bean
-	public TimescaleService timescaleService() {
-		return new TimescaleService();
-	}
-
-	@Bean
 	public TimescaleDriver timescaleDriver(Environment env) {
 		return new TimescaleDriver(
 			Objects.requireNonNull(env.getProperty("spring.jpa.timescale.url")),

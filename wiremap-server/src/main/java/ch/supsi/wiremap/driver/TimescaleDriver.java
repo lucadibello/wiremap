@@ -1,6 +1,7 @@
 package ch.supsi.wiremap.driver;
 
 import ch.supsi.wiremap.driver.core.HyperIndex;
+import ch.supsi.wiremap.driver.core.QueryFormatterInterface;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -126,6 +127,25 @@ public class TimescaleDriver {
             }
         }
     }
+
+
+    // Generic "insert" method that can be used to insert data into any table (hypertable or not)
+    public <T> void insert(String table, T newRecord, QueryFormatterInterface<T> converter) throws SQLException {
+        try (
+            Connection c = connect();
+            Statement stmt = c.createStatement();
+        ) {
+            // Ensure that the table exists
+            if (!doesTableExist(table)) {
+                throw new SQLException("Table '" + table + "' does not exist");
+            }
+
+            // Execute SQL statement
+            final String query = converter.operation(newRecord);
+            stmt.execute(query);
+        }
+    }
+
 
     public boolean isClosed() {
         try {
