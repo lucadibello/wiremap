@@ -135,11 +135,6 @@ public class TimescaleDriver {
             Connection c = connect();
             Statement stmt = c.createStatement();
         ) {
-            // Ensure that the table exists
-            if (!doesTableExist(table)) {
-                throw new SQLException("Table '" + table + "' does not exist");
-            }
-
             // Execute SQL statement
             final String query = converter.operation(newRecord);
             stmt.execute(query);

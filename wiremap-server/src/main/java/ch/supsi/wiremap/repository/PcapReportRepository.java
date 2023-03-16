@@ -32,7 +32,7 @@ public class PcapReportRepository {
             // Set ethernet type
             p.setEthernetPacketType(packet.body().etherType());
             // Set transmission time (timestamp in seconds)
-            p.setTransmissionTimestampSeconds(packet.getPacket().tsSec());
+            p.setTransmissionTimestampMicroseconds(packet.getPacket().tsUsec());
 
             // Decode the packet body type and extract the information
             try {
@@ -73,7 +73,7 @@ public class PcapReportRepository {
         scan.setFinishedAt(report.getEndTime());
 
         // Convert each NetworkHost to a Host DAO instance
-        List<Host> hosts = report.getHosts().parallelStream().map(host -> {
+        List<Host> hosts = report.getNetworkHosts().parallelStream().map(host -> {
             // Create Host DAO instance
             final Host hostDao = new Host();
             // Set the host mac address + ip address

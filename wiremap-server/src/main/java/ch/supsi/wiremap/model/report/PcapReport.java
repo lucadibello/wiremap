@@ -15,15 +15,15 @@ public class PcapReport {
 
     private final String filename;
 
-    private final HashMap<String, NetworkHost> hosts = new HashMap<>();
+    private final HashMap<String, NetworkHost> networkHosts = new HashMap<>();
     private final List<EasyPacket> invalidPackets = new LinkedList<>();
 
     public PcapReport(String filename) {
         this.filename = filename;
     }
 
-    public List<NetworkHost> getHosts() {
-        return new LinkedList<>(hosts.values());
+    public List<NetworkHost> getNetworkHosts() {
+        return new LinkedList<>(networkHosts.values());
     }
 
     public List<EasyPacket> getInvalidPackets() {
@@ -40,10 +40,10 @@ public class PcapReport {
         // Otherwise, search for the host with the same IP address (source ip)
         // If not found, create a new host and add it to the list
         // Then add the packet to the host
-        NetworkHost networkHost = hosts.get(packet.getSourceIpAddress().getAddressString());
+        NetworkHost networkHost = networkHosts.get(packet.getSourceIpAddress().getAddressString());
         if (networkHost == null) {
             networkHost = new NetworkHost(packet.getSourceMacAddress(), packet.getSourceIpAddress());
-            hosts.put(packet.getSourceIpAddress().getAddressString(), networkHost);
+            networkHosts.put(packet.getSourceIpAddress().getAddressString(), networkHost);
         }
         // register packet
         networkHost.addPacket(packet);

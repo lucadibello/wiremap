@@ -32,26 +32,26 @@ public class TimescaleService {
         // Try with resources to connect to TimescaleDB using driver
         try {
             // If table does not exist, create it
-            if (!driver.doesTableExist("packets")) {
+            if (!driver.doesTableExist(Tables.PACKETS_TABLE_NAME)) {
                 System.out.println("Creating hypertable 'packets'...");
                 // driver.createHypertable("packets", "time", "device_id");
-                driver.createTable("packets", Tables.PACKETS_TABLE_SQL);
+                driver.createTable(Tables.PACKETS_TABLE_NAME, Tables.PACKETS_TABLE_SQL);
                 // Now, convert the table into a hypertable to enable time-series queries
-                driver.createHypertable("packets", "time","1 hour", new HyperIndex[]{
+                driver.createHypertable(Tables.PACKETS_TABLE_NAME, "time","1 hour", new HyperIndex[]{
                         // Single column indexes to speed up queries
-                        new HyperIndex("fast_scan_search", "packets", "time", List.of("scan_id"), false),
-                        new HyperIndex("fast_smac_search", "packets", "time", List.of("source_mac"), false),
-                        new HyperIndex("fast_dmac_search", "packets", "time", List.of("destination_mac"), false),
+                        new HyperIndex("fast_scan_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id"), false),
+                        new HyperIndex("fast_smac_search", Tables.PACKETS_TABLE_NAME, "time", List.of("source_mac"), false),
+                        new HyperIndex("fast_dmac_search", Tables.PACKETS_TABLE_NAME, "time", List.of("destination_mac"), false),
 
                         // Multi-column indexes to speed up queries
-                        new HyperIndex("fast_scan_host_multi_search", "packets", "time", List.of("scan_id", "host_id"), false),
-                        new HyperIndex("fast_scan_packet_multi_search", "packets", "time", List.of("scan_id", "packet_type"), false),
-                        new HyperIndex("fast_scan_host_ip_multi_search", "packets", "time", List.of("scan_id", "host_id", "source_ip"), false),
-                        new HyperIndex("fast_scan_host_mac_multi_search", "packets", "time", List.of("scan_id", "host_id", "source_mac"), false),
+                        new HyperIndex("fast_scan_host_multi_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id", "host_id"), false),
+                        new HyperIndex("fast_scan_packet_multi_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id", "packet_type"), false),
+                        new HyperIndex("fast_scan_host_ip_multi_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id", "host_id", "source_ip"), false),
+                        new HyperIndex("fast_scan_host_mac_multi_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id", "host_id", "source_mac"), false),
                 });
-                System.out.println("Hypertable 'packets' created successfully! Happy querying!");
+                System.out.printf("Hypertable '%s' created successfully! Happy querying!\n", Tables.PACKETS_TABLE_NAME);
             } else {
-                System.out.println("Hypertable 'packets' already exists. Skipping creation...");
+                System.out.printf("Hypertable '%s' already exists. Skipping creation...\n", Tables.PACKETS_TABLE_NAME);
             }
         } catch (SQLException e) {
             e.printStackTrace();
