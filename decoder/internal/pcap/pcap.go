@@ -118,12 +118,6 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 		}
 	}
 
-	// Print the unique hosts
-	fmt.Println("Unique hosts:")
-	for _, host := range networkLayerHosts {
-		fmt.Printf("%s: %d packets \n", host.IpAddress, len(host.Packets))
-	}
-
 	// Return a splice of unique hosts
 	hostArray := make([]Host, 0, len(networkLayerHosts))
 	for _, host := range networkLayerHosts {

@@ -28,7 +28,13 @@ func main() {
 	}
 
 	// Decode PCAP file from assets
-	pcap.DecodePcap("assets/pcap/bigFlows.pcap")
+	hosts := pcap.DecodePcap("assets/pcap/bigFlows.pcap")
+
+	// Print the unique hosts
+	fmt.Println("Unique hosts:")
+	for _, host := range hosts {
+		fmt.Println(host.Packets[len(host.Packets)-1].Layer7.ProtocolName)
+	}
 
 	// Print the elapsed time
 	fmt.Printf("Elapsed time: %s", time.Since(start))
