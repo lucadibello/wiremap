@@ -1,0 +1,44 @@
+package config
+
+import (
+	"os"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Config is the main configuration struct
+type Config struct {
+	Elastic struct {
+		Name      string   `yaml:"name"`      // Name of the Elastic instance (e.g. "Elastic Cloud")
+		Addresses []string `yaml:"addresses"` // Addresses of the Elastic instance (e.g. "https://localhost:9200")
+		Username  string   `yaml:"username"`  // Username of the Elastic instance (e.g. "elastic")
+		Password  string   `yaml:"password"`  // Password of the Elastic instance (e.g. "changeme")
+	}
+}
+
+// DecodeConfig decodes the configuration file
+func GetConfig(configFilePath string) (Config, error) {
+	// Create a new config struct
+	config := Config{}
+
+	// Read configuration file
+	data, err := os.ReadFile(configFilePath)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return config, err
+	}
+
+	// Unmarshal the data
+	err = yaml.Unmarshal(data, &config)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return config, err
+	}
+
+	// Return the config struct
+	return config, nil
+}
