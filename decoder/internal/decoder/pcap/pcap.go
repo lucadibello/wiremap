@@ -1,7 +1,7 @@
-package main
+package pcap
 
 import "fmt"
 
-func main() {
+func DecodePcap() {
 	fmt.Println("Hello, World!")
 }
