@@ -1,10 +1,10 @@
 {
 	"folders": [
 		{
-			"path": "wiremap-client"
+			"path": "client"
 		},
 		{
-			"path": "wiremap-server"
+			"path": "decoder"
 		}
 	],
 	"settings": {}
