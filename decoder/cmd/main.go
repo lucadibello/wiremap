@@ -17,12 +17,12 @@ func main() {
 	fmt.Println("Hello, World!")
 
 	// Try to locate the config file
-	config, err := config.GetConfig(ConfigFile)
+	_, err := config.GetConfig(ConfigFile)
 	if err != nil {
 		// Print the error
 		fmt.Printf("Error: %s", err)
 	}
 
 	// Decode PCAP file from assets
-	pcap.DecodePcap()
+	pcap.DecodePcap("assets/pcap/sample.pcap")
 }
