@@ -1,9 +1,10 @@
 package main
 
 import (
-	"decoder/internal/decoder/config"
-	"decoder/internal/decoder/pcap"
+	"decoder/internal/config"
+	"decoder/internal/pcap"
 	"fmt"
+	"time"
 )
 
 // Define constants
@@ -13,6 +14,9 @@ const (
 )
 
 func main() {
+	// Save start time
+	start := time.Now()
+
 	// Print hello world!
 	fmt.Println("Hello, World!")
 
@@ -24,5 +28,8 @@ func main() {
 	}
 
 	// Decode PCAP file from assets
-	pcap.DecodePcap("assets/pcap/sample.pcap")
+	pcap.DecodePcap("assets/pcap/bigFlows.pcap")
+
+	// Print the elapsed time
+	fmt.Printf("Elapsed time: %s", time.Since(start))
 }
