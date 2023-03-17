@@ -37,7 +37,7 @@ public class TimescaleService {
                 // driver.createHypertable("packets", "time", "device_id");
                 driver.createTable(Tables.PACKETS_TABLE_NAME, Tables.PACKETS_TABLE_SQL);
                 // Now, convert the table into a hypertable to enable time-series queries
-                driver.createHypertable(Tables.PACKETS_TABLE_NAME, "time","1 hour", new HyperIndex[]{
+                driver.createHypertable(Tables.PACKETS_TABLE_NAME, "time",50000, new HyperIndex[]{
                         // Single column indexes to speed up queries
                         new HyperIndex("fast_scan_search", Tables.PACKETS_TABLE_NAME, "time", List.of("scan_id"), false),
                         new HyperIndex("fast_smac_search", Tables.PACKETS_TABLE_NAME, "time", List.of("source_mac"), false),

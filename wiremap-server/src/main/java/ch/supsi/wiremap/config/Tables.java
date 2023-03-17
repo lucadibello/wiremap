@@ -8,7 +8,7 @@ public class Tables {
 
     public static final String PACKETS_TABLE_SQL = String.format("""
             CREATE TABLE IF NOT EXISTS %s (
-                time TIMESTAMPTZ NOT NULL,
+                time BIGINT NOT NULL,
                 scan_id INT NOT NULL,
                 host_id INT NOT NULL,
                 source_ip INET NOT NULL,
@@ -19,6 +19,13 @@ public class Tables {
                 protocol VARCHAR(255) NOT NULL
             );
             """, PACKETS_TABLE_NAME);
+
+    public static String buildHypertableConversionQuery(String tableName, String timestampColumnName, long timeChunkInterval) {
+        return String.format(
+            "SELECT create_hypertable('%s', '%s', chunk_time_interval => %d, if_not_exists => TRUE, migrate_data => FALSE, create_default_indexes => FALSE)",
+            tableName, timestampColumnName, timeChunkInterval
+        );
+    }
 
     public static String buildInsertPacketQuery(EasyPacket p) {
         return "INSERT INTO " + PACKETS_TABLE_NAME + " (time, scan_id, host_id, source_ip, destination_ip, source_mac, destination_mac, packet_type, protocol) VALUES ("

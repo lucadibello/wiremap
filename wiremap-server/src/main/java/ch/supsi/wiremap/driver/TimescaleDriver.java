@@ -1,5 +1,6 @@
 package ch.supsi.wiremap.driver;
 
+import ch.supsi.wiremap.config.Tables;
 import ch.supsi.wiremap.driver.core.HyperIndex;
 import ch.supsi.wiremap.driver.core.QueryFormatterInterface;
 
@@ -97,7 +98,7 @@ public class TimescaleDriver {
      * Method that is used to create a hypertable in the Timescale database.
      * @param tableName name of the table
      */
-    public void createHypertable(String tableName, String timestampColumnName, String timeChunkInterval, HyperIndex[] indices) throws SQLException {
+    public void createHypertable(String tableName, String timestampColumnName, long timeChunkInterval, HyperIndex[] indices) throws SQLException {
         // Get connection or establish a new one if it is not valid
         try (
             Connection c = connect();
@@ -106,10 +107,7 @@ public class TimescaleDriver {
             // Ensure that the table exists
             if (doesTableExist(tableName)) {
                 // Now, create a hypertable using specified information
-                final String sql = String.format(
-                        "SELECT create_hypertable('%s', '%s', chunk_time_interval => INTERVAL '%s', if_not_exists => TRUE, migrate_data => FALSE, create_default_indexes => FALSE)",
-                        tableName, timestampColumnName, timeChunkInterval
-                );
+                final String sql = Tables.buildHypertableConversionQuery(tableName, timestampColumnName, timeChunkInterval);
                 // Execute SQL
                 stmt.execute(sql);
 
