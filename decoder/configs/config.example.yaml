@@ -1,0 +1,10 @@
+# Example configuration file for the application
+
+# ElasticSearch configuration (required)
+elastic:
+  name: "example"
+  addresses: 
+    - "http://localhost:9200"
+  username: "elastic"
+  password: "changeme"
+  fingerPrintFilePath: "./fingerprints/elastic.cert"
