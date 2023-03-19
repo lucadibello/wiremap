@@ -18,6 +18,11 @@ type Config struct {
 			IndicesDirectory string `yaml:"indicesDirectory"` // Directory where the indices are stored
 		}
 	}
+	Logger struct {
+		Level       string `yaml:"level"`       // Log level (possible levels: "debug", "info", "warn", "error", "fatal", "panic")
+		Prefix      string `yaml:"prefix"`      // Log prefix (e.g. "[Decoder]")
+		LogFilePath string `yaml:"logFilePath"` // Log file path (e.g. "logs/decoder.log")
+	}
 }
 
 // DecodeConfig decodes the configuration file
