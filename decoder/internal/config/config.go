@@ -13,6 +13,10 @@ type Config struct {
 		Addresses []string `yaml:"addresses"` // Addresses of the Elastic instance (e.g. "https://localhost:9200")
 		Username  string   `yaml:"username"`  // Username of the Elastic instance (e.g. "elastic")
 		Password  string   `yaml:"password"`  // Password of the Elastic instance (e.g. "changeme")
+		Indices   struct {
+			AutoCreate       bool   `yaml:"autoCreate"`       // Auto create indices
+			IndicesDirectory string `yaml:"indicesDirectory"` // Directory where the indices are stored
+		}
 	}
 }
 

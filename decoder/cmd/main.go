@@ -2,6 +2,7 @@ package main
 
 import (
 	"decoder/internal/config"
+	"decoder/internal/elastic"
 	"decoder/internal/pcap"
 	"fmt"
 	"time"
@@ -21,20 +22,31 @@ func main() {
 	fmt.Println("Hello, World!")
 
 	// Try to locate the config file
-	_, err := config.GetConfig(ConfigFile)
+	config, err := config.GetConfig(ConfigFile)
 	if err != nil {
 		// Print the error
-		fmt.Printf("Error: %s", err)
+		panic(err)
+	}
+
+	elastic, err := elastic.GetElasticClient(&config)
+	if err != nil {
+		panic(err)
+	}
+	err = elastic.CreateIndices()
+	if err != nil {
+		panic(err)
 	}
 
 	// Decode PCAP file from assets
 	hosts := pcap.DecodePcap("assets/pcap/bigFlows.pcap")
-
 	// Print the unique hosts
 	fmt.Println("Unique hosts:")
+	total := 0
 	for _, host := range hosts {
-		fmt.Println(host.Packets[len(host.Packets)-1].Layer7.ProtocolName)
+		// Sum packets
+		total += len(host.Packets)
 	}
+	fmt.Printf("%d packets", total)
 
 	// Print the elapsed time
 	fmt.Printf("Elapsed time: %s", time.Since(start))
