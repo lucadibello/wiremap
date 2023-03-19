@@ -1,9 +1,14 @@
 package elastic
 
 import (
+	"crypto/tls"
 	"decoder/internal/config"
+	"errors"
 	"fmt"
+	"log"
+	"net/http"
 	"os"
+	"strings"
 
 	"github.com/elastic/go-elasticsearch/v8"
 )
@@ -11,15 +16,29 @@ import (
 type Elastic struct {
 	Client *elasticsearch.Client
 	Config *config.Config
+	Logger *log.Logger
 }
 
-func GetElasticClient(config *config.Config) (*Elastic, error) {
+func GetElasticClient(config *config.Config, logger *log.Logger) (*Elastic, error) {
 	// Create a new elastic client based on the config file
 	elasticConfig := elasticsearch.Config{
 		Addresses: config.Elastic.Addresses,
 		Username:  config.Elastic.Username,
 		Password:  config.Elastic.Password,
 	}
+
+	// If the address is HTTPS, set the transport to ignore TLS
+	if strings.HasPrefix(config.Elastic.Addresses[0], "https") {
+		// Create a new transport
+		transport := &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		}
+
+		// Set the transport
+		elasticConfig.Transport = transport
+	}
+
+	// Create the client
 	client, err := elasticsearch.NewClient(elasticConfig)
 
 	// Check if there was an error
@@ -75,16 +94,28 @@ func (e *Elastic) CreateIndices() error {
 
 	// Iterate over all indices
 	for _, indexMapping := range indicesMappings {
-		fmt.Println(indexMapping.Type())
-
-		// Check if the file is a JSON file
-		if indexMapping.Type().IsRegular() && indexMapping.Type().String() == "JSON" {
+		// Ensure that the file is a regular file + ends with .json
+		if indexMapping.Type().IsRegular() && indexMapping.Name()[len(indexMapping.Name())-5:] == ".json" {
+			// Found JSON, creating index
 			fmt.Println(indexMapping.Name())
-			// Create the index using the elastic client + the JSON file mapping
-			// _, err = client.Indices.Create(indexMapping.Name(), )
-		} else {
-			// Skip this file
-			continue
+
+			// Create reader
+			reader, err := os.Open(e.Config.Elastic.Indices.IndicesDirectory + "/" + indexMapping.Name())
+			if err != nil {
+				return err
+			}
+			defer reader.Close()
+
+			// Create the index with the name of the file
+			res, err := e.Client.Indices.Create(
+				indexMapping.Name()[:len(indexMapping.Name())-5],
+				e.Client.Indices.Create.WithBody(reader),
+			)
+
+			// Check if there was an error creating the index
+			if err != nil || res.IsError() {
+				return errors.New("error while creating index '" + indexMapping.Name()[:len(indexMapping.Name())-5] + "' from file '" + indexMapping.Name() + "'. Elastic response: " + res.String())
+			}
 		}
 	}
 
