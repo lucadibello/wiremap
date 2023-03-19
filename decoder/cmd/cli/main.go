@@ -3,9 +3,10 @@ package main
 import (
 	"decoder/internal/config"
 	"decoder/internal/elastic"
+	"decoder/internal/logger"
 	"decoder/internal/pcap"
+	"decoder/internal/splashscreen"
 	"fmt"
-	"time"
 )
 
 // Define constants
@@ -15,11 +16,8 @@ const (
 )
 
 func main() {
-	// Save start time
-	start := time.Now()
-
-	// Print hello world!
-	fmt.Println("Hello, World!")
+	// Display splash screen
+	splashscreen.Display()
 
 	// Try to locate the config file
 	config, err := config.GetConfig(ConfigFile)
@@ -28,8 +26,14 @@ func main() {
 		panic(err)
 	}
 
-	elastic, err := elastic.GetElasticClient(&config)
+	// Create logger
+	logger := logger.New(config)
+	logger.Println("Starting application...")
+
+	// Create elastic client
+	elastic, err := elastic.GetElasticClient(&config, logger)
 	if err != nil {
+		fmt.Println("Error creating elastic client")
 		panic(err)
 	}
 	err = elastic.CreateIndices()
@@ -47,7 +51,4 @@ func main() {
 		total += len(host.Packets)
 	}
 	fmt.Printf("%d packets", total)
-
-	// Print the elapsed time
-	fmt.Printf("Elapsed time: %s", time.Since(start))
 }
