@@ -1,9 +1,9 @@
 package main
 
 import (
-	"decoder/graph"
 	"decoder/internal/config"
 	"decoder/internal/elastic"
+	"decoder/internal/graph"
 	"decoder/internal/logger"
 	"decoder/internal/splashscreen"
 	"fmt"
@@ -49,7 +49,12 @@ func main() {
 
 	// Enable playground if enabled in config
 	if config.Graphql.Playground {
+		// Print warning to remember to disable playground in production
+		logger.Println("WARNING: Playground is enabled. Disable it in production!")
 		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
+	} else {
+		// Print notice to inform that playground is disabled
+		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
 	http.Handle("/query", srv)
 
