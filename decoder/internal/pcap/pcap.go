@@ -1,8 +1,6 @@
 package pcap
 
 import (
-	"fmt"
-
 	"github.com/google/gopacket"
 	"github.com/google/gopacket/layers"
 	"github.com/google/gopacket/pcap"
@@ -31,13 +29,12 @@ type ApplicationLayer struct {
 }
 
 type SimplePacket struct {
-	Layer2         DataLinkLayer
-	Layer3         NetworkLayer
-	Layer4         TransportLayer
-	Layer7         ApplicationLayer
-	Timestamp      string
-	PacketLength   string
-	PacketMetadata string
+	Layer2       DataLinkLayer
+	Layer3       NetworkLayer
+	Layer4       TransportLayer
+	Layer7       ApplicationLayer
+	Timestamp    string
+	PacketLength int
 }
 
 type Host struct {
@@ -49,7 +46,6 @@ type Host struct {
 // Extract unique hosts from a PCAP file
 func extractUniqueHosts(pcapFilePath string) []Host {
 	// Ensure that the pcap file is readable
-	fmt.Println("Extracting IPs from PCAP file...")
 	handle, err := pcap.OpenOffline(pcapFilePath)
 	if err != nil {
 		panic(err)
@@ -71,6 +67,15 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 
 		// Create a new simple packet
 		simplePacket := SimplePacket{}
+
+		// Save Timestamp + Packet size
+		timestamp := packet.Metadata().Timestamp.String() // FORMAT: 2013-02-26 23:07:35.952999 +0100 CET
+
+		// Convert timestamp to format "2015-01-01T12:10:30Z"
+		simplePacket.Timestamp = timestamp[:10] + "T" + timestamp[11:19] + "Z"
+
+		// Convert timestamp to ISO 8601 format
+		simplePacket.PacketLength = packet.Metadata().CaptureLength
 
 		// Extract Link Layer information (Layer 2)
 		simplePacket.Layer2.SourceMacAddress = packet.LinkLayer().LinkFlow().Src().String()
