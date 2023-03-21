@@ -32,4 +32,4 @@ logs/
 
 # Avoid to commit GraphQL generated files
 internal/graphql/model
-internal/graphql/generated.go
+internal/graphql/generated
