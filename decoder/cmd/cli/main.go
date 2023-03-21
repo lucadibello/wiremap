@@ -2,11 +2,12 @@ package main
 
 import (
 	"decoder/internal/config"
+	"decoder/internal/converter"
 	"decoder/internal/elastic"
 	"decoder/internal/logger"
 	"decoder/internal/pcap"
 	"decoder/internal/splashscreen"
-	"fmt"
+	"time"
 )
 
 // Define constants
@@ -40,14 +41,25 @@ func main() {
 		logger.Fatal(err)
 	}
 
+	// Record the start time
+	startTime := time.Now()
+
 	// Decode PCAP file from assets
 	hosts := pcap.DecodePcap("assets/pcap/bigFlows.pcap")
-	// Print the unique hosts
-	fmt.Println("Unique hosts:")
-	total := 0
+
+	// Log the time took to decode the PCAP file
+	logger.Printf("Decoded PCAP file in %s. Found %d unique hosts.", time.Since(startTime), len(hosts))
+
+	// Now, we can index the hosts and its packets
+	startTime = time.Now()
 	for _, host := range hosts {
-		// Sum packets
-		total += len(host.Packets)
+		logger.Printf("Indexing host '%s'", host.MacAddress)
+
+		// Remove the packet array from the host
+		err := elastic.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
+		if err != nil {
+			logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+		}
 	}
-	fmt.Printf("%d packets", total)
+	logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 }
