@@ -1,8 +1,10 @@
 package elastic
 
 import (
+	"bytes"
 	"crypto/tls"
 	"decoder/internal/config"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -142,6 +144,29 @@ func (e *Elastic) CreateIndices() error {
 				e.Logger.Printf("Index '%s' created from file '%s'", indexName, fullPath)
 			}
 		}
+	}
+
+	// Return nil
+	return nil
+}
+
+func (e *Elastic) IndexDocument(index string, document interface{}) error {
+	// Marshal the document to JSON
+	jsonDocument, err := json.Marshal(document)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return err
+	}
+
+	// Create the index request
+	res, err := e.Client.Index(index, bytes.NewReader(jsonDocument))
+
+	// Check if there was an error
+	if err != nil || res.IsError() {
+		// Return the error
+		return errors.New("error while indexing document. Elastic response: " + res.String())
 	}
 
 	// Return nil
