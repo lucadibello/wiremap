@@ -29,3 +29,7 @@ configs/config.yaml
 
 # Avoid to commit the log files
 logs/
+
+# Avoid to commit GraphQL generated files
+internal/graphql/model
+internal/graphql/generated.go
