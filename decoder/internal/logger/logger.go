@@ -2,6 +2,7 @@ package logger
 
 import (
 	"decoder/internal/config"
+	"io"
 	"log"
 	"os"
 )
@@ -19,8 +20,11 @@ func New(config config.Config) *log.Logger {
 			logger.Println(err)
 		}
 
+		// Create multi writer (log both to file and stdout)
+		mw := io.MultiWriter(os.Stdout, file)
+
 		// Set output to file
-		logger.SetOutput(file)
+		logger.SetOutput(mw)
 	}
 
 	// Return the logger
