@@ -17,6 +17,9 @@ type Config struct {
 			AutoCreate       bool   `yaml:"autoCreate"`       // Auto create indices
 			IndicesDirectory string `yaml:"indicesDirectory"` // Directory where the indices are stored
 		}
+		Indexer struct {
+			ItemsThreshold int `yaml:"itemsThreshold"` // Items threshold (e.g. 1000)
+		}
 	}
 	Logger struct {
 		Level       string `yaml:"level"`       // Log level (possible levels: "debug", "info", "warn", "error", "fatal", "panic")
