@@ -9,7 +9,7 @@ import (
 
 func New(config config.Config) *log.Logger {
 	// Create logger
-	logger := log.New(os.Stdout, "", log.LstdFlags)
+	logger := log.New(os.Stdout, config.Logger.Prefix+" ", log.LstdFlags)
 
 	// Check if the log file is set
 	if config.Logger.LogFilePath != "" {
