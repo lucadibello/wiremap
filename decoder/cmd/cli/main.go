@@ -33,12 +33,11 @@ func main() {
 	// Create elastic client
 	elastic, err := elastic.GetElasticClient(&config, logger)
 	if err != nil {
-		fmt.Println("Error creating elastic client")
-		panic(err)
+		logger.Fatal(err)
 	}
 	err = elastic.CreateIndices()
 	if err != nil {
-		panic(err)
+		logger.Fatal(err)
 	}
 
 	// Decode PCAP file from assets

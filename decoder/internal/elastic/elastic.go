@@ -4,7 +4,6 @@ import (
 	"crypto/tls"
 	"decoder/internal/config"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -51,6 +50,16 @@ func GetElasticClient(config *config.Config, logger *log.Logger) (*Elastic, erro
 	e := Elastic{
 		Client: client,
 		Config: config,
+		Logger: logger,
+	}
+
+	// Ensure that the client is working
+	res, err := e.Client.Info()
+
+	// Check if there was an error
+	if err != nil || res.IsError() {
+		// Return the error
+		return nil, errors.New("Error while connecting to elastic. Elastic response: " + res.String())
 	}
 
 	// Return the client
@@ -92,29 +101,45 @@ func (e *Elastic) CreateIndices() error {
 		return err
 	}
 
+	e.Logger.Printf("Found %d indices mappings from directory %s. Creating indices...", len(indicesMappings), e.Config.Elastic.Indices.IndicesDirectory)
+
 	// Iterate over all indices
 	for _, indexMapping := range indicesMappings {
 		// Ensure that the file is a regular file + ends with .json
 		if indexMapping.Type().IsRegular() && indexMapping.Name()[len(indexMapping.Name())-5:] == ".json" {
-			// Found JSON, creating index
-			fmt.Println(indexMapping.Name())
+
+			fullPath := e.Config.Elastic.Indices.IndicesDirectory + "/" + indexMapping.Name()
 
 			// Create reader
-			reader, err := os.Open(e.Config.Elastic.Indices.IndicesDirectory + "/" + indexMapping.Name())
+			reader, err := os.Open(fullPath)
 			if err != nil {
 				return err
 			}
 			defer reader.Close()
 
+			indexName := indexMapping.Name()[:len(indexMapping.Name())-5]
+
+			// Check if the index already exists
+			res, err := e.Client.Indices.Exists([]string{indexName})
+
+			// Check if response was successful
+			if res.StatusCode == 200 && !res.IsError() && err == nil {
+				// If the index already exists, skip it
+				e.Logger.Printf("Index '%s' already exists. Skipping...", indexName)
+				continue
+			}
+
 			// Create the index with the name of the file
-			res, err := e.Client.Indices.Create(
-				indexMapping.Name()[:len(indexMapping.Name())-5],
+			res, err = e.Client.Indices.Create(
+				indexName,
 				e.Client.Indices.Create.WithBody(reader),
 			)
 
 			// Check if there was an error creating the index
 			if err != nil || res.IsError() {
-				return errors.New("error while creating index '" + indexMapping.Name()[:len(indexMapping.Name())-5] + "' from file '" + indexMapping.Name() + "'. Elastic response: " + res.String())
+				return errors.New("error while creating index '" + indexMapping.Name()[:len(indexMapping.Name())-5] + "' from file '" + fullPath + "'. Elastic response: " + res.String())
+			} else {
+				e.Logger.Printf("Index '%s' created from file '%s'", indexName, fullPath)
 			}
 		}
 	}
