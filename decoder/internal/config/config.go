@@ -26,6 +26,10 @@ type Config struct {
 		Prefix      string `yaml:"prefix"`      // Log prefix (e.g. "[Decoder]")
 		LogFilePath string `yaml:"logFilePath"` // Log file path (e.g. "logs/decoder.log")
 	}
+	Graphql struct {
+		Playground bool `yaml:"playground"` // Enable GraphQL playground
+		Port       int  `yaml:"port"`       // Port to listen on
+	}
 }
 
 // DecodeConfig decodes the configuration file

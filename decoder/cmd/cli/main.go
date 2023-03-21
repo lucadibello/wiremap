@@ -1,13 +1,16 @@
 package main
 
 import (
+	"decoder/graph"
 	"decoder/internal/config"
-	"decoder/internal/converter"
 	"decoder/internal/elastic"
 	"decoder/internal/logger"
-	"decoder/internal/pcap"
 	"decoder/internal/splashscreen"
-	"time"
+	"fmt"
+	"net/http"
+
+	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/99designs/gqlgen/graphql/playground"
 )
 
 // Define constants
@@ -31,7 +34,7 @@ func main() {
 	logger := logger.New(config)
 	logger.Println("Starting application...")
 
-	// Create elastic client
+	// Create elastic client + elastic basic indices (if they don't exist)
 	elastic, err := elastic.GetElasticClient(&config, logger)
 	if err != nil {
 		logger.Fatal(err)
@@ -41,25 +44,16 @@ func main() {
 		logger.Fatal(err)
 	}
 
-	// Record the start time
-	startTime := time.Now()
+	// Create GraphQL server
+	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
 
-	// Decode PCAP file from assets
-	hosts := pcap.DecodePcap("assets/pcap/bigFlows.pcap")
-
-	// Log the time took to decode the PCAP file
-	logger.Printf("Decoded PCAP file in %s. Found %d unique hosts.", time.Since(startTime), len(hosts))
-
-	// Now, we can index the hosts and its packets
-	startTime = time.Now()
-	for _, host := range hosts {
-		logger.Printf("Indexing host '%s'", host.MacAddress)
-
-		// Remove the packet array from the host
-		err := elastic.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
-		if err != nil {
-			logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
-		}
+	// Enable playground if enabled in config
+	if config.Graphql.Playground {
+		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
 	}
-	logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
+	http.Handle("/query", srv)
+
+	// Start server
+	logger.Printf("connect to http://localhost:%d/ for GraphQL playground", config.Graphql.Port)
+	logger.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
 }
