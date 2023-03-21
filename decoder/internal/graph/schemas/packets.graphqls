@@ -1,0 +1,16 @@
+type Packet {
+  created_at: String!
+  transmission_timestamp: String!
+  is_ipv4: Boolean!
+  source_mac: String!
+  destination_mac: String!
+  source_ip: String!
+  destination_ip: String!
+  source_port: Int!
+  destination_port: Int!
+  protocol: String!
+}
+
+type Query {
+  packets: [Packet]
+}

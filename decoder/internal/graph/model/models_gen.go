@@ -2,19 +2,15 @@
 
 package model
 
-type NewTodo struct {
-	Text   string `json:"text"`
-	UserID string `json:"userId"`
-}
-
-type Todo struct {
-	ID   string `json:"id"`
-	Text string `json:"text"`
-	Done bool   `json:"done"`
-	User *User  `json:"user"`
-}
-
-type User struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+type Packet struct {
+	CreatedAt             string `json:"created_at"`
+	TransmissionTimestamp string `json:"transmission_timestamp"`
+	IsIpv4                bool   `json:"is_ipv4"`
+	SourceMac             string `json:"source_mac"`
+	DestinationMac        string `json:"destination_mac"`
+	SourceIP              string `json:"source_ip"`
+	DestinationIP         string `json:"destination_ip"`
+	SourcePort            int    `json:"source_port"`
+	DestinationPort       int    `json:"destination_port"`
+	Protocol              string `json:"protocol"`
 }
