@@ -14,8 +14,8 @@ exec:
 
 # Where should any generated models go?
 model:
-  filename: internal/graph/model/models_gen.go
-  package: model
+  filename: internal/graph/generated/model_gen.go
+  package: graph
 
 # Where should the resolver implementations go?
 resolver:
