@@ -5,7 +5,6 @@ package graph
 import (
 	"bytes"
 	"context"
-	"decoder/internal/graph/model"
 	"errors"
 	"fmt"
 	"strconv"
@@ -35,6 +34,7 @@ type Config struct {
 }
 
 type ResolverRoot interface {
+	Mutation() MutationResolver
 	Query() QueryResolver
 }
 
@@ -42,13 +42,18 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	Mutation struct {
+		DoScan func(childComplexity int) int
+	}
+
 	Packet struct {
 		CreatedAt             func(childComplexity int) int
 		DestinationIP         func(childComplexity int) int
 		DestinationMac        func(childComplexity int) int
 		DestinationPort       func(childComplexity int) int
 		IsIpv4                func(childComplexity int) int
-		Protocol              func(childComplexity int) int
+		PacketSizeBytes       func(childComplexity int) int
+		ProtocolName          func(childComplexity int) int
 		SourceIP              func(childComplexity int) int
 		SourceMac             func(childComplexity int) int
 		SourcePort            func(childComplexity int) int
@@ -60,8 +65,11 @@ type ComplexityRoot struct {
 	}
 }
 
+type MutationResolver interface {
+	DoScan(ctx context.Context) (bool, error)
+}
 type QueryResolver interface {
-	Packets(ctx context.Context) ([]*model.Packet, error)
+	Packets(ctx context.Context) ([]*Packet, error)
 }
 
 type executableSchema struct {
@@ -78,6 +86,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 	ec := executionContext{nil, e}
 	_ = ec
 	switch typeName + "." + field {
+
+	case "Mutation.doScan":
+		if e.complexity.Mutation.DoScan == nil {
+			break
+		}
+
+		return e.complexity.Mutation.DoScan(childComplexity), true
 
 	case "Packet.created_at":
 		if e.complexity.Packet.CreatedAt == nil {
@@ -114,12 +129,19 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Packet.IsIpv4(childComplexity), true
 
-	case "Packet.protocol":
-		if e.complexity.Packet.Protocol == nil {
+	case "Packet.packet_size_bytes":
+		if e.complexity.Packet.PacketSizeBytes == nil {
 			break
 		}
 
-		return e.complexity.Packet.Protocol(childComplexity), true
+		return e.complexity.Packet.PacketSizeBytes(childComplexity), true
+
+	case "Packet.protocol_name":
+		if e.complexity.Packet.ProtocolName == nil {
+			break
+		}
+
+		return e.complexity.Packet.ProtocolName(childComplexity), true
 
 	case "Packet.source_ip":
 		if e.complexity.Packet.SourceIP == nil {
@@ -182,6 +204,21 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 				Data: buf.Bytes(),
 			}
 		}
+	case ast.Mutation:
+		return func(ctx context.Context) *graphql.Response {
+			if !first {
+				return nil
+			}
+			first = false
+			ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+			data := ec._Mutation(ctx, rc.Operation.SelectionSet)
+			var buf bytes.Buffer
+			data.MarshalGQL(&buf)
+
+			return &graphql.Response{
+				Data: buf.Bytes(),
+			}
+		}
 
 	default:
 		return graphql.OneShot(graphql.ErrorResponse(ctx, "unsupported GraphQL operation"))
@@ -210,6 +247,7 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 var sources = []*ast.Source{
 	{Name: "../schemas/packets.graphqls", Input: `type Packet {
   created_at: String!
+  packet_size_bytes: Int!
   transmission_timestamp: String!
   is_ipv4: Boolean!
   source_mac: String!
@@ -218,11 +256,15 @@ var sources = []*ast.Source{
   destination_ip: String!
   source_port: Int!
   destination_port: Int!
-  protocol: String!
+  protocol_name: String!
 }
 
 type Query {
   packets: [Packet]
+}
+
+type Mutation {
+  doScan: Boolean!
 }`, BuiltIn: false},
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
@@ -284,7 +326,51 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) _Packet_created_at(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_doScan(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_doScan(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().DoScan(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_doScan(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Packet_created_at(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_created_at(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -328,7 +414,51 @@ func (ec *executionContext) fieldContext_Packet_created_at(ctx context.Context, 
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_transmission_timestamp(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_packet_size_bytes(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Packet_packet_size_bytes(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PacketSizeBytes, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Packet_packet_size_bytes(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Packet",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Packet_transmission_timestamp(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_transmission_timestamp(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -372,7 +502,7 @@ func (ec *executionContext) fieldContext_Packet_transmission_timestamp(ctx conte
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_is_ipv4(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_is_ipv4(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_is_ipv4(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -416,7 +546,7 @@ func (ec *executionContext) fieldContext_Packet_is_ipv4(ctx context.Context, fie
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_source_mac(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_source_mac(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_source_mac(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -460,7 +590,7 @@ func (ec *executionContext) fieldContext_Packet_source_mac(ctx context.Context, 
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_destination_mac(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_destination_mac(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_destination_mac(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -504,7 +634,7 @@ func (ec *executionContext) fieldContext_Packet_destination_mac(ctx context.Cont
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_source_ip(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_source_ip(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_source_ip(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -548,7 +678,7 @@ func (ec *executionContext) fieldContext_Packet_source_ip(ctx context.Context, f
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_destination_ip(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_destination_ip(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_destination_ip(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -592,7 +722,7 @@ func (ec *executionContext) fieldContext_Packet_destination_ip(ctx context.Conte
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_source_port(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_source_port(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_source_port(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -636,7 +766,7 @@ func (ec *executionContext) fieldContext_Packet_source_port(ctx context.Context,
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_destination_port(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
+func (ec *executionContext) _Packet_destination_port(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Packet_destination_port(ctx, field)
 	if err != nil {
 		return graphql.Null
@@ -680,8 +810,8 @@ func (ec *executionContext) fieldContext_Packet_destination_port(ctx context.Con
 	return fc, nil
 }
 
-func (ec *executionContext) _Packet_protocol(ctx context.Context, field graphql.CollectedField, obj *model.Packet) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Packet_protocol(ctx, field)
+func (ec *executionContext) _Packet_protocol_name(ctx context.Context, field graphql.CollectedField, obj *Packet) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Packet_protocol_name(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -694,7 +824,7 @@ func (ec *executionContext) _Packet_protocol(ctx context.Context, field graphql.
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return obj.Protocol, nil
+		return obj.ProtocolName, nil
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -711,7 +841,7 @@ func (ec *executionContext) _Packet_protocol(ctx context.Context, field graphql.
 	return ec.marshalNString2string(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_Packet_protocol(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Packet_protocol_name(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Packet",
 		Field:      field,
@@ -747,9 +877,9 @@ func (ec *executionContext) _Query_packets(ctx context.Context, field graphql.Co
 	if resTmp == nil {
 		return graphql.Null
 	}
-	res := resTmp.([]*model.Packet)
+	res := resTmp.([]*Packet)
 	fc.Result = res
-	return ec.marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋmodelᚐPacket(ctx, field.Selections, res)
+	return ec.marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋgeneratedᚐPacket(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_packets(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -762,6 +892,8 @@ func (ec *executionContext) fieldContext_Query_packets(ctx context.Context, fiel
 			switch field.Name {
 			case "created_at":
 				return ec.fieldContext_Packet_created_at(ctx, field)
+			case "packet_size_bytes":
+				return ec.fieldContext_Packet_packet_size_bytes(ctx, field)
 			case "transmission_timestamp":
 				return ec.fieldContext_Packet_transmission_timestamp(ctx, field)
 			case "is_ipv4":
@@ -778,8 +910,8 @@ func (ec *executionContext) fieldContext_Query_packets(ctx context.Context, fiel
 				return ec.fieldContext_Packet_source_port(ctx, field)
 			case "destination_port":
 				return ec.fieldContext_Packet_destination_port(ctx, field)
-			case "protocol":
-				return ec.fieldContext_Packet_protocol(ctx, field)
+			case "protocol_name":
+				return ec.fieldContext_Packet_protocol_name(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Packet", field.Name)
 		},
@@ -2697,9 +2829,48 @@ func (ec *executionContext) fieldContext___Type_specifiedByURL(ctx context.Conte
 
 // region    **************************** object.gotpl ****************************
 
+var mutationImplementors = []string{"Mutation"}
+
+func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mutationImplementors)
+	ctx = graphql.WithFieldContext(ctx, &graphql.FieldContext{
+		Object: "Mutation",
+	})
+
+	out := graphql.NewFieldSet(fields)
+	var invalids uint32
+	for i, field := range fields {
+		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
+			Object: field.Name,
+			Field:  field,
+		})
+
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Mutation")
+		case "doScan":
+
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_doScan(ctx, field)
+			})
+
+			if out.Values[i] == graphql.Null {
+				invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch()
+	if invalids > 0 {
+		return graphql.Null
+	}
+	return out
+}
+
 var packetImplementors = []string{"Packet"}
 
-func (ec *executionContext) _Packet(ctx context.Context, sel ast.SelectionSet, obj *model.Packet) graphql.Marshaler {
+func (ec *executionContext) _Packet(ctx context.Context, sel ast.SelectionSet, obj *Packet) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, packetImplementors)
 	out := graphql.NewFieldSet(fields)
 	var invalids uint32
@@ -2710,6 +2881,13 @@ func (ec *executionContext) _Packet(ctx context.Context, sel ast.SelectionSet, o
 		case "created_at":
 
 			out.Values[i] = ec._Packet_created_at(ctx, field, obj)
+
+			if out.Values[i] == graphql.Null {
+				invalids++
+			}
+		case "packet_size_bytes":
+
+			out.Values[i] = ec._Packet_packet_size_bytes(ctx, field, obj)
 
 			if out.Values[i] == graphql.Null {
 				invalids++
@@ -2770,9 +2948,9 @@ func (ec *executionContext) _Packet(ctx context.Context, sel ast.SelectionSet, o
 			if out.Values[i] == graphql.Null {
 				invalids++
 			}
-		case "protocol":
+		case "protocol_name":
 
-			out.Values[i] = ec._Packet_protocol(ctx, field, obj)
+			out.Values[i] = ec._Packet_protocol_name(ctx, field, obj)
 
 			if out.Values[i] == graphql.Null {
 				invalids++
@@ -3492,7 +3670,7 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋmodelᚐPacket(ctx context.Context, sel ast.SelectionSet, v []*model.Packet) graphql.Marshaler {
+func (ec *executionContext) marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋgeneratedᚐPacket(ctx context.Context, sel ast.SelectionSet, v []*Packet) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -3519,7 +3697,7 @@ func (ec *executionContext) marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋmo
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalOPacket2ᚖdecoderᚋinternalᚋgraphᚋmodelᚐPacket(ctx, sel, v[i])
+			ret[i] = ec.marshalOPacket2ᚖdecoderᚋinternalᚋgraphᚋgeneratedᚐPacket(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -3533,7 +3711,7 @@ func (ec *executionContext) marshalOPacket2ᚕᚖdecoderᚋinternalᚋgraphᚋmo
 	return ret
 }
 
-func (ec *executionContext) marshalOPacket2ᚖdecoderᚋinternalᚋgraphᚋmodelᚐPacket(ctx context.Context, sel ast.SelectionSet, v *model.Packet) graphql.Marshaler {
+func (ec *executionContext) marshalOPacket2ᚖdecoderᚋinternalᚋgraphᚋgeneratedᚐPacket(ctx context.Context, sel ast.SelectionSet, v *Packet) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
