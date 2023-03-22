@@ -1,5 +1,6 @@
 type Packet {
   created_at: String!
+  packet_size_bytes: Int!
   transmission_timestamp: String!
   is_ipv4: Boolean!
   source_mac: String!
@@ -8,9 +9,13 @@ type Packet {
   destination_ip: String!
   source_port: Int!
   destination_port: Int!
-  protocol: String!
+  protocol_name: String!
 }
 
 type Query {
   packets: [Packet]
+}
+
+type Mutation {
+  doScan: Boolean!
 }
