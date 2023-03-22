@@ -6,17 +6,36 @@ package graph
 
 import (
 	"context"
+	"decoder/internal/elastic/extensions"
 	graph "decoder/internal/graph/generated"
-	"decoder/internal/graph/model"
-	"fmt"
 )
 
-// Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*model.Packet, error) {
-	panic(fmt.Errorf("not implemented: Packets - packets"))
+// DoScan is the resolver for the doScan field.
+func (r *mutationResolver) DoScan(ctx context.Context) (bool, error) {
+	// Fill "packet" index with sample data from PCAP decoder
+	panic("not implemented")
 }
+
+// Packets is the resolver for the packets field.
+func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
+	// Search for all packets in the databas
+	packets, err := extensions.SearchPackets(r.ElasticClient)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return nil, err
+	}
+
+	// Return packets
+	return packets, nil
+}
+
+// Mutation returns graph.MutationResolver implementation.
+func (r *Resolver) Mutation() graph.MutationResolver { return &mutationResolver{r} }
 
 // Query returns graph.QueryResolver implementation.
 func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
 
+type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
