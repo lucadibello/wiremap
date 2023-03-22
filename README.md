@@ -1,5 +1,9 @@
 # Wiremap
-A sophisticated network mapper and analyser
+
+<p align="center">
+	<img alt="Wiremap logo" src="./doc/assets/images/logo.png" />
+</p>
+<p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 
 # Tech stack
 
@@ -16,3 +20,4 @@ A sophisticated network mapper and analyser
 	- Spring Boot DevTools
 	- Spring Data JPA
 	- PostgreSQL Driver
+
