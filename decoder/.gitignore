@@ -31,5 +31,4 @@ configs/config.yaml
 logs/
 
 # Avoid to commit GraphQL generated files
-internal/graphql/model
-internal/graphql/generated
+internal/graph/generated
