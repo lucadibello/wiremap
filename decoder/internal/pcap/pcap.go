@@ -19,8 +19,8 @@ type NetworkLayer struct {
 }
 
 type TransportLayer struct {
-	SourcePort      string
-	DestinationPort string
+	SourcePort      int
+	DestinationPort int
 }
 
 type ApplicationLayer struct {
@@ -41,6 +41,10 @@ type Host struct {
 	MacAddress string
 	IpAddress  string
 	Packets    []SimplePacket
+}
+
+func decodeRawPort(rawPort []byte) int {
+	return int(rawPort[0])<<8 + int(rawPort[1])
 }
 
 // Extract unique hosts from a PCAP file
@@ -99,8 +103,10 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 
 		// (OPTIONAL) Extract transport layer information (Layer 4)
 		if transport := packet.TransportLayer(); transport != nil {
-			simplePacket.Layer4.SourcePort = transport.TransportFlow().Src().String()
-			simplePacket.Layer4.DestinationPort = transport.TransportFlow().Dst().String()
+			// Convert the port number to an integer
+			simplePacket.Layer4.SourcePort = decodeRawPort(transport.TransportFlow().Src().Raw())
+			simplePacket.Layer4.DestinationPort = decodeRawPort(transport.TransportFlow().Dst().Raw())
+
 			// Extract application layer information (Layer 7)
 			simplePacket.Layer7.ProtocolName = packet.TransportLayer().LayerType().String()
 		}
