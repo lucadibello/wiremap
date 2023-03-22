@@ -3,7 +3,8 @@ package main
 import (
 	"decoder/internal/config"
 	"decoder/internal/elastic"
-	"decoder/internal/graph"
+	graph "decoder/internal/graph/generated"
+	resolver "decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
 	"decoder/internal/splashscreen"
 	"fmt"
@@ -44,8 +45,32 @@ func main() {
 		logger.Fatal(err)
 	}
 
+	// Populate index
+	/*
+		startTime := time.Now()
+		fmt.Println("Starting scan...")
+		hosts := pcap.DecodePcap("assets/pcap/sample.pcap")
+		logger.Printf("Decoded PCAP file in %s. Found %d unique hosts.", time.Since(startTime), len(hosts))
+
+		// Now, we can index the hosts and its packets
+		startTime = time.Now()
+		for _, host := range hosts {
+			logger.Printf("Indexing host '%s'", host.MacAddress)
+
+			// Remove the packet array from the host
+			err := elastic.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
+			if err != nil {
+				logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+			}
+		}
+		logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
+	*/
+
+	// Initialize GraphQL resolver with elastic client
+	schemaConfig := resolver.NewResolverConfig(elastic, elastic.Logger)
+
 	// Create GraphQL server
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
+	srv := handler.NewDefaultServer(graph.NewExecutableSchema(schemaConfig))
 
 	// Enable playground if enabled in config
 	if config.Graphql.Playground {
