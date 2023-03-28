@@ -8,3 +8,6 @@ logger:
   level: debug
   prefix: "[Recorder] "
   logFilePath: "logs/recorder.log"
+graphql:
+  playground: true
+  port: 8080

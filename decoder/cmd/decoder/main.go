@@ -84,6 +84,5 @@ func main() {
 	http.Handle("/query", srv)
 
 	// Start server
-	logger.Printf("connect to http://localhost:%d/ for GraphQL playground", config.Graphql.Port)
 	logger.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
 }
