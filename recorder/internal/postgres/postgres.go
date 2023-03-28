@@ -1,46 +1,51 @@
 package postgres
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"recorder/ent"
 	"recorder/internal/config"
+
+	_ "github.com/lib/pq"
 )
 
 type Postgres struct {
 	config *config.Config
-	Logger *log.Logger
+	logger *log.Logger
+	Client *ent.Client
 }
 
-func buildPostgresDSN(config *config.Config) string {
-	return fmt.Sprintf("postgres://%s:%s@%s:%d/%s", config.Postgres.Username, config.Postgres.Password, config.Postgres.Host, config.Postgres.Port, config.Postgres.Database)
+func buildPostgresConnectionString(config *config.Config) string {
+	// Build the connection string
+	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
+		config.Postgres.Host,
+		config.Postgres.Port,
+		config.Postgres.Username,
+		config.Postgres.Password,
+		config.Postgres.Database,
+	)
 }
 
 func GetPostgresClient(config *config.Config, logger *log.Logger) (*Postgres, error) {
 	// Try to connect to the database using pgx (Postgres driver)
-	/*
-		conn, err := pgx.Connect(context.Background(), buildPostgresDSN(config))
+	client, err := ent.Open("postgres", buildPostgresConnectionString(config))
+	if err != nil {
+		return nil, err
+	}
 
-		// Check if there was an error
-		if err != nil {
-			// Return the error
-			return nil, err
-		}
+	// Run the auto migration tool.
+	if err := client.Schema.Create(context.Background()); err != nil {
+		return nil, err
+	}
 
-		// Create postgres struct
-		p := Postgres{
-			config: config,
-			Logger: logger,
-			client: conn,
-		}
-
-		// Defer closing the connection
-		defer p.client.Close(context.Background())
-
-		// Return the postgres struct
-	*/
-	return nil, nil
+	return &Postgres{
+		config: config,
+		logger: logger,
+		Client: client,
+	}, nil
 }
 
 func (p *Postgres) Close() {
-	// p.client.Close(context.Background())
+	p.Client.Close()
 }
