@@ -1,16 +1,12 @@
 package postgres
 
 import (
-	"context"
 	"fmt"
 	"log"
 	"recorder/internal/config"
-
-	"github.com/jackc/pgx/v5"
 )
 
 type Postgres struct {
-	client *pgx.Conn
 	config *config.Config
 	Logger *log.Logger
 }
@@ -21,24 +17,30 @@ func buildPostgresDSN(config *config.Config) string {
 
 func GetPostgresClient(config *config.Config, logger *log.Logger) (*Postgres, error) {
 	// Try to connect to the database using pgx (Postgres driver)
-	conn, err := pgx.Connect(context.Background(), buildPostgresDSN(config))
+	/*
+		conn, err := pgx.Connect(context.Background(), buildPostgresDSN(config))
 
-	// Check if there was an error
-	if err != nil {
-		// Return the error
-		return nil, err
-	}
+		// Check if there was an error
+		if err != nil {
+			// Return the error
+			return nil, err
+		}
 
-	// Close the connection
-	defer conn.Close(context.Background())
+		// Create postgres struct
+		p := Postgres{
+			config: config,
+			Logger: logger,
+			client: conn,
+		}
 
-	// Create postgres struct
-	p := Postgres{
-		config: config,
-		Logger: logger,
-		client: conn,
-	}
+		// Defer closing the connection
+		defer p.client.Close(context.Background())
 
-	// Return the postgres struct
-	return &p, nil
+		// Return the postgres struct
+	*/
+	return nil, nil
+}
+
+func (p *Postgres) Close() {
+	// p.client.Close(context.Background())
 }

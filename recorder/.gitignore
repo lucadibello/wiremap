@@ -32,3 +32,5 @@ logs/
 
 # Avoid to commit GraphQL generated files
 internal/graph/generated
+
+# Avoid pushing entgo.io files to the repo (https://entgo.io/docs/getting-started/#step-2-define-your-schema)
