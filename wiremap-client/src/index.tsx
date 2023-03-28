@@ -8,8 +8,6 @@ import { ChakraProvider } from "@chakra-ui/provider";
 import { theme } from "@chakra-ui/react";
 import Homepage from "./pages/homepage";
 import InspectPage from "./pages/inspect";
-import LoginPage from "./pages/login";
-import ProfilePage from "./pages/profilepage";
 import CallUsPage from "./pages/calluspage";
 import SettingsPage from "./pages/settingspage";
 
