@@ -83,6 +83,9 @@ func main() {
 	}
 	http.Handle("/query", srv)
 
+	graphqlAddress := fmt.Sprintf(":%d", config.Graphql.Port)
+	logger.Printf("Server starting at %s", graphqlAddress)
+
 	// Start server
-	logger.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
+	logger.Fatal(http.ListenAndServe(graphqlAddress, nil))
 }

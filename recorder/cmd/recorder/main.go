@@ -45,6 +45,9 @@ func main() {
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
 	http.Handle("/query", srv)
+
+	graphqlAddress := fmt.Sprintf(":%d", config.Graphql.Port)
+	logger.Printf("Server starting at %s", graphqlAddress)
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
 
 	/*
