@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"recorder/graph"
 	"recorder/internal/config"
+	graph "recorder/internal/graph/generated"
+	resolvers "recorder/internal/graph/resolvers"
 	"recorder/internal/logger"
 	"recorder/internal/splashscreen"
 
@@ -33,7 +34,7 @@ func main() {
 	logger := logger.New(config)
 	logger.Println("Starting application...")
 
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
+	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &resolvers.Resolver{}}))
 
 	// Enable playground if enabled in config
 	if config.Graphql.Playground {
