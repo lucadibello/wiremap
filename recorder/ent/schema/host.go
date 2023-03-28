@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"regexp"
+
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 )
@@ -16,10 +18,10 @@ func (Host) Fields() []ent.Field {
 		// Int primary key
 		field.Int("id").Unique().Immutable(),
 		// IPv4 + MAC address
-		field.String("ipv4").Unique().Immutable(),
-		field.String("mac").Unique().Immutable(),
+		field.String("ipv4").Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).Unique().Immutable(),
+		field.String("mac").Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).Unique().Immutable(),
 		// Amount of packets sent
-		field.Int("packets_sent").Default(0),
+		field.Int64("packets_sent").Positive().Default(0),
 	}
 }
 
