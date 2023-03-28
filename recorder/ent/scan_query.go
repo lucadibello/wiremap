@@ -424,13 +424,13 @@ func (sq *ScanQuery) loadHosts(ctx context.Context, query *HostQuery, nodes []*S
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.scan_hosts
+		fk := n.scan_id
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "scan_hosts" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "scan_id" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "scan_hosts" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "scan_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

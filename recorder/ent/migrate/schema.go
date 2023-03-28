@@ -14,7 +14,7 @@ var (
 		{Name: "ipv4", Type: field.TypeString, Unique: true},
 		{Name: "mac", Type: field.TypeString, Unique: true},
 		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},
-		{Name: "scan_hosts", Type: field.TypeUUID, Nullable: true},
+		{Name: "scan_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// HostsTable holds the schema information for the "hosts" table.
 	HostsTable = &schema.Table{

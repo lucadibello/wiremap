@@ -32,6 +32,6 @@ func (Scan) Fields() []ent.Field {
 func (Scan) Edges() []ent.Edge {
 	return []ent.Edge{
 		// One scan can have many hosts
-		edge.To("hosts", Host.Type),
+		edge.To("hosts", Host.Type).StorageKey(edge.Column("scan_id")),
 	}
 }

@@ -23,7 +23,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "scan" package.
 	ScanInverseTable = "scans"
 	// ScanColumn is the table column denoting the scan relation/edge.
-	ScanColumn = "scan_hosts"
+	ScanColumn = "scan_id"
 )
 
 // Columns holds all SQL columns for host fields.
@@ -37,7 +37,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "hosts"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
-	"scan_hosts",
+	"scan_id",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

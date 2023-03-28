@@ -25,8 +25,8 @@ type Host struct {
 	PacketsSent int64 `json:"packets_sent,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HostQuery when eager-loading is set.
-	Edges      HostEdges `json:"edges"`
-	scan_hosts *uuid.UUID
+	Edges   HostEdges `json:"edges"`
+	scan_id *uuid.UUID
 }
 
 // HostEdges holds the relations/edges for other nodes in the graph.
@@ -60,7 +60,7 @@ func (*Host) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case host.FieldIpv4, host.FieldMAC:
 			values[i] = new(sql.NullString)
-		case host.ForeignKeys[0]: // scan_hosts
+		case host.ForeignKeys[0]: // scan_id
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			return nil, fmt.Errorf("unexpected column %q for type Host", columns[i])
@@ -103,10 +103,10 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			}
 		case host.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field scan_hosts", values[i])
+				return fmt.Errorf("unexpected type %T for field scan_id", values[i])
 			} else if value.Valid {
-				h.scan_hosts = new(uuid.UUID)
-				*h.scan_hosts = *value.S.(*uuid.UUID)
+				h.scan_id = new(uuid.UUID)
+				*h.scan_id = *value.S.(*uuid.UUID)
 			}
 		}
 	}

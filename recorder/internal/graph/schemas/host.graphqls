@@ -1,0 +1,22 @@
+type Host {
+  id: ID!
+  scan_id: String!
+  ipv4: String!
+  mac: String!
+  packets_sent: Int!
+}
+
+type Query {
+  hosts(scan_id: String!): [Host!]!
+}
+
+input NewHost {
+  scan_id: String!
+  ipv4: String!
+  mac: String!
+  packets_sent: Int!
+}
+
+type Mutation {
+  createHost(input: NewHost!): Host!
+}

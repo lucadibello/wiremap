@@ -8,6 +8,7 @@ import (
 	graph "recorder/internal/graph/generated"
 	resolvers "recorder/internal/graph/resolvers"
 	"recorder/internal/logger"
+	"recorder/internal/postgres"
 	"recorder/internal/splashscreen"
 
 	"github.com/99designs/gqlgen/graphql/handler"
@@ -34,15 +35,20 @@ func main() {
 	logger := logger.New(config)
 	logger.Println("Starting application...")
 
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: &resolvers.Resolver{}}))
+	// create postgres client + create postgres tables (if they don't exist)
+	postgreClient, err := postgres.GetPostgresClient(&config, logger)
+	if err != nil {
+		logger.Fatal(err)
+	}
+	defer postgreClient.Close() // close the connection when the program exits
 
-	// Enable playground if enabled in config
-	if config.Graphql.Playground {
-		// Print warning to remember to disable playground in production
+	// Starting GraphQL server
+	resolverConfig := resolvers.NewResolverConfig(postgreClient.Client, logger, &config)
+	srv := handler.NewDefaultServer(graph.NewExecutableSchema(resolverConfig))
+	if config.Graphql.Playground { // Enable playground if enabled in config
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
 		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	} else {
-		// Print notice to inform that playground is disabled
+	} else { // Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
 	http.Handle("/query", srv)
@@ -52,13 +58,6 @@ func main() {
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
 
 	/*
-		// create postgres client + create postgres tables (if they don't exist)
-		postgreClient, err := postgres.GetPostgresClient(&config, logger)
-		if err != nil {
-			logger.Fatal(err)
-		}
-		defer postgreClient.Close() // close the connection when the program exits
-
 		// Create a new host in the database (just for testing)
 		err = extensions.CreateHost(context.Background(), postgreClient.Client, &ent.Host{
 			ID:          10,

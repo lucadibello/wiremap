@@ -415,10 +415,10 @@ func (hq *HostQuery) loadScan(ctx context.Context, query *ScanQuery, nodes []*Ho
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Host)
 	for i := range nodes {
-		if nodes[i].scan_hosts == nil {
+		if nodes[i].scan_id == nil {
 			continue
 		}
-		fk := *nodes[i].scan_hosts
+		fk := *nodes[i].scan_id
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -435,7 +435,7 @@ func (hq *HostQuery) loadScan(ctx context.Context, query *ScanQuery, nodes []*Ho
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "scan_hosts" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "scan_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

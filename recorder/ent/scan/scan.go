@@ -37,7 +37,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "host" package.
 	HostsInverseTable = "hosts"
 	// HostsColumn is the table column denoting the hosts relation/edge.
-	HostsColumn = "scan_hosts"
+	HostsColumn = "scan_id"
 )
 
 // Columns holds all SQL columns for scan fields.
