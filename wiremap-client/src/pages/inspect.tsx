@@ -1,4 +1,4 @@
-import { Box } from "@chakra-ui/layout"
+import { Box } from "@chakra-ui/layout";
 
 const InspectPage = () => {
   return (
@@ -11,7 +11,7 @@ const InspectPage = () => {
     >
       <h1>Inspect Page</h1>
     </Box>
-  )
-}
+  );
+};
 
-export default InspectPage
+export default InspectPage;
