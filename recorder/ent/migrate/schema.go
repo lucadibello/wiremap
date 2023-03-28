@@ -13,19 +13,47 @@ var (
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "ipv4", Type: field.TypeString, Unique: true},
 		{Name: "mac", Type: field.TypeString, Unique: true},
-		{Name: "packets_sent", Type: field.TypeInt, Default: 0},
+		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},
+		{Name: "scan_hosts", Type: field.TypeUUID, Nullable: true},
 	}
 	// HostsTable holds the schema information for the "hosts" table.
 	HostsTable = &schema.Table{
 		Name:       "hosts",
 		Columns:    HostsColumns,
 		PrimaryKey: []*schema.Column{HostsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "hosts_scans_hosts",
+				Columns:    []*schema.Column{HostsColumns[4]},
+				RefColumns: []*schema.Column{ScansColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
+	// ScansColumns holds the columns for the "scans" table.
+	ScansColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "total_hosts", Type: field.TypeInt64, Default: 0},
+		{Name: "total_packets", Type: field.TypeInt64, Default: 0},
+		{Name: "file_size", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+	}
+	// ScansTable holds the schema information for the "scans" table.
+	ScansTable = &schema.Table{
+		Name:       "scans",
+		Columns:    ScansColumns,
+		PrimaryKey: []*schema.Column{ScansColumns[0]},
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		HostsTable,
+		ScansTable,
 	}
 )
 
 func init() {
+	HostsTable.ForeignKeys[0].RefTable = ScansTable
 }

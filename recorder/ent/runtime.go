@@ -4,7 +4,11 @@ package ent
 
 import (
 	"recorder/ent/host"
+	"recorder/ent/scan"
 	"recorder/ent/schema"
+	"time"
+
+	"github.com/google/uuid"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -13,8 +17,56 @@ import (
 func init() {
 	hostFields := schema.Host{}.Fields()
 	_ = hostFields
+	// hostDescIpv4 is the schema descriptor for ipv4 field.
+	hostDescIpv4 := hostFields[1].Descriptor()
+	// host.Ipv4Validator is a validator for the "ipv4" field. It is called by the builders before save.
+	host.Ipv4Validator = hostDescIpv4.Validators[0].(func(string) error)
+	// hostDescMAC is the schema descriptor for mac field.
+	hostDescMAC := hostFields[2].Descriptor()
+	// host.MACValidator is a validator for the "mac" field. It is called by the builders before save.
+	host.MACValidator = hostDescMAC.Validators[0].(func(string) error)
 	// hostDescPacketsSent is the schema descriptor for packets_sent field.
 	hostDescPacketsSent := hostFields[3].Descriptor()
 	// host.DefaultPacketsSent holds the default value on creation for the packets_sent field.
-	host.DefaultPacketsSent = hostDescPacketsSent.Default.(int)
+	host.DefaultPacketsSent = hostDescPacketsSent.Default.(int64)
+	// host.PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
+	host.PacketsSentValidator = hostDescPacketsSent.Validators[0].(func(int64) error)
+	scanFields := schema.Scan{}.Fields()
+	_ = scanFields
+	// scanDescFilename is the schema descriptor for filename field.
+	scanDescFilename := scanFields[1].Descriptor()
+	// scan.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
+	scan.FilenameValidator = scanDescFilename.Validators[0].(func(string) error)
+	// scanDescTotalHosts is the schema descriptor for total_hosts field.
+	scanDescTotalHosts := scanFields[2].Descriptor()
+	// scan.DefaultTotalHosts holds the default value on creation for the total_hosts field.
+	scan.DefaultTotalHosts = scanDescTotalHosts.Default.(int64)
+	// scan.TotalHostsValidator is a validator for the "total_hosts" field. It is called by the builders before save.
+	scan.TotalHostsValidator = scanDescTotalHosts.Validators[0].(func(int64) error)
+	// scanDescTotalPackets is the schema descriptor for total_packets field.
+	scanDescTotalPackets := scanFields[3].Descriptor()
+	// scan.DefaultTotalPackets holds the default value on creation for the total_packets field.
+	scan.DefaultTotalPackets = scanDescTotalPackets.Default.(int64)
+	// scan.TotalPacketsValidator is a validator for the "total_packets" field. It is called by the builders before save.
+	scan.TotalPacketsValidator = scanDescTotalPackets.Validators[0].(func(int64) error)
+	// scanDescFileSize is the schema descriptor for file_size field.
+	scanDescFileSize := scanFields[4].Descriptor()
+	// scan.DefaultFileSize holds the default value on creation for the file_size field.
+	scan.DefaultFileSize = scanDescFileSize.Default.(int64)
+	// scan.FileSizeValidator is a validator for the "file_size" field. It is called by the builders before save.
+	scan.FileSizeValidator = scanDescFileSize.Validators[0].(func(int64) error)
+	// scanDescCreatedAt is the schema descriptor for created_at field.
+	scanDescCreatedAt := scanFields[5].Descriptor()
+	// scan.DefaultCreatedAt holds the default value on creation for the created_at field.
+	scan.DefaultCreatedAt = scanDescCreatedAt.Default.(func() time.Time)
+	// scanDescUpdatedAt is the schema descriptor for updated_at field.
+	scanDescUpdatedAt := scanFields[6].Descriptor()
+	// scan.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	scan.DefaultUpdatedAt = scanDescUpdatedAt.Default.(func() time.Time)
+	// scan.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	scan.UpdateDefaultUpdatedAt = scanDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// scanDescID is the schema descriptor for id field.
+	scanDescID := scanFields[0].Descriptor()
+	// scan.DefaultID holds the default value on creation for the id field.
+	scan.DefaultID = scanDescID.Default.(func() uuid.UUID)
 }

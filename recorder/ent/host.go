@@ -5,9 +5,11 @@ package ent
 import (
 	"fmt"
 	"recorder/ent/host"
+	"recorder/ent/scan"
 	"strings"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 )
 
 // Host is the model entity for the Host schema.
@@ -20,7 +22,33 @@ type Host struct {
 	// MAC holds the value of the "mac" field.
 	MAC string `json:"mac,omitempty"`
 	// PacketsSent holds the value of the "packets_sent" field.
-	PacketsSent int `json:"packets_sent,omitempty"`
+	PacketsSent int64 `json:"packets_sent,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the HostQuery when eager-loading is set.
+	Edges      HostEdges `json:"edges"`
+	scan_hosts *uuid.UUID
+}
+
+// HostEdges holds the relations/edges for other nodes in the graph.
+type HostEdges struct {
+	// Scan holds the value of the scan edge.
+	Scan *Scan `json:"scan,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// ScanOrErr returns the Scan value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e HostEdges) ScanOrErr() (*Scan, error) {
+	if e.loadedTypes[0] {
+		if e.Scan == nil {
+			// Edge was loaded but was not found.
+			return nil, &NotFoundError{label: scan.Label}
+		}
+		return e.Scan, nil
+	}
+	return nil, &NotLoadedError{edge: "scan"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -32,6 +60,8 @@ func (*Host) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case host.FieldIpv4, host.FieldMAC:
 			values[i] = new(sql.NullString)
+		case host.ForeignKeys[0]: // scan_hosts
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			return nil, fmt.Errorf("unexpected column %q for type Host", columns[i])
 		}
@@ -69,11 +99,23 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field packets_sent", values[i])
 			} else if value.Valid {
-				h.PacketsSent = int(value.Int64)
+				h.PacketsSent = value.Int64
+			}
+		case host.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field scan_hosts", values[i])
+			} else if value.Valid {
+				h.scan_hosts = new(uuid.UUID)
+				*h.scan_hosts = *value.S.(*uuid.UUID)
 			}
 		}
 	}
 	return nil
+}
+
+// QueryScan queries the "scan" edge of the Host entity.
+func (h *Host) QueryScan() *ScanQuery {
+	return NewHostClient(h.config).QueryScan(h)
 }
 
 // Update returns a builder for updating this Host.

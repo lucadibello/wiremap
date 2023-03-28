@@ -8,10 +8,12 @@ import (
 	"math"
 	"recorder/ent/host"
 	"recorder/ent/predicate"
+	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 )
 
 // HostQuery is the builder for querying Host entities.
@@ -21,6 +23,8 @@ type HostQuery struct {
 	order      []OrderFunc
 	inters     []Interceptor
 	predicates []predicate.Host
+	withScan   *ScanQuery
+	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -55,6 +59,28 @@ func (hq *HostQuery) Unique(unique bool) *HostQuery {
 func (hq *HostQuery) Order(o ...OrderFunc) *HostQuery {
 	hq.order = append(hq.order, o...)
 	return hq
+}
+
+// QueryScan chains the current query on the "scan" edge.
+func (hq *HostQuery) QueryScan() *ScanQuery {
+	query := (&ScanClient{config: hq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := hq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := hq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(host.Table, host.FieldID, selector),
+			sqlgraph.To(scan.Table, scan.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, host.ScanTable, host.ScanColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(hq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // First returns the first Host entity from the query.
@@ -249,10 +275,22 @@ func (hq *HostQuery) Clone() *HostQuery {
 		order:      append([]OrderFunc{}, hq.order...),
 		inters:     append([]Interceptor{}, hq.inters...),
 		predicates: append([]predicate.Host{}, hq.predicates...),
+		withScan:   hq.withScan.Clone(),
 		// clone intermediate query.
 		sql:  hq.sql.Clone(),
 		path: hq.path,
 	}
+}
+
+// WithScan tells the query-builder to eager-load the nodes that are connected to
+// the "scan" edge. The optional arguments are used to configure the query builder of the edge.
+func (hq *HostQuery) WithScan(opts ...func(*ScanQuery)) *HostQuery {
+	query := (&ScanClient{config: hq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	hq.withScan = query
+	return hq
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -333,15 +371,26 @@ func (hq *HostQuery) prepareQuery(ctx context.Context) error {
 
 func (hq *HostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Host, error) {
 	var (
-		nodes = []*Host{}
-		_spec = hq.querySpec()
+		nodes       = []*Host{}
+		withFKs     = hq.withFKs
+		_spec       = hq.querySpec()
+		loadedTypes = [1]bool{
+			hq.withScan != nil,
+		}
 	)
+	if hq.withScan != nil {
+		withFKs = true
+	}
+	if withFKs {
+		_spec.Node.Columns = append(_spec.Node.Columns, host.ForeignKeys...)
+	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*Host).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &Host{config: hq.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	for i := range hooks {
@@ -353,7 +402,46 @@ func (hq *HostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Host, e
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := hq.withScan; query != nil {
+		if err := hq.loadScan(ctx, query, nodes, nil,
+			func(n *Host, e *Scan) { n.Edges.Scan = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
+}
+
+func (hq *HostQuery) loadScan(ctx context.Context, query *ScanQuery, nodes []*Host, init func(*Host), assign func(*Host, *Scan)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Host)
+	for i := range nodes {
+		if nodes[i].scan_hosts == nil {
+			continue
+		}
+		fk := *nodes[i].scan_hosts
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(scan.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "scan_hosts" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
 }
 
 func (hq *HostQuery) sqlCount(ctx context.Context) (int, error) {

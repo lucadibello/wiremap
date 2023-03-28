@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"recorder/ent/host"
+	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 )
 
 // HostCreate is the builder for creating a Host entity.
@@ -32,13 +34,13 @@ func (hc *HostCreate) SetMAC(s string) *HostCreate {
 }
 
 // SetPacketsSent sets the "packets_sent" field.
-func (hc *HostCreate) SetPacketsSent(i int) *HostCreate {
+func (hc *HostCreate) SetPacketsSent(i int64) *HostCreate {
 	hc.mutation.SetPacketsSent(i)
 	return hc
 }
 
 // SetNillablePacketsSent sets the "packets_sent" field if the given value is not nil.
-func (hc *HostCreate) SetNillablePacketsSent(i *int) *HostCreate {
+func (hc *HostCreate) SetNillablePacketsSent(i *int64) *HostCreate {
 	if i != nil {
 		hc.SetPacketsSent(*i)
 	}
@@ -49,6 +51,25 @@ func (hc *HostCreate) SetNillablePacketsSent(i *int) *HostCreate {
 func (hc *HostCreate) SetID(i int) *HostCreate {
 	hc.mutation.SetID(i)
 	return hc
+}
+
+// SetScanID sets the "scan" edge to the Scan entity by ID.
+func (hc *HostCreate) SetScanID(id uuid.UUID) *HostCreate {
+	hc.mutation.SetScanID(id)
+	return hc
+}
+
+// SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
+func (hc *HostCreate) SetNillableScanID(id *uuid.UUID) *HostCreate {
+	if id != nil {
+		hc = hc.SetScanID(*id)
+	}
+	return hc
+}
+
+// SetScan sets the "scan" edge to the Scan entity.
+func (hc *HostCreate) SetScan(s *Scan) *HostCreate {
+	return hc.SetScanID(s.ID)
 }
 
 // Mutation returns the HostMutation object of the builder.
@@ -97,11 +118,26 @@ func (hc *HostCreate) check() error {
 	if _, ok := hc.mutation.Ipv4(); !ok {
 		return &ValidationError{Name: "ipv4", err: errors.New(`ent: missing required field "Host.ipv4"`)}
 	}
+	if v, ok := hc.mutation.Ipv4(); ok {
+		if err := host.Ipv4Validator(v); err != nil {
+			return &ValidationError{Name: "ipv4", err: fmt.Errorf(`ent: validator failed for field "Host.ipv4": %w`, err)}
+		}
+	}
 	if _, ok := hc.mutation.MAC(); !ok {
 		return &ValidationError{Name: "mac", err: errors.New(`ent: missing required field "Host.mac"`)}
 	}
+	if v, ok := hc.mutation.MAC(); ok {
+		if err := host.MACValidator(v); err != nil {
+			return &ValidationError{Name: "mac", err: fmt.Errorf(`ent: validator failed for field "Host.mac": %w`, err)}
+		}
+	}
 	if _, ok := hc.mutation.PacketsSent(); !ok {
 		return &ValidationError{Name: "packets_sent", err: errors.New(`ent: missing required field "Host.packets_sent"`)}
+	}
+	if v, ok := hc.mutation.PacketsSent(); ok {
+		if err := host.PacketsSentValidator(v); err != nil {
+			return &ValidationError{Name: "packets_sent", err: fmt.Errorf(`ent: validator failed for field "Host.packets_sent": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -144,8 +180,25 @@ func (hc *HostCreate) createSpec() (*Host, *sqlgraph.CreateSpec) {
 		_node.MAC = value
 	}
 	if value, ok := hc.mutation.PacketsSent(); ok {
-		_spec.SetField(host.FieldPacketsSent, field.TypeInt, value)
+		_spec.SetField(host.FieldPacketsSent, field.TypeInt64, value)
 		_node.PacketsSent = value
+	}
+	if nodes := hc.mutation.ScanIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   host.ScanTable,
+			Columns: []string{host.ScanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.scan_hosts = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

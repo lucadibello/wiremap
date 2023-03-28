@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"recorder/ent/host"
+	"recorder/ent/scan"
 	"reflect"
 
 	"entgo.io/ent"
@@ -66,6 +67,7 @@ type OrderFunc func(*sql.Selector)
 func columnChecker(table string) func(string) error {
 	checks := map[string]func(string) bool{
 		host.Table: host.ValidColumn,
+		scan.Table: scan.ValidColumn,
 	}
 	check, ok := checks[table]
 	if !ok {

@@ -8,10 +8,13 @@ import (
 	"fmt"
 	"recorder/ent/host"
 	"recorder/ent/predicate"
+	"recorder/ent/scan"
 	"sync"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 )
 
 const (
@@ -24,6 +27,7 @@ const (
 
 	// Node types.
 	TypeHost = "Host"
+	TypeScan = "Scan"
 )
 
 // HostMutation represents an operation that mutates the Host nodes in the graph.
@@ -34,9 +38,11 @@ type HostMutation struct {
 	id              *int
 	ipv4            *string
 	mac             *string
-	packets_sent    *int
-	addpackets_sent *int
+	packets_sent    *int64
+	addpackets_sent *int64
 	clearedFields   map[string]struct{}
+	scan            *uuid.UUID
+	clearedscan     bool
 	done            bool
 	oldValue        func(context.Context) (*Host, error)
 	predicates      []predicate.Host
@@ -219,13 +225,13 @@ func (m *HostMutation) ResetMAC() {
 }
 
 // SetPacketsSent sets the "packets_sent" field.
-func (m *HostMutation) SetPacketsSent(i int) {
+func (m *HostMutation) SetPacketsSent(i int64) {
 	m.packets_sent = &i
 	m.addpackets_sent = nil
 }
 
 // PacketsSent returns the value of the "packets_sent" field in the mutation.
-func (m *HostMutation) PacketsSent() (r int, exists bool) {
+func (m *HostMutation) PacketsSent() (r int64, exists bool) {
 	v := m.packets_sent
 	if v == nil {
 		return
@@ -236,7 +242,7 @@ func (m *HostMutation) PacketsSent() (r int, exists bool) {
 // OldPacketsSent returns the old "packets_sent" field's value of the Host entity.
 // If the Host object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HostMutation) OldPacketsSent(ctx context.Context) (v int, err error) {
+func (m *HostMutation) OldPacketsSent(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldPacketsSent is only allowed on UpdateOne operations")
 	}
@@ -251,7 +257,7 @@ func (m *HostMutation) OldPacketsSent(ctx context.Context) (v int, err error) {
 }
 
 // AddPacketsSent adds i to the "packets_sent" field.
-func (m *HostMutation) AddPacketsSent(i int) {
+func (m *HostMutation) AddPacketsSent(i int64) {
 	if m.addpackets_sent != nil {
 		*m.addpackets_sent += i
 	} else {
@@ -260,7 +266,7 @@ func (m *HostMutation) AddPacketsSent(i int) {
 }
 
 // AddedPacketsSent returns the value that was added to the "packets_sent" field in this mutation.
-func (m *HostMutation) AddedPacketsSent() (r int, exists bool) {
+func (m *HostMutation) AddedPacketsSent() (r int64, exists bool) {
 	v := m.addpackets_sent
 	if v == nil {
 		return
@@ -272,6 +278,45 @@ func (m *HostMutation) AddedPacketsSent() (r int, exists bool) {
 func (m *HostMutation) ResetPacketsSent() {
 	m.packets_sent = nil
 	m.addpackets_sent = nil
+}
+
+// SetScanID sets the "scan" edge to the Scan entity by id.
+func (m *HostMutation) SetScanID(id uuid.UUID) {
+	m.scan = &id
+}
+
+// ClearScan clears the "scan" edge to the Scan entity.
+func (m *HostMutation) ClearScan() {
+	m.clearedscan = true
+}
+
+// ScanCleared reports if the "scan" edge to the Scan entity was cleared.
+func (m *HostMutation) ScanCleared() bool {
+	return m.clearedscan
+}
+
+// ScanID returns the "scan" edge ID in the mutation.
+func (m *HostMutation) ScanID() (id uuid.UUID, exists bool) {
+	if m.scan != nil {
+		return *m.scan, true
+	}
+	return
+}
+
+// ScanIDs returns the "scan" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ScanID instead. It exists only for internal usage by the builders.
+func (m *HostMutation) ScanIDs() (ids []uuid.UUID) {
+	if id := m.scan; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetScan resets all changes to the "scan" edge.
+func (m *HostMutation) ResetScan() {
+	m.scan = nil
+	m.clearedscan = false
 }
 
 // Where appends a list predicates to the HostMutation builder.
@@ -371,7 +416,7 @@ func (m *HostMutation) SetField(name string, value ent.Value) error {
 		m.SetMAC(v)
 		return nil
 	case host.FieldPacketsSent:
-		v, ok := value.(int)
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -408,7 +453,7 @@ func (m *HostMutation) AddedField(name string) (ent.Value, bool) {
 func (m *HostMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	case host.FieldPacketsSent:
-		v, ok := value.(int)
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -456,19 +501,28 @@ func (m *HostMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *HostMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.scan != nil {
+		edges = append(edges, host.EdgeScan)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *HostMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case host.EdgeScan:
+		if id := m.scan; id != nil {
+			return []ent.Value{*id}
+		}
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *HostMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
 	return edges
 }
 
@@ -480,24 +534,914 @@ func (m *HostMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *HostMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.clearedscan {
+		edges = append(edges, host.EdgeScan)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *HostMutation) EdgeCleared(name string) bool {
+	switch name {
+	case host.EdgeScan:
+		return m.clearedscan
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *HostMutation) ClearEdge(name string) error {
+	switch name {
+	case host.EdgeScan:
+		m.ClearScan()
+		return nil
+	}
 	return fmt.Errorf("unknown Host unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *HostMutation) ResetEdge(name string) error {
+	switch name {
+	case host.EdgeScan:
+		m.ResetScan()
+		return nil
+	}
 	return fmt.Errorf("unknown Host edge %s", name)
+}
+
+// ScanMutation represents an operation that mutates the Scan nodes in the graph.
+type ScanMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	filename         *string
+	total_hosts      *int64
+	addtotal_hosts   *int64
+	total_packets    *int64
+	addtotal_packets *int64
+	file_size        *int64
+	addfile_size     *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	deleted_at       *time.Time
+	clearedFields    map[string]struct{}
+	hosts            map[int]struct{}
+	removedhosts     map[int]struct{}
+	clearedhosts     bool
+	done             bool
+	oldValue         func(context.Context) (*Scan, error)
+	predicates       []predicate.Scan
+}
+
+var _ ent.Mutation = (*ScanMutation)(nil)
+
+// scanOption allows management of the mutation configuration using functional options.
+type scanOption func(*ScanMutation)
+
+// newScanMutation creates new mutation for the Scan entity.
+func newScanMutation(c config, op Op, opts ...scanOption) *ScanMutation {
+	m := &ScanMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeScan,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withScanID sets the ID field of the mutation.
+func withScanID(id uuid.UUID) scanOption {
+	return func(m *ScanMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Scan
+		)
+		m.oldValue = func(ctx context.Context) (*Scan, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Scan.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withScan sets the old Scan of the mutation.
+func withScan(node *Scan) scanOption {
+	return func(m *ScanMutation) {
+		m.oldValue = func(context.Context) (*Scan, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ScanMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ScanMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Scan entities.
+func (m *ScanMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ScanMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ScanMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Scan.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetFilename sets the "filename" field.
+func (m *ScanMutation) SetFilename(s string) {
+	m.filename = &s
+}
+
+// Filename returns the value of the "filename" field in the mutation.
+func (m *ScanMutation) Filename() (r string, exists bool) {
+	v := m.filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilename returns the old "filename" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+	}
+	return oldValue.Filename, nil
+}
+
+// ResetFilename resets all changes to the "filename" field.
+func (m *ScanMutation) ResetFilename() {
+	m.filename = nil
+}
+
+// SetTotalHosts sets the "total_hosts" field.
+func (m *ScanMutation) SetTotalHosts(i int64) {
+	m.total_hosts = &i
+	m.addtotal_hosts = nil
+}
+
+// TotalHosts returns the value of the "total_hosts" field in the mutation.
+func (m *ScanMutation) TotalHosts() (r int64, exists bool) {
+	v := m.total_hosts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalHosts returns the old "total_hosts" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldTotalHosts(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalHosts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalHosts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalHosts: %w", err)
+	}
+	return oldValue.TotalHosts, nil
+}
+
+// AddTotalHosts adds i to the "total_hosts" field.
+func (m *ScanMutation) AddTotalHosts(i int64) {
+	if m.addtotal_hosts != nil {
+		*m.addtotal_hosts += i
+	} else {
+		m.addtotal_hosts = &i
+	}
+}
+
+// AddedTotalHosts returns the value that was added to the "total_hosts" field in this mutation.
+func (m *ScanMutation) AddedTotalHosts() (r int64, exists bool) {
+	v := m.addtotal_hosts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalHosts resets all changes to the "total_hosts" field.
+func (m *ScanMutation) ResetTotalHosts() {
+	m.total_hosts = nil
+	m.addtotal_hosts = nil
+}
+
+// SetTotalPackets sets the "total_packets" field.
+func (m *ScanMutation) SetTotalPackets(i int64) {
+	m.total_packets = &i
+	m.addtotal_packets = nil
+}
+
+// TotalPackets returns the value of the "total_packets" field in the mutation.
+func (m *ScanMutation) TotalPackets() (r int64, exists bool) {
+	v := m.total_packets
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalPackets returns the old "total_packets" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldTotalPackets(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalPackets is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalPackets requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalPackets: %w", err)
+	}
+	return oldValue.TotalPackets, nil
+}
+
+// AddTotalPackets adds i to the "total_packets" field.
+func (m *ScanMutation) AddTotalPackets(i int64) {
+	if m.addtotal_packets != nil {
+		*m.addtotal_packets += i
+	} else {
+		m.addtotal_packets = &i
+	}
+}
+
+// AddedTotalPackets returns the value that was added to the "total_packets" field in this mutation.
+func (m *ScanMutation) AddedTotalPackets() (r int64, exists bool) {
+	v := m.addtotal_packets
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalPackets resets all changes to the "total_packets" field.
+func (m *ScanMutation) ResetTotalPackets() {
+	m.total_packets = nil
+	m.addtotal_packets = nil
+}
+
+// SetFileSize sets the "file_size" field.
+func (m *ScanMutation) SetFileSize(i int64) {
+	m.file_size = &i
+	m.addfile_size = nil
+}
+
+// FileSize returns the value of the "file_size" field in the mutation.
+func (m *ScanMutation) FileSize() (r int64, exists bool) {
+	v := m.file_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileSize returns the old "file_size" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldFileSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileSize: %w", err)
+	}
+	return oldValue.FileSize, nil
+}
+
+// AddFileSize adds i to the "file_size" field.
+func (m *ScanMutation) AddFileSize(i int64) {
+	if m.addfile_size != nil {
+		*m.addfile_size += i
+	} else {
+		m.addfile_size = &i
+	}
+}
+
+// AddedFileSize returns the value that was added to the "file_size" field in this mutation.
+func (m *ScanMutation) AddedFileSize() (r int64, exists bool) {
+	v := m.addfile_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFileSize resets all changes to the "file_size" field.
+func (m *ScanMutation) ResetFileSize() {
+	m.file_size = nil
+	m.addfile_size = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ScanMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ScanMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ScanMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ScanMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ScanMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ScanMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *ScanMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *ScanMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *ScanMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[scan.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *ScanMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[scan.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *ScanMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, scan.FieldDeletedAt)
+}
+
+// AddHostIDs adds the "hosts" edge to the Host entity by ids.
+func (m *ScanMutation) AddHostIDs(ids ...int) {
+	if m.hosts == nil {
+		m.hosts = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.hosts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearHosts clears the "hosts" edge to the Host entity.
+func (m *ScanMutation) ClearHosts() {
+	m.clearedhosts = true
+}
+
+// HostsCleared reports if the "hosts" edge to the Host entity was cleared.
+func (m *ScanMutation) HostsCleared() bool {
+	return m.clearedhosts
+}
+
+// RemoveHostIDs removes the "hosts" edge to the Host entity by IDs.
+func (m *ScanMutation) RemoveHostIDs(ids ...int) {
+	if m.removedhosts == nil {
+		m.removedhosts = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.hosts, ids[i])
+		m.removedhosts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedHosts returns the removed IDs of the "hosts" edge to the Host entity.
+func (m *ScanMutation) RemovedHostsIDs() (ids []int) {
+	for id := range m.removedhosts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// HostsIDs returns the "hosts" edge IDs in the mutation.
+func (m *ScanMutation) HostsIDs() (ids []int) {
+	for id := range m.hosts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetHosts resets all changes to the "hosts" edge.
+func (m *ScanMutation) ResetHosts() {
+	m.hosts = nil
+	m.clearedhosts = false
+	m.removedhosts = nil
+}
+
+// Where appends a list predicates to the ScanMutation builder.
+func (m *ScanMutation) Where(ps ...predicate.Scan) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ScanMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ScanMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Scan, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ScanMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ScanMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Scan).
+func (m *ScanMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ScanMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.filename != nil {
+		fields = append(fields, scan.FieldFilename)
+	}
+	if m.total_hosts != nil {
+		fields = append(fields, scan.FieldTotalHosts)
+	}
+	if m.total_packets != nil {
+		fields = append(fields, scan.FieldTotalPackets)
+	}
+	if m.file_size != nil {
+		fields = append(fields, scan.FieldFileSize)
+	}
+	if m.created_at != nil {
+		fields = append(fields, scan.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, scan.FieldUpdatedAt)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, scan.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ScanMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case scan.FieldFilename:
+		return m.Filename()
+	case scan.FieldTotalHosts:
+		return m.TotalHosts()
+	case scan.FieldTotalPackets:
+		return m.TotalPackets()
+	case scan.FieldFileSize:
+		return m.FileSize()
+	case scan.FieldCreatedAt:
+		return m.CreatedAt()
+	case scan.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case scan.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ScanMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case scan.FieldFilename:
+		return m.OldFilename(ctx)
+	case scan.FieldTotalHosts:
+		return m.OldTotalHosts(ctx)
+	case scan.FieldTotalPackets:
+		return m.OldTotalPackets(ctx)
+	case scan.FieldFileSize:
+		return m.OldFileSize(ctx)
+	case scan.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case scan.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case scan.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Scan field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ScanMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case scan.FieldFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilename(v)
+		return nil
+	case scan.FieldTotalHosts:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalHosts(v)
+		return nil
+	case scan.FieldTotalPackets:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalPackets(v)
+		return nil
+	case scan.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileSize(v)
+		return nil
+	case scan.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case scan.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case scan.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Scan field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ScanMutation) AddedFields() []string {
+	var fields []string
+	if m.addtotal_hosts != nil {
+		fields = append(fields, scan.FieldTotalHosts)
+	}
+	if m.addtotal_packets != nil {
+		fields = append(fields, scan.FieldTotalPackets)
+	}
+	if m.addfile_size != nil {
+		fields = append(fields, scan.FieldFileSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ScanMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case scan.FieldTotalHosts:
+		return m.AddedTotalHosts()
+	case scan.FieldTotalPackets:
+		return m.AddedTotalPackets()
+	case scan.FieldFileSize:
+		return m.AddedFileSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ScanMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case scan.FieldTotalHosts:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalHosts(v)
+		return nil
+	case scan.FieldTotalPackets:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalPackets(v)
+		return nil
+	case scan.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFileSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Scan numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ScanMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(scan.FieldDeletedAt) {
+		fields = append(fields, scan.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ScanMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ScanMutation) ClearField(name string) error {
+	switch name {
+	case scan.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Scan nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ScanMutation) ResetField(name string) error {
+	switch name {
+	case scan.FieldFilename:
+		m.ResetFilename()
+		return nil
+	case scan.FieldTotalHosts:
+		m.ResetTotalHosts()
+		return nil
+	case scan.FieldTotalPackets:
+		m.ResetTotalPackets()
+		return nil
+	case scan.FieldFileSize:
+		m.ResetFileSize()
+		return nil
+	case scan.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case scan.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case scan.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Scan field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ScanMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.hosts != nil {
+		edges = append(edges, scan.EdgeHosts)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ScanMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case scan.EdgeHosts:
+		ids := make([]ent.Value, 0, len(m.hosts))
+		for id := range m.hosts {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ScanMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedhosts != nil {
+		edges = append(edges, scan.EdgeHosts)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ScanMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case scan.EdgeHosts:
+		ids := make([]ent.Value, 0, len(m.removedhosts))
+		for id := range m.removedhosts {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ScanMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedhosts {
+		edges = append(edges, scan.EdgeHosts)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ScanMutation) EdgeCleared(name string) bool {
+	switch name {
+	case scan.EdgeHosts:
+		return m.clearedhosts
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ScanMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Scan unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ScanMutation) ResetEdge(name string) error {
+	switch name {
+	case scan.EdgeHosts:
+		m.ResetHosts()
+		return nil
+	}
+	return fmt.Errorf("unknown Scan edge %s", name)
 }

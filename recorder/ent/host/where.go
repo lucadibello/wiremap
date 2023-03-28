@@ -6,6 +6,7 @@ import (
 	"recorder/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 )
 
 // ID filters vertices based on their ID field.
@@ -64,7 +65,7 @@ func MAC(v string) predicate.Host {
 }
 
 // PacketsSent applies equality check predicate on the "packets_sent" field. It's identical to PacketsSentEQ.
-func PacketsSent(v int) predicate.Host {
+func PacketsSent(v int64) predicate.Host {
 	return predicate.Host(sql.FieldEQ(FieldPacketsSent, v))
 }
 
@@ -199,43 +200,70 @@ func MACContainsFold(v string) predicate.Host {
 }
 
 // PacketsSentEQ applies the EQ predicate on the "packets_sent" field.
-func PacketsSentEQ(v int) predicate.Host {
+func PacketsSentEQ(v int64) predicate.Host {
 	return predicate.Host(sql.FieldEQ(FieldPacketsSent, v))
 }
 
 // PacketsSentNEQ applies the NEQ predicate on the "packets_sent" field.
-func PacketsSentNEQ(v int) predicate.Host {
+func PacketsSentNEQ(v int64) predicate.Host {
 	return predicate.Host(sql.FieldNEQ(FieldPacketsSent, v))
 }
 
 // PacketsSentIn applies the In predicate on the "packets_sent" field.
-func PacketsSentIn(vs ...int) predicate.Host {
+func PacketsSentIn(vs ...int64) predicate.Host {
 	return predicate.Host(sql.FieldIn(FieldPacketsSent, vs...))
 }
 
 // PacketsSentNotIn applies the NotIn predicate on the "packets_sent" field.
-func PacketsSentNotIn(vs ...int) predicate.Host {
+func PacketsSentNotIn(vs ...int64) predicate.Host {
 	return predicate.Host(sql.FieldNotIn(FieldPacketsSent, vs...))
 }
 
 // PacketsSentGT applies the GT predicate on the "packets_sent" field.
-func PacketsSentGT(v int) predicate.Host {
+func PacketsSentGT(v int64) predicate.Host {
 	return predicate.Host(sql.FieldGT(FieldPacketsSent, v))
 }
 
 // PacketsSentGTE applies the GTE predicate on the "packets_sent" field.
-func PacketsSentGTE(v int) predicate.Host {
+func PacketsSentGTE(v int64) predicate.Host {
 	return predicate.Host(sql.FieldGTE(FieldPacketsSent, v))
 }
 
 // PacketsSentLT applies the LT predicate on the "packets_sent" field.
-func PacketsSentLT(v int) predicate.Host {
+func PacketsSentLT(v int64) predicate.Host {
 	return predicate.Host(sql.FieldLT(FieldPacketsSent, v))
 }
 
 // PacketsSentLTE applies the LTE predicate on the "packets_sent" field.
-func PacketsSentLTE(v int) predicate.Host {
+func PacketsSentLTE(v int64) predicate.Host {
 	return predicate.Host(sql.FieldLTE(FieldPacketsSent, v))
+}
+
+// HasScan applies the HasEdge predicate on the "scan" edge.
+func HasScan() predicate.Host {
+	return predicate.Host(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ScanTable, ScanColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasScanWith applies the HasEdge predicate on the "scan" edge with a given conditions (other predicates).
+func HasScanWith(preds ...predicate.Scan) predicate.Host {
+	return predicate.Host(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.To(ScanInverseTable, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ScanTable, ScanColumn),
+		)
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.

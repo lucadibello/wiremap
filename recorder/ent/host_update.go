@@ -8,10 +8,12 @@ import (
 	"fmt"
 	"recorder/ent/host"
 	"recorder/ent/predicate"
+	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 )
 
 // HostUpdate is the builder for updating Host entities.
@@ -28,14 +30,14 @@ func (hu *HostUpdate) Where(ps ...predicate.Host) *HostUpdate {
 }
 
 // SetPacketsSent sets the "packets_sent" field.
-func (hu *HostUpdate) SetPacketsSent(i int) *HostUpdate {
+func (hu *HostUpdate) SetPacketsSent(i int64) *HostUpdate {
 	hu.mutation.ResetPacketsSent()
 	hu.mutation.SetPacketsSent(i)
 	return hu
 }
 
 // SetNillablePacketsSent sets the "packets_sent" field if the given value is not nil.
-func (hu *HostUpdate) SetNillablePacketsSent(i *int) *HostUpdate {
+func (hu *HostUpdate) SetNillablePacketsSent(i *int64) *HostUpdate {
 	if i != nil {
 		hu.SetPacketsSent(*i)
 	}
@@ -43,14 +45,39 @@ func (hu *HostUpdate) SetNillablePacketsSent(i *int) *HostUpdate {
 }
 
 // AddPacketsSent adds i to the "packets_sent" field.
-func (hu *HostUpdate) AddPacketsSent(i int) *HostUpdate {
+func (hu *HostUpdate) AddPacketsSent(i int64) *HostUpdate {
 	hu.mutation.AddPacketsSent(i)
 	return hu
+}
+
+// SetScanID sets the "scan" edge to the Scan entity by ID.
+func (hu *HostUpdate) SetScanID(id uuid.UUID) *HostUpdate {
+	hu.mutation.SetScanID(id)
+	return hu
+}
+
+// SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
+func (hu *HostUpdate) SetNillableScanID(id *uuid.UUID) *HostUpdate {
+	if id != nil {
+		hu = hu.SetScanID(*id)
+	}
+	return hu
+}
+
+// SetScan sets the "scan" edge to the Scan entity.
+func (hu *HostUpdate) SetScan(s *Scan) *HostUpdate {
+	return hu.SetScanID(s.ID)
 }
 
 // Mutation returns the HostMutation object of the builder.
 func (hu *HostUpdate) Mutation() *HostMutation {
 	return hu.mutation
+}
+
+// ClearScan clears the "scan" edge to the Scan entity.
+func (hu *HostUpdate) ClearScan() *HostUpdate {
+	hu.mutation.ClearScan()
+	return hu
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -80,7 +107,20 @@ func (hu *HostUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (hu *HostUpdate) check() error {
+	if v, ok := hu.mutation.PacketsSent(); ok {
+		if err := host.PacketsSentValidator(v); err != nil {
+			return &ValidationError{Name: "packets_sent", err: fmt.Errorf(`ent: validator failed for field "Host.packets_sent": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (hu *HostUpdate) sqlSave(ctx context.Context) (n int, err error) {
+	if err := hu.check(); err != nil {
+		return n, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
 	if ps := hu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -90,10 +130,39 @@ func (hu *HostUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 	}
 	if value, ok := hu.mutation.PacketsSent(); ok {
-		_spec.SetField(host.FieldPacketsSent, field.TypeInt, value)
+		_spec.SetField(host.FieldPacketsSent, field.TypeInt64, value)
 	}
 	if value, ok := hu.mutation.AddedPacketsSent(); ok {
-		_spec.AddField(host.FieldPacketsSent, field.TypeInt, value)
+		_spec.AddField(host.FieldPacketsSent, field.TypeInt64, value)
+	}
+	if hu.mutation.ScanCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   host.ScanTable,
+			Columns: []string{host.ScanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := hu.mutation.ScanIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   host.ScanTable,
+			Columns: []string{host.ScanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if n, err = sqlgraph.UpdateNodes(ctx, hu.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -116,14 +185,14 @@ type HostUpdateOne struct {
 }
 
 // SetPacketsSent sets the "packets_sent" field.
-func (huo *HostUpdateOne) SetPacketsSent(i int) *HostUpdateOne {
+func (huo *HostUpdateOne) SetPacketsSent(i int64) *HostUpdateOne {
 	huo.mutation.ResetPacketsSent()
 	huo.mutation.SetPacketsSent(i)
 	return huo
 }
 
 // SetNillablePacketsSent sets the "packets_sent" field if the given value is not nil.
-func (huo *HostUpdateOne) SetNillablePacketsSent(i *int) *HostUpdateOne {
+func (huo *HostUpdateOne) SetNillablePacketsSent(i *int64) *HostUpdateOne {
 	if i != nil {
 		huo.SetPacketsSent(*i)
 	}
@@ -131,14 +200,39 @@ func (huo *HostUpdateOne) SetNillablePacketsSent(i *int) *HostUpdateOne {
 }
 
 // AddPacketsSent adds i to the "packets_sent" field.
-func (huo *HostUpdateOne) AddPacketsSent(i int) *HostUpdateOne {
+func (huo *HostUpdateOne) AddPacketsSent(i int64) *HostUpdateOne {
 	huo.mutation.AddPacketsSent(i)
 	return huo
+}
+
+// SetScanID sets the "scan" edge to the Scan entity by ID.
+func (huo *HostUpdateOne) SetScanID(id uuid.UUID) *HostUpdateOne {
+	huo.mutation.SetScanID(id)
+	return huo
+}
+
+// SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
+func (huo *HostUpdateOne) SetNillableScanID(id *uuid.UUID) *HostUpdateOne {
+	if id != nil {
+		huo = huo.SetScanID(*id)
+	}
+	return huo
+}
+
+// SetScan sets the "scan" edge to the Scan entity.
+func (huo *HostUpdateOne) SetScan(s *Scan) *HostUpdateOne {
+	return huo.SetScanID(s.ID)
 }
 
 // Mutation returns the HostMutation object of the builder.
 func (huo *HostUpdateOne) Mutation() *HostMutation {
 	return huo.mutation
+}
+
+// ClearScan clears the "scan" edge to the Scan entity.
+func (huo *HostUpdateOne) ClearScan() *HostUpdateOne {
+	huo.mutation.ClearScan()
+	return huo
 }
 
 // Where appends a list predicates to the HostUpdate builder.
@@ -181,7 +275,20 @@ func (huo *HostUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (huo *HostUpdateOne) check() error {
+	if v, ok := huo.mutation.PacketsSent(); ok {
+		if err := host.PacketsSentValidator(v); err != nil {
+			return &ValidationError{Name: "packets_sent", err: fmt.Errorf(`ent: validator failed for field "Host.packets_sent": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (huo *HostUpdateOne) sqlSave(ctx context.Context) (_node *Host, err error) {
+	if err := huo.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
 	id, ok := huo.mutation.ID()
 	if !ok {
@@ -208,10 +315,39 @@ func (huo *HostUpdateOne) sqlSave(ctx context.Context) (_node *Host, err error) 
 		}
 	}
 	if value, ok := huo.mutation.PacketsSent(); ok {
-		_spec.SetField(host.FieldPacketsSent, field.TypeInt, value)
+		_spec.SetField(host.FieldPacketsSent, field.TypeInt64, value)
 	}
 	if value, ok := huo.mutation.AddedPacketsSent(); ok {
-		_spec.AddField(host.FieldPacketsSent, field.TypeInt, value)
+		_spec.AddField(host.FieldPacketsSent, field.TypeInt64, value)
+	}
+	if huo.mutation.ScanCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   host.ScanTable,
+			Columns: []string{host.ScanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := huo.mutation.ScanIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   host.ScanTable,
+			Columns: []string{host.ScanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &Host{config: huo.config}
 	_spec.Assign = _node.assignValues

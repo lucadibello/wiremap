@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 )
@@ -29,5 +30,8 @@ func (Scan) Fields() []ent.Field {
 
 // Edges of the Scan.
 func (Scan) Edges() []ent.Edge {
-	return nil
+	return []ent.Edge{
+		// One scan can have many hosts
+		edge.To("hosts", Host.Type),
+	}
 }

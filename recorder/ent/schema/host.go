@@ -4,7 +4,9 @@ import (
 	"regexp"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Host holds the schema definition for the Host entity.
@@ -25,7 +27,21 @@ func (Host) Fields() []ent.Field {
 	}
 }
 
+func Indexes() []ent.Index {
+	return []ent.Index{
+		// An IPv4 address is unique in one scan
+		index.Fields("id", "ipv4").Unique(),
+		// A MAC address is unique in one scan
+		index.Fields("id", "mac").Unique(),
+		// Index for faster lookups
+		index.Fields("id", "ipv4", "mac"),
+	}
+}
+
 // Edges of the Host.
 func (Host) Edges() []ent.Edge {
-	return nil
+	return []ent.Edge{
+		// One host has one scan
+		edge.From("scan", Scan.Type).Ref("hosts").Unique(),
+	}
 }

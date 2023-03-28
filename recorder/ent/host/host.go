@@ -13,8 +13,17 @@ const (
 	FieldMAC = "mac"
 	// FieldPacketsSent holds the string denoting the packets_sent field in the database.
 	FieldPacketsSent = "packets_sent"
+	// EdgeScan holds the string denoting the scan edge name in mutations.
+	EdgeScan = "scan"
 	// Table holds the table name of the host in the database.
 	Table = "hosts"
+	// ScanTable is the table that holds the scan relation/edge.
+	ScanTable = "hosts"
+	// ScanInverseTable is the table name for the Scan entity.
+	// It exists in this package in order to avoid circular dependency with the "scan" package.
+	ScanInverseTable = "scans"
+	// ScanColumn is the table column denoting the scan relation/edge.
+	ScanColumn = "scan_hosts"
 )
 
 // Columns holds all SQL columns for host fields.
@@ -25,6 +34,12 @@ var Columns = []string{
 	FieldPacketsSent,
 }
 
+// ForeignKeys holds the SQL foreign-keys that are owned by the "hosts"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"scan_hosts",
+}
+
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
@@ -32,10 +47,21 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
+			return true
+		}
+	}
 	return false
 }
 
 var (
+	// Ipv4Validator is a validator for the "ipv4" field. It is called by the builders before save.
+	Ipv4Validator func(string) error
+	// MACValidator is a validator for the "mac" field. It is called by the builders before save.
+	MACValidator func(string) error
 	// DefaultPacketsSent holds the default value on creation for the "packets_sent" field.
-	DefaultPacketsSent int
+	DefaultPacketsSent int64
+	// PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
+	PacketsSentValidator func(int64) error
 )

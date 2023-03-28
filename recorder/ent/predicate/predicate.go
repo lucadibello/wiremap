@@ -8,3 +8,6 @@ import (
 
 // Host is the predicate function for host builders.
 type Host func(*sql.Selector)
+
+// Scan is the predicate function for scan builders.
+type Scan func(*sql.Selector)
