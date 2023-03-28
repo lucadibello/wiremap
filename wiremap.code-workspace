@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "decoder"
+		},
+		{
+			"path": "recorder"
 		}
 	],
 	"settings": {}

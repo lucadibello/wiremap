@@ -1,7 +1,7 @@
 # Build application
 build:
 	@echo "Building decoder..."
-	@go build -o bin/$(NAME) cmd/cli/main.go
+	@go build -o bin/$(NAME) cmd/decoder/main.go
 	@echo "Done!"
 
 # Generate the GraphQL schema and resolvers
@@ -13,7 +13,7 @@ generate:
 # Start the application
 start:
 	@echo "Starting decoder..."
-	@go run cmd/cli/main.go
+	@go run cmd/decoder/main.go
 	@echo "Done!"
 
 # Run the build and generate commands

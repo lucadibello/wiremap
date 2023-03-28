@@ -1,0 +1,10 @@
+postgres:
+  host: localhost
+  port: 5432
+  username: postgres
+  password: postgres
+  database: postgres
+logger:
+  level: debug
+  prefix: "[Recorder] "
+  logFilePath: "logs/recorder.log"
