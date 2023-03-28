@@ -1,0 +1,34 @@
+#
+# Source: https://github.com/golang-standards/project-layout/blob/master/.gitignore (2023-03-17)
+#
+
+# Mac OS X files
+.DS_Store
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, build with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Project-local glide cache, RE: https://github.com/Masterminds/glide/issues/736
+.glide/
+
+# Dependency directories (remove the comment below to include it)
+vendor/
+
+# Avoid to commit the config file
+configs/config.yaml
+
+# Avoid to commit the log files
+logs/
+
+# Avoid to commit GraphQL generated files
+internal/graph/generated

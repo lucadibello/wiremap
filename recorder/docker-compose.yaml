@@ -1,0 +1,11 @@
+# docker compose for postgres service
+version: '3.7'
+services:
+  postgres:
+    image: postgres:12.2
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_USER: user
+      POSTGRES_DB: db

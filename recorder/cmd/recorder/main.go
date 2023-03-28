@@ -3,6 +3,7 @@ package main
 import (
 	"recorder/internal/config"
 	"recorder/internal/logger"
+	"recorder/internal/postgres"
 	"recorder/internal/splashscreen"
 )
 
@@ -27,5 +28,9 @@ func main() {
 	logger.Println("Starting application...")
 
 	// create postgres client + create postgres tables (if they don't exist)
-	
+	_, err = postgres.GetPostgresClient(&config, logger)
+
+	if err != nil {
+		logger.Fatal(err)
+	}
 }
