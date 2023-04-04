@@ -1,0 +1,10 @@
+federation_version: =2.3.2
+subgraphs:
+  recorder:
+    routing_url: http://localhost:49153
+    schema:
+      file: ../recorder/internal/graph/schemas/host.graphqls
+  decoder:
+    routing_url: http://localhost:49152
+    schema:
+      file: ../decoder/internal/graph/schemas/packets.graphqls
