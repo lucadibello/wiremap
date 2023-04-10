@@ -48,8 +48,16 @@ func (hc *HostCreate) SetNillablePacketsSent(i *int64) *HostCreate {
 }
 
 // SetID sets the "id" field.
-func (hc *HostCreate) SetID(i int) *HostCreate {
-	hc.mutation.SetID(i)
+func (hc *HostCreate) SetID(u uuid.UUID) *HostCreate {
+	hc.mutation.SetID(u)
+	return hc
+}
+
+// SetNillableID sets the "id" field if the given value is not nil.
+func (hc *HostCreate) SetNillableID(u *uuid.UUID) *HostCreate {
+	if u != nil {
+		hc.SetID(*u)
+	}
 	return hc
 }
 
@@ -111,6 +119,10 @@ func (hc *HostCreate) defaults() {
 		v := host.DefaultPacketsSent
 		hc.mutation.SetPacketsSent(v)
 	}
+	if _, ok := hc.mutation.ID(); !ok {
+		v := host.DefaultID()
+		hc.mutation.SetID(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -153,9 +165,12 @@ func (hc *HostCreate) sqlSave(ctx context.Context) (*Host, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != _node.ID {
-		id := _spec.ID.Value.(int64)
-		_node.ID = int(id)
+	if _spec.ID.Value != nil {
+		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
+			_node.ID = *id
+		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
+			return nil, err
+		}
 	}
 	hc.mutation.id = &_node.ID
 	hc.mutation.done = true
@@ -165,11 +180,11 @@ func (hc *HostCreate) sqlSave(ctx context.Context) (*Host, error) {
 func (hc *HostCreate) createSpec() (*Host, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Host{config: hc.config}
-		_spec = sqlgraph.NewCreateSpec(host.Table, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(host.Table, sqlgraph.NewFieldSpec(host.FieldID, field.TypeUUID))
 	)
 	if id, ok := hc.mutation.ID(); ok {
 		_node.ID = id
-		_spec.ID.Value = id
+		_spec.ID.Value = &id
 	}
 	if value, ok := hc.mutation.Ipv4(); ok {
 		_spec.SetField(host.FieldIpv4, field.TypeString, value)
@@ -227,8 +242,8 @@ func (hcb *HostCreateBulk) Save(ctx context.Context) ([]*Host, error) {
 					return nil, err
 				}
 				builder.mutation = mutation
-				nodes[i], specs[i] = builder.createSpec()
 				var err error
+				nodes[i], specs[i] = builder.createSpec()
 				if i < len(mutators)-1 {
 					_, err = mutators[i+1].Mutate(root, hcb.builders[i+1].mutation)
 				} else {
@@ -244,10 +259,6 @@ func (hcb *HostCreateBulk) Save(ctx context.Context) ([]*Host, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
-					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
-				}
 				mutation.done = true
 				return nodes[i], nil
 			})

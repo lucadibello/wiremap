@@ -158,7 +158,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 //		Host.
 //		Query().
 //		Count(ctx)
-//
 func (c *Client) Debug() *Client {
 	if c.debug {
 		return c
@@ -247,7 +246,7 @@ func (c *HostClient) UpdateOne(h *Host) *HostUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *HostClient) UpdateOneID(id int) *HostUpdateOne {
+func (c *HostClient) UpdateOneID(id uuid.UUID) *HostUpdateOne {
 	mutation := newHostMutation(c.config, OpUpdateOne, withHostID(id))
 	return &HostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -264,7 +263,7 @@ func (c *HostClient) DeleteOne(h *Host) *HostDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *HostClient) DeleteOneID(id int) *HostDeleteOne {
+func (c *HostClient) DeleteOneID(id uuid.UUID) *HostDeleteOne {
 	builder := c.Delete().Where(host.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -281,12 +280,12 @@ func (c *HostClient) Query() *HostQuery {
 }
 
 // Get returns a Host entity by its id.
-func (c *HostClient) Get(ctx context.Context, id int) (*Host, error) {
+func (c *HostClient) Get(ctx context.Context, id uuid.UUID) (*Host, error) {
 	return c.Query().Where(host.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *HostClient) GetX(ctx context.Context, id int) *Host {
+func (c *HostClient) GetX(ctx context.Context, id uuid.UUID) *Host {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)

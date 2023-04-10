@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/google/uuid"
 )
 
 // Host holds the schema definition for the Host entity.
@@ -18,7 +19,7 @@ type Host struct {
 func (Host) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.Int("id").Unique().Immutable(),
+		field.UUID("id", uuid.UUID{}).Default(uuid.New),
 		// IPv4 + MAC address
 		field.String("ipv4").Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).Unique().Immutable(),
 		field.String("mac").Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).Unique().Immutable(),

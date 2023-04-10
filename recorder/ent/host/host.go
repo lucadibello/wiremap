@@ -2,6 +2,12 @@
 
 package host
 
+import (
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
+)
+
 const (
 	// Label holds the string label denoting the host type in the database.
 	Label = "host"
@@ -64,4 +70,43 @@ var (
 	DefaultPacketsSent int64
 	// PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
 	PacketsSentValidator func(int64) error
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
 )
+
+// Order defines the ordering method for the Host queries.
+type Order func(*sql.Selector)
+
+// ByID orders the results by the id field.
+func ByID(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByIpv4 orders the results by the ipv4 field.
+func ByIpv4(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldIpv4, opts...).ToFunc()
+}
+
+// ByMAC orders the results by the mac field.
+func ByMAC(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldMAC, opts...).ToFunc()
+}
+
+// ByPacketsSent orders the results by the packets_sent field.
+func ByPacketsSent(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldPacketsSent, opts...).ToFunc()
+}
+
+// ByScanField orders the results by scan field.
+func ByScanField(field string, opts ...sql.OrderTermOption) Order {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newScanStep(), sql.OrderByField(field, opts...))
+	}
+}
+func newScanStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ScanInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ScanTable, ScanColumn),
+	)
+}

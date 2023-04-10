@@ -35,7 +35,7 @@ type HostMutation struct {
 	config
 	op              Op
 	typ             string
-	id              *int
+	id              *uuid.UUID
 	ipv4            *string
 	mac             *string
 	packets_sent    *int64
@@ -68,7 +68,7 @@ func newHostMutation(c config, op Op, opts ...hostOption) *HostMutation {
 }
 
 // withHostID sets the ID field of the mutation.
-func withHostID(id int) hostOption {
+func withHostID(id uuid.UUID) hostOption {
 	return func(m *HostMutation) {
 		var (
 			err   error
@@ -120,13 +120,13 @@ func (m HostMutation) Tx() (*Tx, error) {
 
 // SetID sets the value of the id field. Note that this
 // operation is only accepted on creation of Host entities.
-func (m *HostMutation) SetID(id int) {
+func (m *HostMutation) SetID(id uuid.UUID) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *HostMutation) ID() (id int, exists bool) {
+func (m *HostMutation) ID() (id uuid.UUID, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -137,12 +137,12 @@ func (m *HostMutation) ID() (id int, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *HostMutation) IDs(ctx context.Context) ([]int, error) {
+func (m *HostMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int{id}, nil
+			return []uuid.UUID{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -590,8 +590,8 @@ type ScanMutation struct {
 	updated_at       *time.Time
 	deleted_at       *time.Time
 	clearedFields    map[string]struct{}
-	hosts            map[int]struct{}
-	removedhosts     map[int]struct{}
+	hosts            map[uuid.UUID]struct{}
+	removedhosts     map[uuid.UUID]struct{}
 	clearedhosts     bool
 	done             bool
 	oldValue         func(context.Context) (*Scan, error)
@@ -1028,9 +1028,9 @@ func (m *ScanMutation) ResetDeletedAt() {
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by ids.
-func (m *ScanMutation) AddHostIDs(ids ...int) {
+func (m *ScanMutation) AddHostIDs(ids ...uuid.UUID) {
 	if m.hosts == nil {
-		m.hosts = make(map[int]struct{})
+		m.hosts = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
 		m.hosts[ids[i]] = struct{}{}
@@ -1048,9 +1048,9 @@ func (m *ScanMutation) HostsCleared() bool {
 }
 
 // RemoveHostIDs removes the "hosts" edge to the Host entity by IDs.
-func (m *ScanMutation) RemoveHostIDs(ids ...int) {
+func (m *ScanMutation) RemoveHostIDs(ids ...uuid.UUID) {
 	if m.removedhosts == nil {
-		m.removedhosts = make(map[int]struct{})
+		m.removedhosts = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
 		delete(m.hosts, ids[i])
@@ -1059,7 +1059,7 @@ func (m *ScanMutation) RemoveHostIDs(ids ...int) {
 }
 
 // RemovedHosts returns the removed IDs of the "hosts" edge to the Host entity.
-func (m *ScanMutation) RemovedHostsIDs() (ids []int) {
+func (m *ScanMutation) RemovedHostsIDs() (ids []uuid.UUID) {
 	for id := range m.removedhosts {
 		ids = append(ids, id)
 	}
@@ -1067,7 +1067,7 @@ func (m *ScanMutation) RemovedHostsIDs() (ids []int) {
 }
 
 // HostsIDs returns the "hosts" edge IDs in the mutation.
-func (m *ScanMutation) HostsIDs() (ids []int) {
+func (m *ScanMutation) HostsIDs() (ids []uuid.UUID) {
 	for id := range m.hosts {
 		ids = append(ids, id)
 	}

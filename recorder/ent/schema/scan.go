@@ -18,6 +18,7 @@ type Scan struct {
 func (Scan) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New),
+		//field.String("id").Default(uuid.NewString()).Immutable(),
 		field.String("filename").NotEmpty(),
 		field.Int64("total_hosts").Positive().Default(0),
 		field.Int64("total_packets").Positive().Default(0),

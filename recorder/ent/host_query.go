@@ -20,11 +20,13 @@ import (
 type HostQuery struct {
 	config
 	ctx        *QueryContext
-	order      []OrderFunc
+	order      []host.Order
 	inters     []Interceptor
 	predicates []predicate.Host
 	withScan   *ScanQuery
 	withFKs    bool
+	modifiers  []func(*sql.Selector)
+	loadTotal  []func(context.Context, []*Host) error
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -56,7 +58,7 @@ func (hq *HostQuery) Unique(unique bool) *HostQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (hq *HostQuery) Order(o ...OrderFunc) *HostQuery {
+func (hq *HostQuery) Order(o ...host.Order) *HostQuery {
 	hq.order = append(hq.order, o...)
 	return hq
 }
@@ -107,8 +109,8 @@ func (hq *HostQuery) FirstX(ctx context.Context) *Host {
 
 // FirstID returns the first Host ID from the query.
 // Returns a *NotFoundError when no Host ID was found.
-func (hq *HostQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (hq *HostQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = hq.Limit(1).IDs(setContextOp(ctx, hq.ctx, "FirstID")); err != nil {
 		return
 	}
@@ -120,7 +122,7 @@ func (hq *HostQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (hq *HostQuery) FirstIDX(ctx context.Context) int {
+func (hq *HostQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := hq.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -158,8 +160,8 @@ func (hq *HostQuery) OnlyX(ctx context.Context) *Host {
 // OnlyID is like Only, but returns the only Host ID in the query.
 // Returns a *NotSingularError when more than one Host ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (hq *HostQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (hq *HostQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = hq.Limit(2).IDs(setContextOp(ctx, hq.ctx, "OnlyID")); err != nil {
 		return
 	}
@@ -175,7 +177,7 @@ func (hq *HostQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (hq *HostQuery) OnlyIDX(ctx context.Context) int {
+func (hq *HostQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := hq.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -203,7 +205,7 @@ func (hq *HostQuery) AllX(ctx context.Context) []*Host {
 }
 
 // IDs executes the query and returns a list of Host IDs.
-func (hq *HostQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (hq *HostQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if hq.ctx.Unique == nil && hq.path != nil {
 		hq.Unique(true)
 	}
@@ -215,7 +217,7 @@ func (hq *HostQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (hq *HostQuery) IDsX(ctx context.Context) []int {
+func (hq *HostQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := hq.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -272,7 +274,7 @@ func (hq *HostQuery) Clone() *HostQuery {
 	return &HostQuery{
 		config:     hq.config,
 		ctx:        hq.ctx.Clone(),
-		order:      append([]OrderFunc{}, hq.order...),
+		order:      append([]host.Order{}, hq.order...),
 		inters:     append([]Interceptor{}, hq.inters...),
 		predicates: append([]predicate.Host{}, hq.predicates...),
 		withScan:   hq.withScan.Clone(),
@@ -307,7 +309,6 @@ func (hq *HostQuery) WithScan(opts ...func(*ScanQuery)) *HostQuery {
 //		GroupBy(host.FieldIpv4).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-//
 func (hq *HostQuery) GroupBy(field string, fields ...string) *HostGroupBy {
 	hq.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &HostGroupBy{build: hq}
@@ -329,7 +330,6 @@ func (hq *HostQuery) GroupBy(field string, fields ...string) *HostGroupBy {
 //	client.Host.Query().
 //		Select(host.FieldIpv4).
 //		Scan(ctx, &v)
-//
 func (hq *HostQuery) Select(fields ...string) *HostSelect {
 	hq.ctx.Fields = append(hq.ctx.Fields, fields...)
 	sbuild := &HostSelect{HostQuery: hq}
@@ -393,6 +393,9 @@ func (hq *HostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Host, e
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
+	if len(hq.modifiers) > 0 {
+		_spec.Modifiers = hq.modifiers
+	}
 	for i := range hooks {
 		hooks[i](ctx, _spec)
 	}
@@ -405,6 +408,11 @@ func (hq *HostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Host, e
 	if query := hq.withScan; query != nil {
 		if err := hq.loadScan(ctx, query, nodes, nil,
 			func(n *Host, e *Scan) { n.Edges.Scan = e }); err != nil {
+			return nil, err
+		}
+	}
+	for i := range hq.loadTotal {
+		if err := hq.loadTotal[i](ctx, nodes); err != nil {
 			return nil, err
 		}
 	}
@@ -446,6 +454,9 @@ func (hq *HostQuery) loadScan(ctx context.Context, query *ScanQuery, nodes []*Ho
 
 func (hq *HostQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := hq.querySpec()
+	if len(hq.modifiers) > 0 {
+		_spec.Modifiers = hq.modifiers
+	}
 	_spec.Node.Columns = hq.ctx.Fields
 	if len(hq.ctx.Fields) > 0 {
 		_spec.Unique = hq.ctx.Unique != nil && *hq.ctx.Unique
@@ -454,7 +465,7 @@ func (hq *HostQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (hq *HostQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeUUID))
 	_spec.From = hq.sql
 	if unique := hq.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

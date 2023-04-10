@@ -420,11 +420,7 @@ func HasHosts() predicate.Scan {
 // HasHostsWith applies the HasEdge predicate on the "hosts" edge with a given conditions (other predicates).
 func HasHostsWith(preds ...predicate.Host) predicate.Scan {
 	return predicate.Scan(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.To(HostsInverseTable, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, HostsTable, HostsColumn),
-		)
+		step := newHostsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -31,6 +31,10 @@ func init() {
 	host.DefaultPacketsSent = hostDescPacketsSent.Default.(int64)
 	// host.PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
 	host.PacketsSentValidator = hostDescPacketsSent.Validators[0].(func(int64) error)
+	// hostDescID is the schema descriptor for id field.
+	hostDescID := hostFields[0].Descriptor()
+	// host.DefaultID holds the default value on creation for the id field.
+	host.DefaultID = hostDescID.Default.(func() uuid.UUID)
 	scanFields := schema.Scan{}.Fields()
 	_ = scanFields
 	// scanDescFilename is the schema descriptor for filename field.

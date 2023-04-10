@@ -10,7 +10,7 @@ import (
 var (
 	// HostsColumns holds the columns for the "hosts" table.
 	HostsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "ipv4", Type: field.TypeString, Unique: true},
 		{Name: "mac", Type: field.TypeString, Unique: true},
 		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},

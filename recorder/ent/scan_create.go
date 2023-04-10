@@ -127,14 +127,14 @@ func (sc *ScanCreate) SetNillableID(u *uuid.UUID) *ScanCreate {
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by IDs.
-func (sc *ScanCreate) AddHostIDs(ids ...int) *ScanCreate {
+func (sc *ScanCreate) AddHostIDs(ids ...uuid.UUID) *ScanCreate {
 	sc.mutation.AddHostIDs(ids...)
 	return sc
 }
 
 // AddHosts adds the "hosts" edges to the Host entity.
 func (sc *ScanCreate) AddHosts(h ...*Host) *ScanCreate {
-	ids := make([]int, len(h))
+	ids := make([]uuid.UUID, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -313,7 +313,7 @@ func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -348,8 +348,8 @@ func (scb *ScanCreateBulk) Save(ctx context.Context) ([]*Scan, error) {
 					return nil, err
 				}
 				builder.mutation = mutation
-				nodes[i], specs[i] = builder.createSpec()
 				var err error
+				nodes[i], specs[i] = builder.createSpec()
 				if i < len(mutators)-1 {
 					_, err = mutators[i+1].Mutate(root, scb.builders[i+1].mutation)
 				} else {

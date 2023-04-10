@@ -20,11 +20,14 @@ import (
 // ScanQuery is the builder for querying Scan entities.
 type ScanQuery struct {
 	config
-	ctx        *QueryContext
-	order      []OrderFunc
-	inters     []Interceptor
-	predicates []predicate.Scan
-	withHosts  *HostQuery
+	ctx            *QueryContext
+	order          []scan.Order
+	inters         []Interceptor
+	predicates     []predicate.Scan
+	withHosts      *HostQuery
+	modifiers      []func(*sql.Selector)
+	loadTotal      []func(context.Context, []*Scan) error
+	withNamedHosts map[string]*HostQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -56,7 +59,7 @@ func (sq *ScanQuery) Unique(unique bool) *ScanQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (sq *ScanQuery) Order(o ...OrderFunc) *ScanQuery {
+func (sq *ScanQuery) Order(o ...scan.Order) *ScanQuery {
 	sq.order = append(sq.order, o...)
 	return sq
 }
@@ -272,7 +275,7 @@ func (sq *ScanQuery) Clone() *ScanQuery {
 	return &ScanQuery{
 		config:     sq.config,
 		ctx:        sq.ctx.Clone(),
-		order:      append([]OrderFunc{}, sq.order...),
+		order:      append([]scan.Order{}, sq.order...),
 		inters:     append([]Interceptor{}, sq.inters...),
 		predicates: append([]predicate.Scan{}, sq.predicates...),
 		withHosts:  sq.withHosts.Clone(),
@@ -307,7 +310,6 @@ func (sq *ScanQuery) WithHosts(opts ...func(*HostQuery)) *ScanQuery {
 //		GroupBy(scan.FieldFilename).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-//
 func (sq *ScanQuery) GroupBy(field string, fields ...string) *ScanGroupBy {
 	sq.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ScanGroupBy{build: sq}
@@ -329,7 +331,6 @@ func (sq *ScanQuery) GroupBy(field string, fields ...string) *ScanGroupBy {
 //	client.Scan.Query().
 //		Select(scan.FieldFilename).
 //		Scan(ctx, &v)
-//
 func (sq *ScanQuery) Select(fields ...string) *ScanSelect {
 	sq.ctx.Fields = append(sq.ctx.Fields, fields...)
 	sbuild := &ScanSelect{ScanQuery: sq}
@@ -386,6 +387,9 @@ func (sq *ScanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Scan, e
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
+	if len(sq.modifiers) > 0 {
+		_spec.Modifiers = sq.modifiers
+	}
 	for i := range hooks {
 		hooks[i](ctx, _spec)
 	}
@@ -399,6 +403,18 @@ func (sq *ScanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Scan, e
 		if err := sq.loadHosts(ctx, query, nodes,
 			func(n *Scan) { n.Edges.Hosts = []*Host{} },
 			func(n *Scan, e *Host) { n.Edges.Hosts = append(n.Edges.Hosts, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range sq.withNamedHosts {
+		if err := sq.loadHosts(ctx, query, nodes,
+			func(n *Scan) { n.appendNamedHosts(name) },
+			func(n *Scan, e *Host) { n.appendNamedHosts(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for i := range sq.loadTotal {
+		if err := sq.loadTotal[i](ctx, nodes); err != nil {
 			return nil, err
 		}
 	}
@@ -439,6 +455,9 @@ func (sq *ScanQuery) loadHosts(ctx context.Context, query *HostQuery, nodes []*S
 
 func (sq *ScanQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := sq.querySpec()
+	if len(sq.modifiers) > 0 {
+		_spec.Modifiers = sq.modifiers
+	}
 	_spec.Node.Columns = sq.ctx.Fields
 	if len(sq.ctx.Fields) > 0 {
 		_spec.Unique = sq.ctx.Unique != nil && *sq.ctx.Unique
@@ -516,6 +535,20 @@ func (sq *ScanQuery) sqlQuery(ctx context.Context) *sql.Selector {
 		selector.Limit(*limit)
 	}
 	return selector
+}
+
+// WithNamedHosts tells the query-builder to eager-load the nodes that are connected to the "hosts"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (sq *ScanQuery) WithNamedHosts(name string, opts ...func(*HostQuery)) *ScanQuery {
+	query := (&HostClient{config: sq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if sq.withNamedHosts == nil {
+		sq.withNamedHosts = make(map[string]*HostQuery)
+	}
+	sq.withNamedHosts[name] = query
+	return sq
 }
 
 // ScanGroupBy is the group-by builder for Scan entities.

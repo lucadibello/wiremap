@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 )
@@ -33,7 +34,8 @@ type Scan struct {
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ScanQuery when eager-loading is set.
-	Edges ScanEdges `json:"edges"`
+	Edges        ScanEdges `json:"edges"`
+	selectValues sql.SelectValues
 }
 
 // ScanEdges holds the relations/edges for other nodes in the graph.
@@ -43,6 +45,10 @@ type ScanEdges struct {
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
+	// totalCount holds the count of the edges above.
+	totalCount [1]map[string]int
+
+	namedHosts map[string][]*Host
 }
 
 // HostsOrErr returns the Hosts value or an error if the edge
@@ -68,7 +74,7 @@ func (*Scan) scanValues(columns []string) ([]any, error) {
 		case scan.FieldID:
 			values[i] = new(uuid.UUID)
 		default:
-			return nil, fmt.Errorf("unexpected column %q for type Scan", columns[i])
+			values[i] = new(sql.UnknownType)
 		}
 	}
 	return values, nil
@@ -131,9 +137,17 @@ func (s *Scan) assignValues(columns []string, values []any) error {
 				s.DeletedAt = new(time.Time)
 				*s.DeletedAt = value.Time
 			}
+		default:
+			s.selectValues.Set(columns[i], values[i])
 		}
 	}
 	return nil
+}
+
+// Value returns the ent.Value that was dynamically selected and assigned to the Scan.
+// This includes values selected through modifiers, order, etc.
+func (s *Scan) Value(name string) (ent.Value, error) {
+	return s.selectValues.Get(name)
 }
 
 // QueryHosts queries the "hosts" edge of the Scan entity.
@@ -188,6 +202,30 @@ func (s *Scan) String() string {
 	}
 	builder.WriteByte(')')
 	return builder.String()
+}
+
+// NamedHosts returns the Hosts named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (s *Scan) NamedHosts(name string) ([]*Host, error) {
+	if s.Edges.namedHosts == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := s.Edges.namedHosts[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (s *Scan) appendNamedHosts(name string, edges ...*Host) {
+	if s.Edges.namedHosts == nil {
+		s.Edges.namedHosts = make(map[string][]*Host)
+	}
+	if len(edges) == 0 {
+		s.Edges.namedHosts[name] = []*Host{}
+	} else {
+		s.Edges.namedHosts[name] = append(s.Edges.namedHosts[name], edges...)
+	}
 }
 
 // Scans is a parsable slice of Scan.
