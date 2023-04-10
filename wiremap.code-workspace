@@ -8,6 +8,9 @@
 		},
 		{
 			"path": "recorder"
+		},
+		{
+			"path": "router"
 		}
 	],
 	"settings": {}
