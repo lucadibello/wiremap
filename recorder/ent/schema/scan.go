@@ -19,14 +19,61 @@ type Scan struct {
 func (Scan) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.Int64("id").Unique().Immutable().StorageKey("id"),
-		field.String("filename").NotEmpty(),
-		field.Int64("total_hosts").Positive().Default(0),
-		field.Int64("total_packets").Positive().Default(0),
-		field.Int64("file_size").Positive().Default(0),
-		field.Time("created_at").Immutable().Default(time.Now),
-		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
-		field.Time("deleted_at").Optional().Nillable(),
+		field.Int("id").
+			Unique().
+			Immutable().
+			StorageKey("id").
+			Annotations(
+				entgql.OrderField("ID"),
+			),
+		// Filename
+		field.String("filename").
+			NotEmpty().
+			Annotations(
+				entgql.OrderField("FILENAME"),
+			),
+		// Total hosts
+		field.Int64("total_hosts").
+			Positive().
+			Default(0).
+			Annotations(
+				entgql.OrderField("TOTAL_HOSTS"),
+			),
+		// Total packets
+		field.Int64("total_packets").
+			Positive().
+			Default(0).
+			Annotations(
+				entgql.OrderField("TOTAL_PACKETS"),
+			),
+		// File size
+		field.Int64("file_size").
+			Positive().
+			Default(0).
+			Annotations(
+				entgql.OrderField("FILE_SIZE"),
+			),
+		// Created at
+		field.Time("created_at").
+			Immutable().
+			Default(time.Now).
+			Annotations(
+				entgql.OrderField("CREATED_AT"),
+			),
+		// Updated at
+		field.Time("updated_at").
+			Default(time.Now).
+			UpdateDefault(time.Now).
+			Annotations(
+				entgql.OrderField("UPDATED_AT"),
+			),
+		// Deleted at
+		field.Time("deleted_at").
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.OrderField("DELETED_AT"),
+			),
 	}
 }
 

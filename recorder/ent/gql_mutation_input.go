@@ -11,7 +11,7 @@ type CreateHostInput struct {
 	Ipv4        string
 	MAC         string
 	PacketsSent *int64
-	ScanID      *int64
+	ScanID      *int
 }
 
 // Mutate applies the CreateHostInput on the HostMutation builder.
@@ -41,7 +41,7 @@ type CreateScanInput struct {
 	CreatedAt    *time.Time
 	UpdatedAt    *time.Time
 	DeletedAt    *time.Time
-	HostIDs      []int64
+	HostIDs      []int
 }
 
 // Mutate applies the CreateScanInput on the ScanMutation builder.

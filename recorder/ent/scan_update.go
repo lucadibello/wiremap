@@ -125,14 +125,14 @@ func (su *ScanUpdate) ClearDeletedAt() *ScanUpdate {
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by IDs.
-func (su *ScanUpdate) AddHostIDs(ids ...int64) *ScanUpdate {
+func (su *ScanUpdate) AddHostIDs(ids ...int) *ScanUpdate {
 	su.mutation.AddHostIDs(ids...)
 	return su
 }
 
 // AddHosts adds the "hosts" edges to the Host entity.
 func (su *ScanUpdate) AddHosts(h ...*Host) *ScanUpdate {
-	ids := make([]int64, len(h))
+	ids := make([]int, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -151,14 +151,14 @@ func (su *ScanUpdate) ClearHosts() *ScanUpdate {
 }
 
 // RemoveHostIDs removes the "hosts" edge to Host entities by IDs.
-func (su *ScanUpdate) RemoveHostIDs(ids ...int64) *ScanUpdate {
+func (su *ScanUpdate) RemoveHostIDs(ids ...int) *ScanUpdate {
 	su.mutation.RemoveHostIDs(ids...)
 	return su
 }
 
 // RemoveHosts removes "hosts" edges to Host entities.
 func (su *ScanUpdate) RemoveHosts(h ...*Host) *ScanUpdate {
-	ids := make([]int64, len(h))
+	ids := make([]int, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -230,7 +230,7 @@ func (su *ScanUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if err := su.check(); err != nil {
 		return n, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt))
 	if ps := su.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -276,7 +276,7 @@ func (su *ScanUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -289,7 +289,7 @@ func (su *ScanUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -305,7 +305,7 @@ func (su *ScanUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -429,14 +429,14 @@ func (suo *ScanUpdateOne) ClearDeletedAt() *ScanUpdateOne {
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by IDs.
-func (suo *ScanUpdateOne) AddHostIDs(ids ...int64) *ScanUpdateOne {
+func (suo *ScanUpdateOne) AddHostIDs(ids ...int) *ScanUpdateOne {
 	suo.mutation.AddHostIDs(ids...)
 	return suo
 }
 
 // AddHosts adds the "hosts" edges to the Host entity.
 func (suo *ScanUpdateOne) AddHosts(h ...*Host) *ScanUpdateOne {
-	ids := make([]int64, len(h))
+	ids := make([]int, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -455,14 +455,14 @@ func (suo *ScanUpdateOne) ClearHosts() *ScanUpdateOne {
 }
 
 // RemoveHostIDs removes the "hosts" edge to Host entities by IDs.
-func (suo *ScanUpdateOne) RemoveHostIDs(ids ...int64) *ScanUpdateOne {
+func (suo *ScanUpdateOne) RemoveHostIDs(ids ...int) *ScanUpdateOne {
 	suo.mutation.RemoveHostIDs(ids...)
 	return suo
 }
 
 // RemoveHosts removes "hosts" edges to Host entities.
 func (suo *ScanUpdateOne) RemoveHosts(h ...*Host) *ScanUpdateOne {
-	ids := make([]int64, len(h))
+	ids := make([]int, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -547,7 +547,7 @@ func (suo *ScanUpdateOne) sqlSave(ctx context.Context) (_node *Scan, err error) 
 	if err := suo.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt))
 	id, ok := suo.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Scan.id" for update`)}
@@ -610,7 +610,7 @@ func (suo *ScanUpdateOne) sqlSave(ctx context.Context) (_node *Scan, err error) 
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -623,7 +623,7 @@ func (suo *ScanUpdateOne) sqlSave(ctx context.Context) (_node *Scan, err error) 
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -639,7 +639,7 @@ func (suo *ScanUpdateOne) sqlSave(ctx context.Context) (_node *Scan, err error) 
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

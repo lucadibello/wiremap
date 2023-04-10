@@ -112,20 +112,20 @@ func (sc *ScanCreate) SetNillableDeletedAt(t *time.Time) *ScanCreate {
 }
 
 // SetID sets the "id" field.
-func (sc *ScanCreate) SetID(i int64) *ScanCreate {
+func (sc *ScanCreate) SetID(i int) *ScanCreate {
 	sc.mutation.SetID(i)
 	return sc
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by IDs.
-func (sc *ScanCreate) AddHostIDs(ids ...int64) *ScanCreate {
+func (sc *ScanCreate) AddHostIDs(ids ...int) *ScanCreate {
 	sc.mutation.AddHostIDs(ids...)
 	return sc
 }
 
 // AddHosts adds the "hosts" edges to the Host entity.
 func (sc *ScanCreate) AddHosts(h ...*Host) *ScanCreate {
-	ids := make([]int64, len(h))
+	ids := make([]int, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -245,7 +245,7 @@ func (sc *ScanCreate) sqlSave(ctx context.Context) (*Scan, error) {
 	}
 	if _spec.ID.Value != _node.ID {
 		id := _spec.ID.Value.(int64)
-		_node.ID = int64(id)
+		_node.ID = int(id)
 	}
 	sc.mutation.id = &_node.ID
 	sc.mutation.done = true
@@ -255,7 +255,7 @@ func (sc *ScanCreate) sqlSave(ctx context.Context) (*Scan, error) {
 func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Scan{config: sc.config}
-		_spec = sqlgraph.NewCreateSpec(scan.Table, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(scan.Table, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt))
 	)
 	if id, ok := sc.mutation.ID(); ok {
 		_node.ID = id
@@ -297,7 +297,7 @@ func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -351,7 +351,7 @@ func (scb *ScanCreateBulk) Save(ctx context.Context) ([]*Scan, error) {
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

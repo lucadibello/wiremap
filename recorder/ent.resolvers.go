@@ -1,4 +1,4 @@
-package graph
+package recorder
 
 // This file will be automatically regenerated based on the schema, any resolver implementations
 // will be copied through when generating and any unknown code will be moved to the end.
@@ -8,7 +8,8 @@ import (
 	"context"
 	"fmt"
 	"recorder/ent"
-	graph "recorder/internal/graph/generated"
+
+	"entgo.io/contrib/entgql"
 )
 
 // Node is the resolver for the node field.
@@ -22,16 +23,17 @@ func (r *queryResolver) Nodes(ctx context.Context, ids []int) ([]ent.Noder, erro
 }
 
 // Hosts is the resolver for the hosts field.
-func (r *queryResolver) Hosts(ctx context.Context, after *string, first *int, before *string, last *int) (*graph.HostConnection, error) {
+func (r *queryResolver) Hosts(ctx context.Context, after *entgql.Cursor[int], first *int, before *entgql.Cursor[int], last *int, orderBy *ent.HostOrder) (*ent.HostConnection, error) {
 	panic(fmt.Errorf("not implemented: Hosts - hosts"))
 }
 
 // Scans is the resolver for the scans field.
-func (r *queryResolver) Scans(ctx context.Context, after *string, first *int, before *string, last *int) (*graph.ScanConnection, error) {
-	panic(fmt.Errorf("not implemented: Scans - scans"))
+func (r *queryResolver) Scans(ctx context.Context, after *entgql.Cursor[int], first *int, before *entgql.Cursor[int], last *int, orderBy *ent.ScanOrder) (*ent.ScanConnection, error) {
+	// Get scans from DB
+	return r.EntClient.Scan.Query().Paginate(ctx, after, first, before, last, ent.WithScanOrder(orderBy))
 }
 
-// Query returns graph.QueryResolver implementation.
-func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
+// Query returns QueryResolver implementation.
+func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
 type queryResolver struct{ *Resolver }

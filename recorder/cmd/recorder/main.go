@@ -4,9 +4,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"recorder"
 	"recorder/internal/config"
-	graph "recorder/internal/graph/generated"
-	resolvers "recorder/internal/graph/resolvers"
 	"recorder/internal/logger"
 	"recorder/internal/postgres"
 	"recorder/internal/splashscreen"
@@ -43,8 +42,12 @@ func main() {
 	defer postgreClient.Close() // close the connection when the program exits
 
 	// Starting GraphQL server
-	resolverConfig := resolvers.NewResolverConfig(postgreClient.Client, logger, &config)
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(resolverConfig))
+	srv := handler.NewDefaultServer(recorder.NewExecutableSchema(recorder.Config{Resolvers: &recorder.Resolver{
+		EntClient: postgreClient.Client,
+		Logger:    logger,
+		Config:    &config,
+	}}))
+
 	if config.Graphql.Playground { // Enable playground if enabled in config
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
 		http.Handle("/", playground.Handler("GraphQL playground", "/query"))

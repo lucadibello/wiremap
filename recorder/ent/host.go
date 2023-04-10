@@ -16,7 +16,7 @@ import (
 type Host struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// Ipv4 holds the value of the "ipv4" field.
 	Ipv4 string `json:"ipv4,omitempty"`
 	// MAC holds the value of the "mac" field.
@@ -26,7 +26,7 @@ type Host struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HostQuery when eager-loading is set.
 	Edges        HostEdges `json:"edges"`
-	scan_id      *int64
+	scan_id      *int
 	selectValues sql.SelectValues
 }
 
@@ -85,7 +85,7 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			h.ID = int64(value.Int64)
+			h.ID = int(value.Int64)
 		case host.FieldIpv4:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field ipv4", values[i])
@@ -108,8 +108,8 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for edge-field scan_id", value)
 			} else if value.Valid {
-				h.scan_id = new(int64)
-				*h.scan_id = int64(value.Int64)
+				h.scan_id = new(int)
+				*h.scan_id = int(value.Int64)
 			}
 		default:
 			h.selectValues.Set(columns[i], values[i])

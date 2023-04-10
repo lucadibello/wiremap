@@ -20,12 +20,36 @@ type Host struct {
 func (Host) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.Int64("id").Unique().Immutable().StorageKey("id"),
-		// IPv4 + MAC address
-		field.String("ipv4").Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).Unique().Immutable(),
-		field.String("mac").Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).Unique().Immutable(),
+		field.Int("id").
+			Unique().
+			Immutable().
+			StorageKey("id").
+			Annotations(
+				entgql.OrderField("ID"),
+			),
+		// IPv4
+		field.String("ipv4").
+			Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).
+			Unique().
+			Immutable().
+			Annotations(
+				entgql.OrderField("IPV4"),
+			),
+		// MAC
+		field.String("mac").
+			Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).
+			Unique().
+			Immutable().
+			Annotations(
+				entgql.OrderField("MAC"),
+			),
 		// Amount of packets sent
-		field.Int64("packets_sent").Positive().Default(0),
+		field.Int64("packets_sent").
+			Positive().
+			Default(0).
+			Annotations(
+				entgql.OrderField("PACKETS_SENT"),
+			),
 	}
 }
 

@@ -5,8 +5,11 @@ package ent
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"recorder/ent/host"
 	"recorder/ent/scan"
+	"strconv"
 
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent/dialect/sql"
@@ -17,8 +20,8 @@ import (
 
 // Common entgql types.
 type (
-	Cursor         = entgql.Cursor[int64]
-	PageInfo       = entgql.PageInfo[int64]
+	Cursor         = entgql.Cursor[int]
+	PageInfo       = entgql.PageInfo[int]
 	OrderDirection = entgql.OrderDirection
 )
 
@@ -296,6 +299,91 @@ func (h *HostQuery) Paginate(
 	return conn, nil
 }
 
+var (
+	// HostOrderFieldID orders Host by id.
+	HostOrderFieldID = &HostOrderField{
+		field: host.FieldID,
+		toCursor: func(h *Host) Cursor {
+			return Cursor{
+				ID:    h.ID,
+				Value: h.ID,
+			}
+		},
+	}
+	// HostOrderFieldIpv4 orders Host by ipv4.
+	HostOrderFieldIpv4 = &HostOrderField{
+		field: host.FieldIpv4,
+		toCursor: func(h *Host) Cursor {
+			return Cursor{
+				ID:    h.ID,
+				Value: h.Ipv4,
+			}
+		},
+	}
+	// HostOrderFieldMAC orders Host by mac.
+	HostOrderFieldMAC = &HostOrderField{
+		field: host.FieldMAC,
+		toCursor: func(h *Host) Cursor {
+			return Cursor{
+				ID:    h.ID,
+				Value: h.MAC,
+			}
+		},
+	}
+	// HostOrderFieldPacketsSent orders Host by packets_sent.
+	HostOrderFieldPacketsSent = &HostOrderField{
+		field: host.FieldPacketsSent,
+		toCursor: func(h *Host) Cursor {
+			return Cursor{
+				ID:    h.ID,
+				Value: h.PacketsSent,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f HostOrderField) String() string {
+	var str string
+	switch f.field {
+	case host.FieldID:
+		str = "ID"
+	case host.FieldIpv4:
+		str = "IPV4"
+	case host.FieldMAC:
+		str = "MAC"
+	case host.FieldPacketsSent:
+		str = "PACKETS_SENT"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f HostOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *HostOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("HostOrderField %T must be a string", v)
+	}
+	switch str {
+	case "ID":
+		*f = *HostOrderFieldID
+	case "IPV4":
+		*f = *HostOrderFieldIpv4
+	case "MAC":
+		*f = *HostOrderFieldMAC
+	case "PACKETS_SENT":
+		*f = *HostOrderFieldPacketsSent
+	default:
+		return fmt.Errorf("%s is not a valid HostOrderField", str)
+	}
+	return nil
+}
+
 // HostOrderField defines the ordering field of Host.
 type HostOrderField struct {
 	field    string
@@ -529,6 +617,147 @@ func (s *ScanQuery) Paginate(
 	}
 	conn.build(nodes, pager, after, first, before, last)
 	return conn, nil
+}
+
+var (
+	// ScanOrderFieldID orders Scan by id.
+	ScanOrderFieldID = &ScanOrderField{
+		field: scan.FieldID,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.ID,
+			}
+		},
+	}
+	// ScanOrderFieldFilename orders Scan by filename.
+	ScanOrderFieldFilename = &ScanOrderField{
+		field: scan.FieldFilename,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.Filename,
+			}
+		},
+	}
+	// ScanOrderFieldTotalHosts orders Scan by total_hosts.
+	ScanOrderFieldTotalHosts = &ScanOrderField{
+		field: scan.FieldTotalHosts,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.TotalHosts,
+			}
+		},
+	}
+	// ScanOrderFieldTotalPackets orders Scan by total_packets.
+	ScanOrderFieldTotalPackets = &ScanOrderField{
+		field: scan.FieldTotalPackets,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.TotalPackets,
+			}
+		},
+	}
+	// ScanOrderFieldFileSize orders Scan by file_size.
+	ScanOrderFieldFileSize = &ScanOrderField{
+		field: scan.FieldFileSize,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.FileSize,
+			}
+		},
+	}
+	// ScanOrderFieldCreatedAt orders Scan by created_at.
+	ScanOrderFieldCreatedAt = &ScanOrderField{
+		field: scan.FieldCreatedAt,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.CreatedAt,
+			}
+		},
+	}
+	// ScanOrderFieldUpdatedAt orders Scan by updated_at.
+	ScanOrderFieldUpdatedAt = &ScanOrderField{
+		field: scan.FieldUpdatedAt,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.UpdatedAt,
+			}
+		},
+	}
+	// ScanOrderFieldDeletedAt orders Scan by deleted_at.
+	ScanOrderFieldDeletedAt = &ScanOrderField{
+		field: scan.FieldDeletedAt,
+		toCursor: func(s *Scan) Cursor {
+			return Cursor{
+				ID:    s.ID,
+				Value: s.DeletedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ScanOrderField) String() string {
+	var str string
+	switch f.field {
+	case scan.FieldID:
+		str = "ID"
+	case scan.FieldFilename:
+		str = "FILENAME"
+	case scan.FieldTotalHosts:
+		str = "TOTAL_HOSTS"
+	case scan.FieldTotalPackets:
+		str = "TOTAL_PACKETS"
+	case scan.FieldFileSize:
+		str = "FILE_SIZE"
+	case scan.FieldCreatedAt:
+		str = "CREATED_AT"
+	case scan.FieldUpdatedAt:
+		str = "UPDATED_AT"
+	case scan.FieldDeletedAt:
+		str = "DELETED_AT"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ScanOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ScanOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ScanOrderField %T must be a string", v)
+	}
+	switch str {
+	case "ID":
+		*f = *ScanOrderFieldID
+	case "FILENAME":
+		*f = *ScanOrderFieldFilename
+	case "TOTAL_HOSTS":
+		*f = *ScanOrderFieldTotalHosts
+	case "TOTAL_PACKETS":
+		*f = *ScanOrderFieldTotalPackets
+	case "FILE_SIZE":
+		*f = *ScanOrderFieldFileSize
+	case "CREATED_AT":
+		*f = *ScanOrderFieldCreatedAt
+	case "UPDATED_AT":
+		*f = *ScanOrderFieldUpdatedAt
+	case "DELETED_AT":
+		*f = *ScanOrderFieldDeletedAt
+	default:
+		return fmt.Errorf("%s is not a valid ScanOrderField", str)
+	}
+	return nil
 }
 
 // ScanOrderField defines the ordering field of Scan.
