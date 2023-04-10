@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"recorder/ent"
-	"recorder/ent/migrate"
 	"recorder/internal/config"
 
 	_ "github.com/lib/pq"
@@ -36,7 +35,7 @@ func GetPostgresClient(config *config.Config, logger *log.Logger) (*Postgres, er
 	}
 
 	// Run the auto migration tool.
-	if err := client.Schema.Create(context.Background(), migrate.WithGlobalUniqueID(true)); err != nil {
+	if err := client.Schema.Create(context.Background()); err != nil {
 		return nil, err
 	}
 
