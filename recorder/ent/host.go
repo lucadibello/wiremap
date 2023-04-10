@@ -10,14 +10,13 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/google/uuid"
 )
 
 // Host is the model entity for the Host schema.
 type Host struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID uuid.UUID `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// Ipv4 holds the value of the "ipv4" field.
 	Ipv4 string `json:"ipv4,omitempty"`
 	// MAC holds the value of the "mac" field.
@@ -27,7 +26,7 @@ type Host struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HostQuery when eager-loading is set.
 	Edges        HostEdges `json:"edges"`
-	scan_id      *uuid.UUID
+	scan_id      *int64
 	selectValues sql.SelectValues
 }
 
@@ -60,14 +59,12 @@ func (*Host) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case host.FieldPacketsSent:
+		case host.FieldID, host.FieldPacketsSent:
 			values[i] = new(sql.NullInt64)
 		case host.FieldIpv4, host.FieldMAC:
 			values[i] = new(sql.NullString)
-		case host.FieldID:
-			values[i] = new(uuid.UUID)
 		case host.ForeignKeys[0]: // scan_id
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -84,11 +81,11 @@ func (h *Host) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case host.FieldID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value != nil {
-				h.ID = *value
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
 			}
+			h.ID = int64(value.Int64)
 		case host.FieldIpv4:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field ipv4", values[i])
@@ -108,11 +105,11 @@ func (h *Host) assignValues(columns []string, values []any) error {
 				h.PacketsSent = value.Int64
 			}
 		case host.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field scan_id", values[i])
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for edge-field scan_id", value)
 			} else if value.Valid {
-				h.scan_id = new(uuid.UUID)
-				*h.scan_id = *value.S.(*uuid.UUID)
+				h.scan_id = new(int64)
+				*h.scan_id = int64(value.Int64)
 			}
 		default:
 			h.selectValues.Set(columns[i], values[i])

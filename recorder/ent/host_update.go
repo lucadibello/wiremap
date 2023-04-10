@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
 )
 
 // HostUpdate is the builder for updating Host entities.
@@ -51,13 +50,13 @@ func (hu *HostUpdate) AddPacketsSent(i int64) *HostUpdate {
 }
 
 // SetScanID sets the "scan" edge to the Scan entity by ID.
-func (hu *HostUpdate) SetScanID(id uuid.UUID) *HostUpdate {
+func (hu *HostUpdate) SetScanID(id int64) *HostUpdate {
 	hu.mutation.SetScanID(id)
 	return hu
 }
 
 // SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
-func (hu *HostUpdate) SetNillableScanID(id *uuid.UUID) *HostUpdate {
+func (hu *HostUpdate) SetNillableScanID(id *int64) *HostUpdate {
 	if id != nil {
 		hu = hu.SetScanID(*id)
 	}
@@ -121,7 +120,7 @@ func (hu *HostUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if err := hu.check(); err != nil {
 		return n, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64))
 	if ps := hu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -143,7 +142,7 @@ func (hu *HostUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{host.ScanColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -156,7 +155,7 @@ func (hu *HostUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{host.ScanColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -206,13 +205,13 @@ func (huo *HostUpdateOne) AddPacketsSent(i int64) *HostUpdateOne {
 }
 
 // SetScanID sets the "scan" edge to the Scan entity by ID.
-func (huo *HostUpdateOne) SetScanID(id uuid.UUID) *HostUpdateOne {
+func (huo *HostUpdateOne) SetScanID(id int64) *HostUpdateOne {
 	huo.mutation.SetScanID(id)
 	return huo
 }
 
 // SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
-func (huo *HostUpdateOne) SetNillableScanID(id *uuid.UUID) *HostUpdateOne {
+func (huo *HostUpdateOne) SetNillableScanID(id *int64) *HostUpdateOne {
 	if id != nil {
 		huo = huo.SetScanID(*id)
 	}
@@ -289,7 +288,7 @@ func (huo *HostUpdateOne) sqlSave(ctx context.Context) (_node *Host, err error) 
 	if err := huo.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64))
 	id, ok := huo.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Host.id" for update`)}
@@ -328,7 +327,7 @@ func (huo *HostUpdateOne) sqlSave(ctx context.Context) (_node *Host, err error) 
 			Columns: []string{host.ScanColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -341,7 +340,7 @@ func (huo *HostUpdateOne) sqlSave(ctx context.Context) (_node *Host, err error) 
 			Columns: []string{host.ScanColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

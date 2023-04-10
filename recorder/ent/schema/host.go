@@ -3,11 +3,12 @@ package schema
 import (
 	"regexp"
 
+	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/google/uuid"
 )
 
 // Host holds the schema definition for the Host entity.
@@ -19,7 +20,7 @@ type Host struct {
 func (Host) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.UUID("id", uuid.UUID{}).Default(uuid.New),
+		field.Int64("id").Unique().Immutable().StorageKey("id"),
 		// IPv4 + MAC address
 		field.String("ipv4").Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).Unique().Immutable(),
 		field.String("mac").Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).Unique().Immutable(),
@@ -44,5 +45,13 @@ func (Host) Edges() []ent.Edge {
 	return []ent.Edge{
 		// One host has one scan
 		edge.From("scan", Scan.Type).Ref("hosts").Unique(),
+	}
+}
+
+func (Host) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entgql.RelayConnection(),
+		entgql.QueryField(),
+		entgql.Mutations(entgql.MutationCreate()),
 	}
 }

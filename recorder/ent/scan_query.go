@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
 )
 
 // ScanQuery is the builder for querying Scan entities.
@@ -110,8 +109,8 @@ func (sq *ScanQuery) FirstX(ctx context.Context) *Scan {
 
 // FirstID returns the first Scan ID from the query.
 // Returns a *NotFoundError when no Scan ID was found.
-func (sq *ScanQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
-	var ids []uuid.UUID
+func (sq *ScanQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = sq.Limit(1).IDs(setContextOp(ctx, sq.ctx, "FirstID")); err != nil {
 		return
 	}
@@ -123,7 +122,7 @@ func (sq *ScanQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (sq *ScanQuery) FirstIDX(ctx context.Context) uuid.UUID {
+func (sq *ScanQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := sq.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -161,8 +160,8 @@ func (sq *ScanQuery) OnlyX(ctx context.Context) *Scan {
 // OnlyID is like Only, but returns the only Scan ID in the query.
 // Returns a *NotSingularError when more than one Scan ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (sq *ScanQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
-	var ids []uuid.UUID
+func (sq *ScanQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = sq.Limit(2).IDs(setContextOp(ctx, sq.ctx, "OnlyID")); err != nil {
 		return
 	}
@@ -178,7 +177,7 @@ func (sq *ScanQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (sq *ScanQuery) OnlyIDX(ctx context.Context) uuid.UUID {
+func (sq *ScanQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := sq.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -206,7 +205,7 @@ func (sq *ScanQuery) AllX(ctx context.Context) []*Scan {
 }
 
 // IDs executes the query and returns a list of Scan IDs.
-func (sq *ScanQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
+func (sq *ScanQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if sq.ctx.Unique == nil && sq.path != nil {
 		sq.Unique(true)
 	}
@@ -218,7 +217,7 @@ func (sq *ScanQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (sq *ScanQuery) IDsX(ctx context.Context) []uuid.UUID {
+func (sq *ScanQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := sq.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -423,7 +422,7 @@ func (sq *ScanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Scan, e
 
 func (sq *ScanQuery) loadHosts(ctx context.Context, query *HostQuery, nodes []*Scan, init func(*Scan), assign func(*Scan, *Host)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*Scan)
+	nodeids := make(map[int64]*Scan)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -466,7 +465,7 @@ func (sq *ScanQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (sq *ScanQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewQuerySpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
 	_spec.From = sq.sql
 	if unique := sq.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

@@ -90,9 +90,6 @@ func newHostPaginateArgs(rv map[string]interface{}) *hostPaginateArgs {
 	if v := rv[beforeField]; v != nil {
 		args.before = v.(*Cursor)
 	}
-	if v, ok := rv[whereField].(*HostWhereInput); ok {
-		args.opts = append(args.opts, WithHostFilter(v.Filter))
-	}
 	return args
 }
 
@@ -196,9 +193,6 @@ func newScanPaginateArgs(rv map[string]interface{}) *scanPaginateArgs {
 	}
 	if v := rv[beforeField]; v != nil {
 		args.before = v.(*Cursor)
-	}
-	if v, ok := rv[whereField].(*ScanWhereInput); ok {
-		args.opts = append(args.opts, WithScanFilter(v.Filter))
 	}
 	return args
 }

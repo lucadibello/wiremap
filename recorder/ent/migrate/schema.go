@@ -10,11 +10,11 @@ import (
 var (
 	// HostsColumns holds the columns for the "hosts" table.
 	HostsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
+		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "ipv4", Type: field.TypeString, Unique: true},
 		{Name: "mac", Type: field.TypeString, Unique: true},
 		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},
-		{Name: "scan_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "scan_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// HostsTable holds the schema information for the "hosts" table.
 	HostsTable = &schema.Table{
@@ -32,7 +32,7 @@ var (
 	}
 	// ScansColumns holds the columns for the "scans" table.
 	ScansColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
+		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "filename", Type: field.TypeString},
 		{Name: "total_hosts", Type: field.TypeInt64, Default: 0},
 		{Name: "total_packets", Type: field.TypeInt64, Default: 0},

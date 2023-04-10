@@ -5,7 +5,6 @@ package host
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/google/uuid"
 )
 
 const (
@@ -70,8 +69,6 @@ var (
 	DefaultPacketsSent int64
 	// PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
 	PacketsSentValidator func(int64) error
-	// DefaultID holds the default value on creation for the "id" field.
-	DefaultID func() uuid.UUID
 )
 
 // Order defines the ordering method for the Host queries.
