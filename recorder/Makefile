@@ -10,20 +10,11 @@ start:
 	@go run cmd/recorder/main.go
 	@echo "Done!"
 
-# Generate the ent ORM schema
-generate_ent:
-	@echo "Generating ent schema..."
-	@go generate ./ent
-	@echo "Done!"
-	
-# Generate the GraphQL schema and resolvers
-generate_graphql:
-	@echo "Generating GraphQL schema..."
-	@go run github.com/99designs/gqlgen
-	@echo "Done!"
-
 # Generate all
-generate: generate_ent generate_graphql
+generate:
+	@echo "Generating..."
+	@go generate .
+	@echo "Done!"
 
 # Run the build and generate commands
 all: generate build

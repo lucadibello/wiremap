@@ -3,20 +3,20 @@
 # license that can be found in the LICENSE file.
 
 schema:
-  - ent.graphql
+  - internal/graph/schema/ent.graphql
 
 # Where should the generated server code go?
-#exec:
-  #filename: internal/graph/generated/generated.go
+exec:
+  filename: internal/graph/generated/generated.go
 
 # Where should any generated models go?
-#model:
-  #filename: internal/graph/generated/model_gen.go
+model:
+  filename: internal/graph/generated/model_gen.go
 
 # Where should the resolver implementations go?
 resolver:
   layout: follow-schema
-  dir: .
+  dir: internal/graph/resolvers
 
 autobind:
   - recorder/ent

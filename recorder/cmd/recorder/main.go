@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"recorder"
 	"recorder/internal/config"
+	"recorder/internal/graph/generated"
+	"recorder/internal/graph/resolvers"
 	"recorder/internal/logger"
 	"recorder/internal/postgres"
 	"recorder/internal/splashscreen"
@@ -42,7 +43,7 @@ func main() {
 	defer postgreClient.Close() // close the connection when the program exits
 
 	// Starting GraphQL server
-	srv := handler.NewDefaultServer(recorder.NewExecutableSchema(recorder.Config{Resolvers: &recorder.Resolver{
+	srv := handler.NewDefaultServer(generated.NewExecutableSchema(generated.Config{Resolvers: &resolvers.Resolver{
 		EntClient: postgreClient.Client,
 		Logger:    logger,
 		Config:    &config,
