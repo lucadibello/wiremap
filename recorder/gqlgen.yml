@@ -3,7 +3,7 @@
 # license that can be found in the LICENSE file.
 
 schema:
-  - ent/ent.graphql
+  - internal/graph/schema/ent.graphql
 
 # Where should the generated server code go?
 exec:
@@ -20,9 +20,6 @@ resolver:
   layout: follow-schema
   dir: internal/graph/resolvers
   package: graph
-
-# gqlgen will search for any type names in the schema in the generated
-# ent package. If they match it will use them, otherwise it will new ones.
 
 models:
   ID:
