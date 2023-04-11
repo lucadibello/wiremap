@@ -11,6 +11,14 @@ const NewScanPage = () => {
   // Load toasts
   const toast = useToast()
 
+  const commitFile = async () => {
+    if (!file) {
+      throw new Error("No file selected")
+    }
+
+    alert("WIP: File needs to be uploaded to the server and the scan needs to be started")
+  }
+
   return (
     <Flex direction="column" align="center" justify="center" h="100vh">
       <Box textAlign={"center"}>
@@ -34,7 +42,7 @@ const NewScanPage = () => {
         <br />
         {file && (
           <Box>
-            <Button colorScheme="blue" onClick={() => console.log("Start scan")}>
+            <Button colorScheme="blue" onClick={commitFile}>
               Start scan
             </Button>
           </Box>
