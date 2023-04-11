@@ -79,6 +79,7 @@ func main() {
 	http.Handle("/query", routes.GraphQL(&resolvers.Resolver{
 		ElasticClient: elastic,
 		Logger:        logger,
+		Config:        &config,
 	}))
 
 	// Health check endpoint

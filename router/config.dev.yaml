@@ -9,3 +9,5 @@ cors:
     - OPTIONS
   # Max age of the preflight request
   max_age: 2h
+csrf:
+  unsafe_disabled: true

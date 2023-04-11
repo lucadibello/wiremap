@@ -8,12 +8,17 @@ import (
 	"context"
 	"decoder/internal/elastic/extensions"
 	graph "decoder/internal/graph/generated"
+	"fmt"
 )
 
-// DoScan is the resolver for the doScan field.
-func (r *mutationResolver) DoScan(ctx context.Context) (bool, error) {
-	// Fill "packet" index with sample data from PCAP decoder
-	panic("not implemented")
+// StartUploadChallenge is the resolver for the startUploadChallenge field.
+func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
+	panic(fmt.Errorf("not implemented: StartUploadChallenge - startUploadChallenge"))
+}
+
+// StartScan is the resolver for the startScan field.
+func (r *mutationResolver) StartScan(ctx context.Context, challengeToken string) (bool, error) {
+	panic(fmt.Errorf("not implemented: StartScan - startScan"))
 }
 
 // Packets is the resolver for the packets field.

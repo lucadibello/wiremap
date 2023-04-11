@@ -31,6 +31,9 @@ type Config struct {
 		Host                     string `yaml:"host"`                     // Host to listen on
 		Port                     int    `yaml:"port"`                     // Port to listen on
 	}
+	Scanner struct {
+		QueueDirectory string `yaml:"queueDirectory"` // Directory where the queue is stored
+	}
 }
 
 // DecodeConfig decodes the configuration file

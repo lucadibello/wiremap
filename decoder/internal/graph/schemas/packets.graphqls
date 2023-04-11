@@ -17,5 +17,6 @@ type Query {
 }
 
 type Mutation {
-  doScan: Boolean!
+  startUploadChallenge: String!
+  startScan(challengeToken: String!): Boolean!
 }

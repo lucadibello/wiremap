@@ -1,8 +1,8 @@
 package resolvers
 
 import (
+	"decoder/internal/config"
 	"decoder/internal/elastic"
-	graph "decoder/internal/graph/generated"
 	"log"
 )
 
@@ -13,13 +13,5 @@ import (
 type Resolver struct {
 	ElasticClient *elastic.Elastic
 	Logger        *log.Logger
-}
-
-func NewResolverConfig(elasticClient *elastic.Elastic, logger *log.Logger) graph.Config {
-	return graph.Config{
-		Resolvers: &Resolver{
-			ElasticClient: elasticClient,
-			Logger:        logger,
-		},
-	}
+	Config        *config.Config
 }
