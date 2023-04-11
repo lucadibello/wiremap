@@ -114,8 +114,8 @@ enum HostOrderField
 scalar join__FieldSet
 
 enum join__Graph {
-  DECODER @join__graph(name: "decoder", url: "http://localhost:49152")
-  RECORDER @join__graph(name: "recorder", url: "http://localhost:49153")
+  DECODER @join__graph(name: "decoder", url: "http://localhost:49152/query")
+  RECORDER @join__graph(name: "recorder", url: "http://localhost:49153/query")
 }
 
 scalar link__Import
