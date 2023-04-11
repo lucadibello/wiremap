@@ -10,11 +10,18 @@ start:
 	@go run cmd/recorder/main.go
 	@echo "Done!"
 
+composer:
+	@echo "Composing GraphQL schemas..."
+	@go run cmd/composer/main.go
+	@echo "Done!"
+
 # Generate all
 generate:
 	@echo "Generating..."
 	@go generate .
 	@echo "Done!"
+	@make composer
+	@echo "All generated."
 
 # Run the build and generate commands
 all: generate build

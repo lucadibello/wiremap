@@ -193,3 +193,14 @@ input UpdateScanInput {
   removeHostIDs: [ID!]
   clearHosts: Boolean
 }
+type Mutation {
+  """
+  Create a new scan
+  """
+  createScan(input: CreateScanInput!): Scan!
+
+  """
+  Update an existing scan
+  """
+  deleteScan(id: ID!): Scan!
+}
