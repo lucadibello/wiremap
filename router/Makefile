@@ -7,13 +7,13 @@ build:
 # Start the router
 start:
 	@echo "[!] Starting the router in production mode..."
-	./router --supergraph wiremap-supergraph.graphql
+	./router --config config.prod.yaml  --supergraph wiremap-supergraph.graphql
 	@echo "[!] Router stopped!"
 
 # Start the router in development mode
 dev:
 	@echo "[!] Starting the router in development mode..."
-	./router --dev --supergraph wiremap-supergraph.graphql
+	./router --dev --config config.dev.yaml --supergraph wiremap-supergraph.graphql
 	@echo "[!] Router stopped!"
 
 
