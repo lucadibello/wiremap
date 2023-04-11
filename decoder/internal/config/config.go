@@ -26,9 +26,10 @@ type Config struct {
 		Prefix      string `yaml:"prefix"`      // Log prefix (e.g. "[Decoder]")
 		LogFilePath string `yaml:"logFilePath"` // Log file path (e.g. "logs/decoder.log")
 	}
-	Graphql struct {
-		Playground bool `yaml:"playground"` // Enable GraphQL playground
-		Port       int  `yaml:"port"`       // Port to listen on
+	Webserver struct {
+		GraphqlPlaygroundEnabled bool   `yaml:"graphqlPlaygroundEnabled"` // Enable GraphQL playground
+		Host                     string `yaml:"host"`                     // Host to listen on
+		Port                     int    `yaml:"port"`                     // Port to listen on
 	}
 }
 

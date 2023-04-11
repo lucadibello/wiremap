@@ -3,14 +3,13 @@ package main
 import (
 	"decoder/internal/config"
 	"decoder/internal/elastic"
-	graph "decoder/internal/graph/generated"
-	resolver "decoder/internal/graph/resolvers"
+	"decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
+	"decoder/internal/routes"
 	"decoder/internal/splashscreen"
 	"fmt"
 	"net/http"
 
-	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
 )
 
@@ -66,14 +65,8 @@ func main() {
 		logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 	*/
 
-	// Initialize GraphQL resolver with elastic client
-	schemaConfig := resolver.NewResolverConfig(elastic, elastic.Logger)
-
-	// Create GraphQL server
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(schemaConfig))
-
 	// Enable playground if enabled in config
-	if config.Graphql.Playground {
+	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
 		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
@@ -81,11 +74,18 @@ func main() {
 		// Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
-	http.Handle("/query", srv)
 
-	graphqlAddress := fmt.Sprintf(":%d", config.Graphql.Port)
+	// GraphQL endpoint
+	http.Handle("/query", routes.GraphQL(&resolvers.Resolver{
+		ElasticClient: elastic,
+		Logger:        logger,
+	}))
+
+	// Health check endpoint
+	http.HandleFunc("/health", routes.Health)
+
+	// Start the server
+	graphqlAddress := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
 	logger.Printf("Server starting at %s", graphqlAddress)
-
-	// Start server
 	logger.Fatal(http.ListenAndServe(graphqlAddress, nil))
 }

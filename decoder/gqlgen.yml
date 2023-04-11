@@ -5,23 +5,15 @@ schema:
 # Where should the generated server code go?
 exec:
   filename: internal/graph/generated/generated.go
-  package: graph
-
-# Uncomment to enable federation
-# federation:
-#   filename: graph/federation.go
-#   package: graph
 
 # Where should any generated models go?
 model:
   filename: internal/graph/generated/model_gen.go
-  package: graph
 
 # Where should the resolver implementations go?
 resolver:
   layout: follow-schema
   dir: internal/graph/resolvers
-  package: graph
 
 # Optional: turn on use ` + "`" + `gqlgen:"fieldName"` + "`" + ` tags in your models
 # struct_tag: json
