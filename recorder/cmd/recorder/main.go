@@ -5,13 +5,12 @@ import (
 	"log"
 	"net/http"
 	"recorder/internal/config"
-	"recorder/internal/graph/generated"
 	"recorder/internal/graph/resolvers"
 	"recorder/internal/logger"
 	"recorder/internal/postgres"
+	"recorder/internal/routes"
 	"recorder/internal/splashscreen"
 
-	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
 )
 
@@ -42,38 +41,26 @@ func main() {
 	}
 	defer postgreClient.Close() // close the connection when the program exits
 
-	// Starting GraphQL server
-	srv := handler.NewDefaultServer(generated.NewExecutableSchema(generated.Config{Resolvers: &resolvers.Resolver{
-		EntClient: postgreClient.Client,
-		Logger:    logger,
-		Config:    &config,
-	}}))
-
-	if config.Graphql.Playground { // Enable playground if enabled in config
+	// Playground endpoint (only if enabled in config)
+	if config.Webserver.GraphqlPlaygroundEnabled {
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
 		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
 	} else { // Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
-	http.Handle("/query", srv)
 
-	graphqlAddress := fmt.Sprintf(":%d", config.Graphql.Port)
-	logger.Printf("Server starting at %s", graphqlAddress)
-	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Graphql.Port), nil))
+	// GraphQL endpoint
+	http.Handle("/query", routes.GraphQL(&resolvers.Resolver{
+		EntClient: postgreClient.Client,
+		Logger:    logger,
+		Config:    &config,
+	}))
 
-	/*
-		// Create a new host in the database (just for testing)
-		err = extensions.CreateHost(context.Background(), postgreClient.Client, &ent.Host{
-			ID:          10,
-			Ipv4:        "192.168.0.10",
-			MAC:         "00:00:00:00:00:00",
-			PacketsSent: 100,
-		})
+	// Health check endpoint
+	http.HandleFunc("/health", routes.Health)
 
-		if err != nil {
-			logger.Fatal(err)
-		} else {
-			logger.Println("Successfully created a new host in the database")
-		}
-	*/
+	// Start the server
+	address := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
+	logger.Printf("Server starting at %s", address)
+	log.Fatal(http.ListenAndServe(address, nil))
 }
