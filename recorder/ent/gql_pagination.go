@@ -620,26 +620,6 @@ func (s *ScanQuery) Paginate(
 }
 
 var (
-	// ScanOrderFieldID orders Scan by id.
-	ScanOrderFieldID = &ScanOrderField{
-		field: scan.FieldID,
-		toCursor: func(s *Scan) Cursor {
-			return Cursor{
-				ID:    s.ID,
-				Value: s.ID,
-			}
-		},
-	}
-	// ScanOrderFieldFilename orders Scan by filename.
-	ScanOrderFieldFilename = &ScanOrderField{
-		field: scan.FieldFilename,
-		toCursor: func(s *Scan) Cursor {
-			return Cursor{
-				ID:    s.ID,
-				Value: s.Filename,
-			}
-		},
-	}
 	// ScanOrderFieldTotalHosts orders Scan by total_hosts.
 	ScanOrderFieldTotalHosts = &ScanOrderField{
 		field: scan.FieldTotalHosts,
@@ -680,16 +660,6 @@ var (
 			}
 		},
 	}
-	// ScanOrderFieldUpdatedAt orders Scan by updated_at.
-	ScanOrderFieldUpdatedAt = &ScanOrderField{
-		field: scan.FieldUpdatedAt,
-		toCursor: func(s *Scan) Cursor {
-			return Cursor{
-				ID:    s.ID,
-				Value: s.UpdatedAt,
-			}
-		},
-	}
 	// ScanOrderFieldDeletedAt orders Scan by deleted_at.
 	ScanOrderFieldDeletedAt = &ScanOrderField{
 		field: scan.FieldDeletedAt,
@@ -706,10 +676,6 @@ var (
 func (f ScanOrderField) String() string {
 	var str string
 	switch f.field {
-	case scan.FieldID:
-		str = "ID"
-	case scan.FieldFilename:
-		str = "FILENAME"
 	case scan.FieldTotalHosts:
 		str = "TOTAL_HOSTS"
 	case scan.FieldTotalPackets:
@@ -718,8 +684,6 @@ func (f ScanOrderField) String() string {
 		str = "FILE_SIZE"
 	case scan.FieldCreatedAt:
 		str = "CREATED_AT"
-	case scan.FieldUpdatedAt:
-		str = "UPDATED_AT"
 	case scan.FieldDeletedAt:
 		str = "DELETED_AT"
 	}
@@ -738,10 +702,6 @@ func (f *ScanOrderField) UnmarshalGQL(v interface{}) error {
 		return fmt.Errorf("ScanOrderField %T must be a string", v)
 	}
 	switch str {
-	case "ID":
-		*f = *ScanOrderFieldID
-	case "FILENAME":
-		*f = *ScanOrderFieldFilename
 	case "TOTAL_HOSTS":
 		*f = *ScanOrderFieldTotalHosts
 	case "TOTAL_PACKETS":
@@ -750,8 +710,6 @@ func (f *ScanOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ScanOrderFieldFileSize
 	case "CREATED_AT":
 		*f = *ScanOrderFieldCreatedAt
-	case "UPDATED_AT":
-		*f = *ScanOrderFieldUpdatedAt
 	case "DELETED_AT":
 		*f = *ScanOrderFieldDeletedAt
 	default:

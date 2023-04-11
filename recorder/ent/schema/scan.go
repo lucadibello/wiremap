@@ -22,16 +22,10 @@ func (Scan) Fields() []ent.Field {
 		field.Int("id").
 			Unique().
 			Immutable().
-			StorageKey("id").
-			Annotations(
-				entgql.OrderField("ID"),
-			),
+			StorageKey("id"),
 		// Filename
 		field.String("filename").
-			NotEmpty().
-			Annotations(
-				entgql.OrderField("FILENAME"),
-			),
+			NotEmpty(),
 		// Total hosts
 		field.Int64("total_hosts").
 			Positive().
@@ -63,10 +57,7 @@ func (Scan) Fields() []ent.Field {
 		// Updated at
 		field.Time("updated_at").
 			Default(time.Now).
-			UpdateDefault(time.Now).
-			Annotations(
-				entgql.OrderField("UPDATED_AT"),
-			),
+			UpdateDefault(time.Now),
 		// Deleted at
 		field.Time("deleted_at").
 			Optional().
@@ -89,6 +80,9 @@ func (Scan) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entgql.RelayConnection(),
 		entgql.QueryField(),
-		entgql.Mutations(entgql.MutationCreate()),
+		entgql.Mutations(
+			entgql.MutationCreate().Description("Used to create a new scan"),
+			entgql.MutationUpdate().Description("Used to update an existing scan"),
+		),
 	}
 }

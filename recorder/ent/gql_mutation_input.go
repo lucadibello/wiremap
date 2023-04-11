@@ -75,3 +75,63 @@ func (c *ScanCreate) SetInput(i CreateScanInput) *ScanCreate {
 	i.Mutate(c.Mutation())
 	return c
 }
+
+// UpdateScanInput represents a mutation input for updating scans.
+type UpdateScanInput struct {
+	Filename       *string
+	TotalHosts     *int64
+	TotalPackets   *int64
+	FileSize       *int64
+	UpdatedAt      *time.Time
+	ClearDeletedAt bool
+	DeletedAt      *time.Time
+	ClearHosts     bool
+	AddHostIDs     []int
+	RemoveHostIDs  []int
+}
+
+// Mutate applies the UpdateScanInput on the ScanMutation builder.
+func (i *UpdateScanInput) Mutate(m *ScanMutation) {
+	if v := i.Filename; v != nil {
+		m.SetFilename(*v)
+	}
+	if v := i.TotalHosts; v != nil {
+		m.SetTotalHosts(*v)
+	}
+	if v := i.TotalPackets; v != nil {
+		m.SetTotalPackets(*v)
+	}
+	if v := i.FileSize; v != nil {
+		m.SetFileSize(*v)
+	}
+	if v := i.UpdatedAt; v != nil {
+		m.SetUpdatedAt(*v)
+	}
+	if i.ClearDeletedAt {
+		m.ClearDeletedAt()
+	}
+	if v := i.DeletedAt; v != nil {
+		m.SetDeletedAt(*v)
+	}
+	if i.ClearHosts {
+		m.ClearHosts()
+	}
+	if v := i.AddHostIDs; len(v) > 0 {
+		m.AddHostIDs(v...)
+	}
+	if v := i.RemoveHostIDs; len(v) > 0 {
+		m.RemoveHostIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the UpdateScanInput on the ScanUpdate builder.
+func (c *ScanUpdate) SetInput(i UpdateScanInput) *ScanUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateScanInput on the ScanUpdateOne builder.
+func (c *ScanUpdateOne) SetInput(i UpdateScanInput) *ScanUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
