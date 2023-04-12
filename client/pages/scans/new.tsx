@@ -1,5 +1,5 @@
 import PcapDropzone from "@/components/PcapDropzone"
-import { uploadPCAP } from "@/service/scan/scan-service"
+import { startScan, uploadPCAP } from "@/service/scan/scan-service"
 import { Box, Button, Flex, HStack, Text, useToast } from "@chakra-ui/react"
 import { useState } from "react"
 
@@ -34,6 +34,19 @@ const NewScanPage = () => {
       setErrors(errors)
     }).finally(() => {
       setLoading(false)
+    })
+  }
+
+  const commitScan = async () => {
+    if (!fileId) {
+      throw new Error("No file selected")
+    }
+
+    // Start scan
+    startScan(fileId).then((scanId) => {
+      console.log("Scan done", scanId)
+    }).catch((errors: string[]) => {
+      console.warn("Scan failed", errors)
     })
   }
 
@@ -88,9 +101,15 @@ const NewScanPage = () => {
         ) : (
           <Box>
             {fileId && (
-              <Text fontSize="xl">
-                File uploaded successfully! File ID: {fileId}
-              </Text>
+              <>
+                <Text fontSize="xl">
+                  File uploaded successfully! File ID: {fileId}
+                </Text>
+
+                <Button colorScheme="blue" onClick={commitScan}>
+                  Start scan
+                </Button>
+              </>
             )}
           </Box>
         )}

@@ -73,4 +73,23 @@ const uploadPCAP = async (
   })
 }
 
-export { getScans, uploadPCAP }
+const startScan = async (fileId: string): Promise<string> => {
+  const { data } = await client.mutate<{ startScan: string }>({
+    mutation: gql`
+      mutation ($fileId: String!) {
+        startScan(fileId: $fileId)
+      }
+    `,
+    variables: {
+      fileId,
+    },
+  })
+
+  if (data && data.startScan) {
+    return Promise.resolve(data.startScan)
+  } else {
+    return Promise.reject()
+  }
+}
+
+export { getScans, uploadPCAP, startScan }
