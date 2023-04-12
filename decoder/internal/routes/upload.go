@@ -25,7 +25,7 @@ type validationResponse struct {
 type jsonResponse struct {
 	Success bool        `json:"success"`
 	Data    interface{} `json:"data"`
-	Error   string      `json:"error"`
+	Errors  []string    `json:"errors"`
 }
 
 func stringInSlice(a string, list []string) bool {
@@ -37,12 +37,17 @@ func stringInSlice(a string, list []string) bool {
 	return false
 }
 
-func sendJSONResponse(w http.ResponseWriter, status int, stringError string, response interface{}) {
+func sendJSONResponse(w http.ResponseWriter, status int, errors []string, response interface{}) {
 	// Create a JSON response
 	jsonBody := jsonResponse{
 		Success: status == http.StatusOK,
 		Data:    response,
-		Error:   stringError,
+		Errors:  []string{},
+	}
+
+	// Push error to errors array if it's not empty
+	if len(errors) > 0 {
+		jsonBody.Errors = append(jsonBody.Errors, errors...)
 	}
 
 	// Set the content type
@@ -127,7 +132,7 @@ func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.L
 		if !validationResponse.Valid {
 			// Return the errors
 			logger.Println("[UPLOAD] Upload request failed validation", validationResponse.Errors)
-			sendJSONResponse(w, http.StatusBadRequest, "Upload request failed validation", validationResponse)
+			sendJSONResponse(w, http.StatusBadRequest, validationResponse.Errors, nil)
 			return
 		}
 
@@ -178,7 +183,7 @@ func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.L
 		logger.Printf("[UPLOAD] File added successfully to the scan queue. File ID: %s\n", fileId)
 
 		// Now, send the response to the user with the file ID
-		sendJSONResponse(w, http.StatusOK, "", map[string]string{
+		sendJSONResponse(w, http.StatusOK, make([]string, 0), map[string]string{
 			"file_id": fileId,
 		})
 	}

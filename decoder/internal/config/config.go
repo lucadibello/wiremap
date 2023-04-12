@@ -45,6 +45,11 @@ type Config struct {
 			UploadUrlFormat     string   `yaml:"uploadUrlFormat"`     // Base URL format for file uploading that specifies the challenge token (e.g. "http://localhost:8080/upload/%s")
 			MaxUploadSize       int64    `yaml:"maxUploadSize"`       // Maximum upload size in bytes (e.g. 1000000000)
 			SupportedExtensions []string `yaml:"supportedExtensions"` // Supported file extensions (e.g. ["zip", "rar", "7z"])
+			Cors                struct {
+				Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
+				Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
+				MaxAge  int      `yaml:"maxAge"`  // Maximum age of the request in seconds (e.g. 3600)
+			}
 		}
 	}
 	Scanner struct {

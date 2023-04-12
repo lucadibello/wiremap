@@ -5,9 +5,11 @@ import (
 	"decoder/internal/elastic"
 	"decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
+	middlewares "decoder/internal/middlwares"
 	"decoder/internal/mongo"
 	"decoder/internal/routes"
 	"decoder/internal/splashscreen"
+
 	"fmt"
 	"net/http"
 
@@ -98,7 +100,7 @@ func main() {
 
 	// Configure upload route + register signer URL endpoint for file upload
 	routes.ConfigureUploadRoute(&config)
-	router.POST("/upload/:token", routes.Upload(mongoDriver, &config, logger))
+	router.POST("/upload/:token", middlewares.Cors(&config, routes.Upload(mongoDriver, &config, logger)))
 
 	// Start the server
 	graphqlAddress := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
