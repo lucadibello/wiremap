@@ -1,7 +1,12 @@
 cors:
-  # Allowed origins
+  # Allowed origins (clients + microservices)
   origins:
+    # Clients
     - http://localhost:3000
+    # Microservices
+    - http://localhost:49152
+    - http://localhost:49153
+
   # Allowed request methods
   methods:
     - GET

@@ -3,6 +3,7 @@ package main
 import (
 	"decoder/internal/config"
 	"decoder/internal/elastic"
+	"decoder/internal/graph"
 	"decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
 	"decoder/internal/mongo"
@@ -54,6 +55,9 @@ func main() {
 		logger.Fatal(err)
 	}
 
+	// Create GraphQL driver
+	graphQlDriver := graph.NewGraphQLDriver(&config)
+
 	// Create CORS
 	cors := cors.New(cors.Options{
 		AllowedOrigins:   config.Webserver.Upload.Cors.Origins,
@@ -91,6 +95,7 @@ func main() {
 		Logger:        logger,
 		ElasticClient: elastic,
 		MongoDriver:   mongoDriver,
+		GraphQLDriver: graphQlDriver,
 	}))
 
 	// Health check endpoint

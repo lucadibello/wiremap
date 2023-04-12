@@ -3,6 +3,7 @@ package resolvers
 import (
 	"decoder/internal/config"
 	"decoder/internal/elastic"
+	"decoder/internal/graph"
 	"decoder/internal/mongo"
 	"log"
 )
@@ -14,6 +15,7 @@ import (
 type Resolver struct {
 	ElasticClient *elastic.Elastic
 	MongoDriver   *mongo.MongoDriver
+	GraphQLDriver *graph.GraphQLDriver
 	Logger        *log.Logger
 	Config        *config.Config
 }

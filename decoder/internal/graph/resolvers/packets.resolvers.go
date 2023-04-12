@@ -8,7 +8,8 @@ import (
 	"context"
 	"decoder/internal/converter"
 	"decoder/internal/elastic/extensions"
-	graph "decoder/internal/graph/generated"
+	"decoder/internal/graph"
+	"decoder/internal/graph/generated"
 	"decoder/internal/pcap"
 	"decoder/internal/signer"
 	"fmt"
@@ -56,7 +57,8 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string
 	filepath := filepath.Join(r.Config.Scanner.QueueDirectory, queuedFile.FileName)
 
 	// Ensure that the file exists + open it
-	if _, err := os.Stat(filepath); os.IsNotExist(err) {
+	info, err := os.Stat(filepath)
+	if os.IsNotExist(err) {
 		return "", fmt.Errorf("file with ID %s does not exist in the queue", fileID)
 	}
 
@@ -84,8 +86,11 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string
 		return "", err
 	}
 
+	// Define int64 counter for total packets
+	totalPackets := 0
 	for _, host := range hosts {
 		r.Logger.Printf("Indexing host '%s'", host.MacAddress)
+		totalPackets += len(host.Packets)
 
 		// Remove the packet array from the host
 		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
@@ -95,12 +100,24 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string
 	}
 	r.Logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 
-	// WIP: For now returing a dummy string that would be the ID of the scan
-	return "123", nil
+	// Now, notify other microservice that a new scan has been completed using graphql federation
+	res, err := r.GraphQLDriver.CreateNewScan(&graph.CreateScanInput{
+		// Define input for graphql-client
+		Filename:     queuedFile.FileName,
+		TotalHosts:   len(hosts),
+		TotalPackets: totalPackets,
+		FileSize:     int(info.Size()),
+		HostIDs:      []int{}, // FIXME: This should be the IDs of the hosts that were indexed
+	})
+	if err != nil {
+		r.Logger.Println("Error creating new scan: ", err)
+		return "", err
+	}
+	return fmt.Sprintf("%d", res.ID), nil
 }
 
 // Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
+func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error) {
 	// Search for all packets in the databas
 	packets, err := extensions.SearchPackets(r.ElasticClient)
 
@@ -116,10 +133,10 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
 }
 
 // Mutation returns graph.MutationResolver implementation.
-func (r *Resolver) Mutation() graph.MutationResolver { return &mutationResolver{r} }
+func (r *Resolver) Mutation() generated.MutationResolver { return &mutationResolver{r} }
 
 // Query returns graph.QueryResolver implementation.
-func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
+func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }

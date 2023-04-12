@@ -68,6 +68,9 @@ type Config struct {
 			PublicKeyPath  string `yaml:"publicKeyPath"`  // Path to the public key
 		}
 	}
+	Gateway struct {
+		Url string `yaml:"url"` // URL of the gateway (e.g. "http://localhost:8080")
+	}
 }
 
 // DecodeConfig decodes the configuration file
