@@ -40,3 +40,6 @@ internal/graph/generated
 # Avoid to commit environment files
 .env
 .env.prod
+
+# Avoid to commit the file queue
+queue/
