@@ -41,13 +41,23 @@ type Config struct {
 		GraphqlPlaygroundEnabled bool   `yaml:"graphqlPlaygroundEnabled"` // Enable GraphQL playground
 		Host                     string `yaml:"host"`                     // Host to listen on
 		Port                     int    `yaml:"port"`                     // Port to listen on
+		UploadUrlFormat          string `yaml:"uploadUrlFormat"`          // Base URL format for file uploading that specifies the challenge token (e.g. "http://localhost:8080/upload/%s")
 	}
 	Scanner struct {
 		QueueDirectory string `yaml:"queueDirectory"` // Directory where the queue is stored
 	}
 	Signer struct {
-		PrivateKeyPath string `yaml:"privateKeyPath"` // Path to the private key
-		PublicKeyPath  string `yaml:"publicKeyPath"`  // Path to the public key
+		Claims struct {
+			Issuer string `yaml:"issuer"` // Issuer of the JWT token
+		}
+		Challenge struct {
+			Audience  string `yaml:"audience"`  // Audience of the JWT token
+			ExpiresIn string `yaml:"expiresIn"` // Expiration time of the JWT token (e.g. "1h")
+		}
+		Certificates struct {
+			PrivateKeyPath string `yaml:"privateKeyPath"` // Path to the private key
+			PublicKeyPath  string `yaml:"publicKeyPath"`  // Path to the public key
+		}
 	}
 }
 
