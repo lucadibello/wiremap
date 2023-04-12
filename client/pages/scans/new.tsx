@@ -1,6 +1,6 @@
 import PcapDropzone from "@/components/PcapDropzone"
 import { uploadPCAP } from "@/service/scan/scan-service"
-import { Box, Button, Flex, Text, useToast } from "@chakra-ui/react"
+import { Box, Button, Flex, HStack, Text, useToast } from "@chakra-ui/react"
 import { useState } from "react"
 
 /**
@@ -8,6 +8,9 @@ import { useState } from "react"
  */
 const NewScanPage = () => {
   const [file, setFile] = useState<File | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState<string[]>([])
+  const [fileId, setFileId] = useState<string | null>(null)
 
   // Load toasts
   const toast = useToast()
@@ -18,17 +21,19 @@ const NewScanPage = () => {
       throw new Error("No file selected")
     }
     console.log("File selected", file)
+
+    setLoading(true)
+    setErrors([])
+    setFileId(null)
+
     // Upload file to server
     uploadPCAP(file).then((fileId) => {
-      alert(`File uploaded with id ${fileId}`)
-    }).catch((error: string[]) => {
-      toast({
-        title: "Upload error",
-        description: error,
-        status: "error",
-        duration: 5000,
-        isClosable: true,
-      })
+      // Set file id
+      setFileId(fileId)
+    }).catch((errors: string[]) => {
+      setErrors(errors)
+    }).finally(() => {
+      setLoading(false)
     })
   }
 
@@ -54,10 +59,39 @@ const NewScanPage = () => {
 
         <br />
         {file && (
-          <Box>
-            <Button colorScheme="blue" onClick={commitFile}>
+          <HStack justifyContent={"center"}>
+            <Button isLoading={loading} colorScheme="blue" onClick={commitFile}>
               Start scan
             </Button>
+            <Button
+              colorScheme="red"
+              onClick={() => {
+                setFile(null)
+                setErrors([])
+              }}
+            >
+              Cancel
+            </Button>
+          </HStack>
+        )}
+
+        <br />
+        {errors.length > 0 ? (
+          <Box>
+            <Text fontSize="xl">Errors:</Text>
+            <ul>
+              {errors.map((error, idx) => (
+                <li key={idx}>{error}</li>
+              ))}
+            </ul>
+          </Box>
+        ) : (
+          <Box>
+            {fileId && (
+              <Text fontSize="xl">
+                File uploaded successfully! File ID: {fileId}
+              </Text>
+            )}
           </Box>
         )}
       </Box>

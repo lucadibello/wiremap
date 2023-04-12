@@ -50,7 +50,7 @@ const startUploadChallenge = async (): Promise<URL> => {
 const uploadPCAP = async (
   file: File,
   onProgress?: (_ev: ProgressEvent<EventTarget>) => void
-): Promise<String> => {
+): Promise<string> => {
   // Start the upload challenge to get a signed URL
   return startUploadChallenge().then(async url => {
     // Upload the file to the signed URL
