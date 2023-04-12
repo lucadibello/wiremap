@@ -28,6 +28,9 @@ vendor/
 # Avoid to commit the config file
 configs/config.yaml
 
+# Avoid to commit certificates files
+configs/certs
+
 # Avoid to commit the log files
 logs/
 
