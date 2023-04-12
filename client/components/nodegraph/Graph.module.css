@@ -1,0 +1,79 @@
+.zoompanflow {
+  flex-direction: column;
+  display: flex;
+  flex-grow: 1;
+  height: 600px;
+}
+
+.zoompanflow aside {
+  border-left: 1px solid #eee;
+  padding: 15px 10px;
+  font-size: 12px;
+  background: #fff;
+}
+
+.zoompanflow aside .description {
+  margin-bottom: 10px;
+}
+
+.zoompanflow aside button {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.zoompanflow .reactflow-wrapper {
+  flex-grow: 1;
+  background-image: linear-gradient(to bottom right, #f0f0f0, #e2e2e2);
+}
+
+/* Node styling */
+.react-flow__node {
+  border: 1px solid #222831;
+  border-radius: 5px;
+  background-color: #393e46;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.react-flow__node:hover {
+  border-color: #00adb5;
+  cursor: pointer;
+}
+
+/* Edge styling */
+.react-flow__edge {
+  stroke: #00adb5;
+}
+
+.react-flow__edge-path {
+  stroke-width: 1.5;
+}
+
+.react-flow__arrowhead {
+  fill: #00adb5;
+}
+
+@media screen and (min-width: 768px) {
+  .zoompanflow {
+    flex-direction: row;
+  }
+
+  .zoompanflow aside {
+    width: 20%;
+    max-width: 250px;
+  }
+}
+
+.resizable-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.resizable-container > * {
+  flex-shrink: 0;
+}
+
+.resizable-container .graph-container {
+  flex-grow: 1;
+}
