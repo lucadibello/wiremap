@@ -96,8 +96,9 @@ func main() {
 	// Health check endpoint
 	router.GET("/health", routes.Health)
 
-	// Signed URL endpoint for file upload
-	router.GET("/upload/:token", routes.Upload)
+	// Configure upload route + register signer URL endpoint for file upload
+	routes.ConfigureUploadRoute(&config)
+	router.POST("/upload/:token", routes.Upload(mongoDriver, &config, logger))
 
 	// Start the server
 	graphqlAddress := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)

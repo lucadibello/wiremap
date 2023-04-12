@@ -2,6 +2,7 @@ package signer
 
 import (
 	"decoder/internal/config"
+	"fmt"
 	"time"
 )
 
@@ -18,6 +19,9 @@ func GenerateChallengeToken(config *config.Config) (string, error) {
 		return "", err
 	}
 
+	// Print the duration
+	fmt.Println(duration)
+
 	// Create a JWT token
 	token, err := signer.CreateJWT(map[string]interface{}{
 		"iss": config.Signer.Claims.Issuer,
@@ -31,4 +35,29 @@ func GenerateChallengeToken(config *config.Config) (string, error) {
 
 	// Return the token
 	return token, nil
+}
+
+func VerifyChallengeToken(config *config.Config, token string) (bool, error) {
+	// Create a signer
+	signer, err := NewSigner(config)
+	if err != nil {
+		return false, err
+	}
+
+	// Verify the token
+	claims, err := signer.VerifyJWT(token)
+	if err != nil {
+		return false, nil
+	}
+
+	// Check the claims
+	if claims["iss"] != config.Signer.Claims.Issuer {
+		return false, nil
+	}
+	if claims["aud"] != config.Signer.Challenge.Audience {
+		return false, nil
+	}
+
+	// Return true
+	return true, nil
 }

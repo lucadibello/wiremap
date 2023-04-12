@@ -54,7 +54,7 @@ func (s *Signer) CreateJWT(claims map[string]interface{}) (string, error) {
 }
 
 // Verify a JWT token and return the claims
-func (s *Signer) VerifyJWT(tokenString string, key []byte) (map[string]interface{}, error) {
+func (s *Signer) VerifyJWT(tokenString string) (map[string]interface{}, error) {
 	// Decode the token string
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 		return s.publicKey, nil

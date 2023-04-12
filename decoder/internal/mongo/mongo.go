@@ -4,6 +4,7 @@ import (
 	"context"
 	"decoder/internal/config"
 	"fmt"
+	"mime/multipart"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -22,6 +23,13 @@ type MongoDriver struct {
 
 type ChallengeToken struct {
 	Token string `bson:"token"`
+}
+
+type QueuedFile struct {
+	ID          string `bson:"_id"`
+	FileName    string `bson:"filename"`
+	FileSize    int64  `bson:"filesize"`
+	ContentType string `bson:"contenttype"`
 }
 
 func NewDriver(config *config.Config) (*MongoDriver, error) {
@@ -77,4 +85,54 @@ func (driver *MongoDriver) SaveChallengeToken(token string) error {
 	}
 
 	return nil
+}
+
+// VerifyChallengeToken verifies a challenge token in the database
+func (driver *MongoDriver) VerifyChallengeToken(token string) (bool, error) {
+	// Look for the token in the database
+	result := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Challenges).
+		FindOne(context.Background(), map[string]string{"token": token})
+
+	// Check if the token was found
+	if result.Err() == mongo.ErrNoDocuments {
+		return false, nil
+	} else if result.Err() != nil {
+		return false, result.Err()
+	}
+
+	// Delete the token from the database
+	_, err := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Challenges).
+		DeleteOne(context.Background(), map[string]string{"token": token})
+
+	// Check if there was an error
+	if err != nil {
+		return false, err
+	}
+
+	// Return true
+	return true, nil
+}
+
+func (driver *MongoDriver) RegisterUploadedFile(filename string, metadata *multipart.FileHeader) (*mongo.InsertOneResult, error) {
+	// Insert the token into the database
+	result, err := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Queue).
+		InsertOne(context.Background(), map[string]interface{}{
+			"filename":    filename,
+			"filesize":    metadata.Size,
+			"contenttype": metadata.Header.Get("Content-Type"),
+		})
+
+	// Check if there was an error
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the object ID
+	return result, nil
 }

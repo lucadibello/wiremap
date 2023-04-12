@@ -32,7 +32,7 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 	}
 
 	// Generate a signed URL for the user to upload the file to
-	url := fmt.Sprintf(r.Config.Webserver.UploadUrlFormat, token)
+	url := fmt.Sprintf(r.Config.Webserver.Upload.UploadUrlFormat, token)
 
 	// Now, create a signed URL for the user to upload the file to
 	return url, nil
