@@ -136,7 +136,8 @@ type Mutation
   @join__type(graph: DECODER)
   @join__type(graph: RECORDER)
 {
-  startScan(file: Upload!): Boolean! @join__field(graph: DECODER)
+  startUploadChallenge: String! @join__field(graph: DECODER)
+  startScan(challengeToken: String!): Boolean! @join__field(graph: DECODER)
 
   """Create a new scan"""
   createScan(input: CreateScanInput!): Scan! @join__field(graph: RECORDER)
@@ -341,6 +342,3 @@ input UpdateScanInput
   removeHostIDs: [ID!]
   clearHosts: Boolean
 }
-
-scalar Upload
-  @join__type(graph: DECODER)
