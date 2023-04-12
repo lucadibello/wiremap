@@ -8,25 +8,34 @@ import (
 	"context"
 	"decoder/internal/elastic/extensions"
 	graph "decoder/internal/graph/generated"
+	"decoder/internal/signer"
 	"fmt"
 )
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
 func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
+
 	// Generate a challenge token
-	token := "just a test for mongo"
-
-	// save the token in the database
-	err := r.MongoDriver.SaveChallengeToken(token)
-
-	// Check if there was an error
+	token, err := signer.GenerateChallengeToken(r.Config)
 	if err != nil {
-		// Return the error
+		// Log + return the error
+		r.Logger.Println("Error generating challenge token: ", err)
 		return "", err
 	}
 
+	// save the token in the database
+	err = r.MongoDriver.SaveChallengeToken(token)
+	if err != nil {
+		r.Logger.Println("Error saving challenge token: ", err)
+		// Log + return the error
+		return "", err
+	}
+
+	// Generate a signed URL for the user to upload the file to
+	url := fmt.Sprintf(r.Config.Webserver.UploadUrlFormat, token)
+
 	// Now, create a signed URL for the user to upload the file to
-	return "https://www.google.com", nil
+	return url, nil
 }
 
 // StartScan is the resolver for the startScan field.
@@ -41,7 +50,8 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
 
 	// Check if there was an error
 	if err != nil {
-		// Return the error
+		// Log + return the error
+		r.Logger.Println("Error searching for packets: ", err)
 		return nil, err
 	}
 
