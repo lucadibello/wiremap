@@ -21,6 +21,17 @@ type Config struct {
 			ItemsThreshold int `yaml:"itemsThreshold"` // Items threshold (e.g. 1000)
 		}
 	}
+	Mongo struct {
+		Host        string `yaml:"host"`     // Host of the MongoDB instance (e.g. "localhost")
+		Port        int    `yaml:"port"`     // Port of the MongoDB instance (e.g. 27017)
+		User        string `yaml:"user"`     // Username of the MongoDB instance (e.g. "admin")
+		Password    string `yaml:"password"` // Password of the MongoDB instance (e.g. "changeme")
+		Database    string `yaml:"database"` // Database of the MongoDB instance (e.g. "decoder")
+		Collections struct {
+			Queue      string `yaml:"queue"`      // Queue collection for file uploading (e.g. "queue")
+			Challenges string `yaml:"challenges"` // Challenges collection (e.g. "challenges")
+		}
+	}
 	Logger struct {
 		Level       string `yaml:"level"`       // Log level (possible levels: "debug", "info", "warn", "error", "fatal", "panic")
 		Prefix      string `yaml:"prefix"`      // Log prefix (e.g. "[Decoder]")
@@ -33,6 +44,10 @@ type Config struct {
 	}
 	Scanner struct {
 		QueueDirectory string `yaml:"queueDirectory"` // Directory where the queue is stored
+	}
+	Signer struct {
+		PrivateKeyPath string `yaml:"privateKeyPath"` // Path to the private key
+		PublicKeyPath  string `yaml:"publicKeyPath"`  // Path to the public key
 	}
 }
 

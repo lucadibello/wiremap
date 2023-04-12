@@ -1,0 +1,80 @@
+package mongo
+
+import (
+	"context"
+	"decoder/internal/config"
+	"fmt"
+
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
+
+// MongoDriver is the driver for MongoDB
+type MongoDriver struct {
+	host     string
+	port     int
+	Database string
+	User     string
+	password string
+	Client   *mongo.Client
+	Config   *config.Config
+}
+
+type ChallengeToken struct {
+	Token string `bson:"token"`
+}
+
+func NewDriver(config *config.Config) (*MongoDriver, error) {
+	// Create new driver
+	driver := &MongoDriver{
+		host:     config.Mongo.Host,
+		port:     config.Mongo.Port,
+		Database: config.Mongo.Database,
+		User:     config.Mongo.User,
+		password: config.Mongo.Password,
+		Config:   config,
+	}
+
+	// Build connection string
+	connectionString := "mongodb://" + driver.User + ":" + driver.password + "@" + driver.host + ":" + fmt.Sprint(driver.port)
+
+	// Connect to MongoDB
+	client, err := mongo.Connect(context.Background(), options.Client().ApplyURI(connectionString))
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return nil, err
+	}
+
+	// Ensure the a connection has been established
+	err = client.Ping(context.Background(), nil)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return nil, err
+	}
+
+	// Set client
+	driver.Client = client
+
+	// Return driver
+	return driver, nil
+}
+
+// SaveChallengeToken saves a challenge token in the database
+func (driver *MongoDriver) SaveChallengeToken(token string) error {
+	// Insert the token into the database
+	_, err := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Challenges).
+		InsertOne(context.Background(), map[string]string{"token": token})
+
+	// Check if there was an error
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
