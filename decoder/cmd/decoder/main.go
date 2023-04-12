@@ -5,7 +5,6 @@ import (
 	"decoder/internal/elastic"
 	"decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
-	middlewares "decoder/internal/middlwares"
 	"decoder/internal/mongo"
 	"decoder/internal/routes"
 	"decoder/internal/splashscreen"
@@ -13,7 +12,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/julienschmidt/httprouter"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/rs/cors"
 )
 
 // Define constants
@@ -53,57 +54,54 @@ func main() {
 		logger.Fatal(err)
 	}
 
-	// Populate index
-	/*
-		startTime := time.Now()
-		fmt.Println("Starting scan...")
-		hosts := pcap.DecodePcap("assets/pcap/sample.pcap")
-		logger.Printf("Decoded PCAP file in %s. Found %d unique hosts.", time.Since(startTime), len(hosts))
-
-		// Now, we can index the hosts and its packets
-		startTime = time.Now()
-		for _, host := range hosts {
-			logger.Printf("Indexing host '%s'", host.MacAddress)
-
-			// Remove the packet array from the host
-			err := elastic.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
-			if err != nil {
-				logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
-			}
-		}
-		logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
-	*/
+	// Create CORS
+	cors := cors.New(cors.Options{
+		AllowedOrigins:   config.Webserver.Upload.Cors.Origins,
+		AllowedMethods:   config.Webserver.Upload.Cors.Methods,
+		AllowedHeaders:   []string{"Content-Type", "Authorization"},
+		AllowCredentials: true,
+		MaxAge:           300,
+		// Enable Debugging for testing, consider disabling in production
+		Debug: true,
+	})
 
 	// Create httprouter
-	router := httprouter.New()
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP)
+	r.Use(middleware.Logger)
+	r.Use(middleware.Recoverer)
+	r.Use(cors.Handler)
 
 	// Enable playground if enabled in config
 	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
-		router.GET("/", routes.Playground)
+		// router.GET("/", routes.Playground)
+		r.HandleFunc("/", routes.Playground)
 	} else {
 		// Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
 
 	// GraphQL endpoint
-	router.POST("/query", routes.GraphQL(&resolvers.Resolver{
+	r.Handle("/query", routes.GraphQL(&resolvers.Resolver{
+		Config:        &config,
+		Logger:        logger,
 		ElasticClient: elastic,
 		MongoDriver:   mongoDriver,
-		Logger:        logger,
-		Config:        &config,
 	}))
 
 	// Health check endpoint
-	router.GET("/health", routes.Health)
+	r.HandleFunc("/health", routes.Health)
 
 	// Configure upload route + register signer URL endpoint for file upload
 	routes.ConfigureUploadRoute(&config)
-	router.POST("/upload/:token", middlewares.Cors(&config, routes.Upload(mongoDriver, &config, logger)))
+	r.Handle("/upload/{token}", routes.Upload(mongoDriver, &config, logger))
 
 	// Start the server
-	graphqlAddress := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
-	logger.Printf("Server starting at %s", graphqlAddress)
-	logger.Fatal(http.ListenAndServe(graphqlAddress, router))
+	address := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
+	logger.Printf("Server starting at %s", address)
+	logger.Fatal(http.ListenAndServe(address, r))
 }

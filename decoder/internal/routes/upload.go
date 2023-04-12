@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/julienschmidt/httprouter"
+	"github.com/go-chi/chi/v5"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -108,10 +108,21 @@ func ConfigureUploadRoute(config *config.Config) {
 	}
 }
 
-func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.Logger) httprouter.Handle {
-	return func(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Log the response writer headers
+		logger.Println("[UPLOAD] Response writer headers", w.Header())
+
+		// Read the token from the URL
+		token := chi.URLParam(r, "token")
+		if token == "" {
+			// Invalid token
+			logger.Println("[UPLOAD] User attempted to upload file with an empty")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
 		// First of all, we need to validate the token to be able to upload
-		token := p.ByName("token")
 		status, err := signer.VerifyChallengeToken(config, token)
 		if err != nil {
 			// Unexpected error

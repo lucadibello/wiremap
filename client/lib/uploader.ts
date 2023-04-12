@@ -10,6 +10,9 @@ export function uploadFile(
 
     // Create request
     const xhr = new XMLHttpRequest()
+
+    // Set CORS
+    xhr.withCredentials = true
     xhr.open('POST', url)
 
     // After upload

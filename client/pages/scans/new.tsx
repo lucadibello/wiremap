@@ -27,7 +27,10 @@ const NewScanPage = () => {
     setFileId(null)
 
     // Upload file to server
-    uploadPCAP(file).then((fileId) => {
+    uploadPCAP(file, (p) => {
+      // Update progress
+      console.log("Progress", p)
+    }).then((fileId) => {
       // Set file id
       setFileId(fileId)
     }).catch((errors: string[]) => {

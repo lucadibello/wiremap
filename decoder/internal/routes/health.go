@@ -2,11 +2,9 @@ package routes
 
 import (
 	"net/http"
-
-	"github.com/julienschmidt/httprouter"
 )
 
-func Health(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+func Health(w http.ResponseWriter, r *http.Request) {
 	// Status response: {"status":"UP"}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)

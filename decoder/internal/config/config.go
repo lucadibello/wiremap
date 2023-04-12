@@ -48,7 +48,7 @@ type Config struct {
 			Cors                struct {
 				Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
 				Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
-				MaxAge  int      `yaml:"maxAge"`  // Maximum age of the request in seconds (e.g. 3600)
+				MaxAge  string   `yaml:"maxAge"`  // Maximum age of the request duration (e.g. "10s")
 			}
 		}
 	}
