@@ -170,7 +170,7 @@ func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.L
 		logger.Printf("[UPLOAD] File uploaded successfully, temp file name: %s\n", tempFile.Name())
 
 		// Now, register file in mongo db and return the file ID to the user
-		queued, err := mongoDriver.RegisterUploadedFile(tempFile.Name(), header)
+		queued, err := mongoDriver.RegisterUploadedFile(filepath.Base(tempFile.Name()), header)
 		if err != nil {
 			// Unexpected error
 			logger.Println("[UPLOAD] Unexpected error while registering file in database", err)

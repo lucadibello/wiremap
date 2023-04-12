@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"mime/multipart"
 
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -135,4 +136,64 @@ func (driver *MongoDriver) RegisterUploadedFile(filename string, metadata *multi
 
 	// Return the object ID
 	return result, nil
+}
+
+func (driver *MongoDriver) GetQueuedFile(fileID string) (*QueuedFile, error) {
+	// Get object ID from string
+	objectID, err := primitive.ObjectIDFromHex(fileID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Look for the token in the database
+	result := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Queue).
+		FindOne(context.Background(), map[string]interface{}{"_id": objectID})
+
+	// Check if the token was found
+	if result.Err() == mongo.ErrNoDocuments {
+		return nil, nil
+	} else if result.Err() != nil {
+		return nil, result.Err()
+	}
+
+	// Create a new QueuedFile
+	file := &QueuedFile{}
+
+	// Decode the result
+	err = result.Decode(file)
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the file
+	return file, nil
+}
+
+func (driver *MongoDriver) DeleteQueuedFile(fileID string) error {
+	// Parse the file ID
+	objectID, err := primitive.ObjectIDFromHex(fileID)
+	if err != nil {
+		return err
+	}
+
+	// Delete the file from the database
+	result, err := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.Queue).
+		DeleteOne(context.Background(), map[string]interface{}{"_id": objectID})
+
+	// Check if there was an error
+	if err != nil {
+		return err
+	}
+
+	// Ensure that the file was deleted
+	if result.DeletedCount == 0 {
+		return fmt.Errorf("file not found")
+	}
+
+	// Return nil
+	return nil
 }

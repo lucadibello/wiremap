@@ -6,15 +6,19 @@ package resolvers
 
 import (
 	"context"
+	"decoder/internal/converter"
 	"decoder/internal/elastic/extensions"
 	graph "decoder/internal/graph/generated"
+	"decoder/internal/pcap"
 	"decoder/internal/signer"
 	"fmt"
+	"os"
+	"path/filepath"
+	"time"
 )
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
 func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
-
 	// Generate a challenge token
 	token, err := signer.GenerateChallengeToken(r.Config)
 	if err != nil {
@@ -39,8 +43,60 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 }
 
 // StartScan is the resolver for the startScan field.
-func (r *mutationResolver) StartScan(ctx context.Context, challengeToken string) (bool, error) {
-	panic(fmt.Errorf("not implemented: StartScan - startScan"))
+func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string, error) {
+	// Check that there is a file in the queue with the given ID
+	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
+	if err != nil {
+		return "", err
+	} else if queuedFile == nil {
+		return "", fmt.Errorf("no file with ID %s found in the queue", fileID)
+	}
+
+	// Build the file path URI (fix automatically if '/' is double or missing)
+	filepath := filepath.Join(r.Config.Scanner.QueueDirectory, queuedFile.FileName)
+
+	// Ensure that the file exists + open it
+	if _, err := os.Stat(filepath); os.IsNotExist(err) {
+		return "", fmt.Errorf("file with ID %s does not exist in the queue", fileID)
+	}
+
+	// Open file
+	file, err := os.Open(filepath)
+	if err != nil {
+		return "", err
+	}
+
+	// Start the scan
+	startTime := time.Now()
+	hosts := pcap.DecodePcap(file)
+
+	// Remove the file from the queue
+	err = r.MongoDriver.DeleteQueuedFile(fileID)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return "", err
+	}
+
+	// Remove the file from the filesystem
+	err = os.Remove(filepath)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return "", err
+	}
+
+	for _, host := range hosts {
+		r.Logger.Printf("Indexing host '%s'", host.MacAddress)
+
+		// Remove the packet array from the host
+		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
+		if err != nil {
+			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+		}
+	}
+	r.Logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
+
+	// WIP: For now returing a dummy string that would be the ID of the scan
+	return "123", nil
 }
 
 // Packets is the resolver for the packets field.
