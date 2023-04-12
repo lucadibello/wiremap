@@ -28,11 +28,15 @@ vendor/
 # Avoid to commit the config file
 configs/config.yaml
 
-# Avoid to commit certificates files
-configs/certs
+# Avoid to commit RSA keys
+configs/keys/
 
 # Avoid to commit the log files
 logs/
 
 # Avoid to commit GraphQL generated files
 internal/graph/generated
+
+# Avoid to commit environment files
+.env
+.env.prod
