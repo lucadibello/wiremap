@@ -1,6 +1,12 @@
 // components/Navbar.tsx
 import { ArrowForwardIcon } from '@chakra-ui/icons'
-import { Box, Button, useColorModeValue } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Flex,
+  useColorModeValue,
+  useTheme,
+} from '@chakra-ui/react'
 import { useState } from 'react'
 import Link from 'next/link'
 import SearchBar from './searchbar'
@@ -14,7 +20,6 @@ import {
   useDisclosure,
 } from '@chakra-ui/react'
 import { HamburgerIcon } from '@chakra-ui/icons'
-
 type LinkItem = {
   label: string
   href: string
@@ -26,14 +31,7 @@ type NavbarProps = {
 
 const Navbar = ({ links }: NavbarProps) => {
   const { isOpen, onOpen, onClose } = useDisclosure()
-
-  const colors = useColorModeValue(
-    ['gray.50', 'gray.50', 'blue.50'],
-    ['gray.900', 'gray.900', 'blue.900']
-  )
-
-  const [tabIndex, setTabIndex] = useState(0)
-  const bg = colors[tabIndex]
+  const theme = useTheme()
 
   const renderLinks = (isMobile: boolean) => (
     <>
@@ -41,8 +39,11 @@ const Navbar = ({ links }: NavbarProps) => {
         <Link key={link.label} href={link.href} passHref>
           <Button
             as="a"
-            colorScheme="teal"
-            variant="ghost"
+            fontSize="lg"
+            fontWeight="bold"
+            color="white"
+            backgroundColor="transparent"
+            _hover={{ backgroundColor: 'gray.700' }}
             display={{ base: isMobile ? 'block' : 'none', md: 'inline-flex' }}
             width={isMobile ? '100%' : 'auto'}
           >
@@ -54,10 +55,13 @@ const Navbar = ({ links }: NavbarProps) => {
   )
 
   return (
-    <Box bg={bg} mb="4">
-      <Box maxW="6xl" mx="auto" px={{ base: '6', md: '8' }}>
-        <div
-          style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}
+    <Box bg="gray.900">
+      <Box maxW="6xl" px={{ base: '6', md: '8' }} mx="auto">
+        <Flex
+          justifyContent="space-between"
+          alignItems="center"
+          height="4rem"
+          wrap="wrap"
         >
           {renderLinks(false)}
           <IconButton
@@ -66,6 +70,9 @@ const Navbar = ({ links }: NavbarProps) => {
             onClick={onOpen}
             aria-label="Open menu"
             icon={<HamburgerIcon />}
+            color="white"
+            backgroundColor="transparent"
+            _hover={{ backgroundColor: 'gray.700' }}
           />
           <Drawer isOpen={isOpen} onClose={onClose} placement="right">
             <DrawerOverlay />
@@ -105,7 +112,7 @@ const Navbar = ({ links }: NavbarProps) => {
             </Button>
           </Link>
           <SearchBar />
-        </div>
+        </Flex>
       </Box>
     </Box>
   )

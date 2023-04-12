@@ -1,81 +1,123 @@
-// SettingsPage.tsx
-import React from 'react'
-import { Button, Text, Select, Checkbox, Flex } from '@chakra-ui/react'
-import Link from 'next/link'
+import {
+  Box,
+  Button,
+  FormControl,
+  FormLabel,
+  Input,
+  Stack,
+  Heading,
+  Container,
+  useColorModeValue,
+  Text,
+  VStack,
+  Divider,
+  SimpleGrid,
+  Switch,
+  HStack,
+  useColorMode,
+} from '@chakra-ui/react'
+import Navbar from '@/components/navbar'
+import Footer from '@/components/Footer'
+import { useState } from 'react'
 
-interface SettingsPageState {
-  language: string
-  currency: string
-  timezone: string
-  notifications: boolean
-  emailNotifications: boolean
-}
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'All alerts', href: '/allalerts' },
+  { label: 'Settings', href: '/settingspage' },
+]
 
-const SettingsPage: React.FC = () => {
-  const [state, setState] = React.useState<SettingsPageState>({
-    language: '',
-    currency: '',
-    timezone: '',
-    notifications: false,
-    emailNotifications: false,
-  })
-
-  const handleChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    setState({
-      ...state,
-    })
-  }
-
-  const handleCheckbox = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setState({
-      ...state,
-      [event.target.name]: event.target.checked,
-    })
-  }
-
-  const { language, currency, timezone, notifications, emailNotifications } =
-    state
+// Theme switcher component
+const ThemeSwitcher = () => {
+  const { colorMode, toggleColorMode } = useColorMode()
 
   return (
-    <Flex w="100vw" h="100vh" flexDir="column" align="center" justify="center">
-      <Text fontSize="2xl" fontWeight="bold" mb="4">
-        Settings Page
-      </Text>
-      <Flex flexDir="column" align="center" justify="center">
-        <Select value={language} name="language" onChange={handleChange}>
-          <option value="en">English</option>
-          <option value="es">Spanish</option>
-          <option value="fr">French</option>
-        </Select>
-        <Select value={currency} name="currency" onChange={handleChange}>
-          <option value="USD">USD</option>
-          <option value="EUR">EUR</option>
-          <option value="GBP">GBP</option>
-        </Select>
-        <Select value={timezone} name="timezone" onChange={handleChange}>
-          <option value="EST">Eastern</option>
-          <option value="CST">Central</option>
-          <option value="MST">Mountain</option>
-        </Select>
-        <Checkbox
-          name="notifications"
-          checked={notifications}
-          onChange={handleCheckbox}
+    <HStack spacing={4}>
+      <Text>{colorMode === 'light' ? 'Light' : 'Dark'} mode</Text>
+      <Switch
+        size="md"
+        isChecked={colorMode === 'dark'}
+        onChange={toggleColorMode}
+      />
+    </HStack>
+  )
+}
+
+// Notifications toggle component
+const NotificationsToggle = () => {
+  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(true)
+
+  const handleToggle = () => {
+    setIsNotificationsEnabled(!isNotificationsEnabled)
+  }
+
+  return (
+    <HStack spacing={4}>
+      <Text>{isNotificationsEnabled ? 'Enabled' : 'Disabled'}</Text>
+      <Switch
+        size="md"
+        isChecked={isNotificationsEnabled}
+        onChange={handleToggle}
+      />
+    </HStack>
+  )
+}
+
+const SettingsPage = () => {
+  return (
+    <Box minHeight="100vh" flexDirection="column" display="flex">
+      <Navbar links={links} />
+      <Container
+        as={VStack}
+        maxW="container.xl"
+        py={12}
+        spacing={4}
+        align="stretch"
+        flex="1"
+      >
+        <Heading
+          as="h1"
+          size="2xl"
+          fontWeight="bold"
+          color={useColorModeValue('gray.900', 'gray.50')}
+          textAlign="center"
         >
-          Enable Notifications
-        </Checkbox>
-        <Checkbox
-          name="emailNotifications"
-          checked={emailNotifications}
-          onChange={handleCheckbox}
-        >
-          Enable Email Notifications
-        </Checkbox>
-      </Flex>
-      <Link href="/">
-        <Button>Back</Button>
-      </Link>
-    </Flex>
+          Settings
+        </Heading>
+        <Text textAlign="center" fontSize="lg" color="gray.500">
+          Manage your preferences and settings here
+        </Text>
+        <Divider my={8} />
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={10} w="full">
+          <Stack spacing={4}>
+            <FormControl id="email">
+              <FormLabel>Email address</FormLabel>
+              <Input type="email" />
+            </FormControl>
+            <FormControl id="password">
+              <FormLabel>Password</FormLabel>
+              <Input type="password" />
+            </FormControl>
+            <Button mt={4} colorScheme="teal" type="submit">
+              Update
+            </Button>
+          </Stack>
+          <Stack spacing={4}>
+            <FormControl id="theme">
+              <FormLabel>Theme</FormLabel>
+              <ThemeSwitcher />
+            </FormControl>
+            <FormControl id="notifications">
+              <FormLabel>Notifications</FormLabel>
+              <NotificationsToggle />
+            </FormControl>
+            <Button mt={4} colorScheme="teal" type="submit">
+              Update
+            </Button>
+          </Stack>
+        </SimpleGrid>
+      </Container>
+      <Footer />
+    </Box>
   )
 }
 

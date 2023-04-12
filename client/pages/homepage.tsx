@@ -1,27 +1,19 @@
 import Graph from '@/components/nodegraph/Graph'
 import AlertsTab from '@/components/tabs/AlertsTab'
-import DashboardTab from '@/components/tabs/DashboardTab'
-import DataTab from '@/components/tabs/DataTab'
 import DebugTab from '@/components/tabs/DebugTab'
 import HistoryTab from '@/components/tabs/HistoryTab'
 import Navbar from '@/components/navbar'
 import LogsTab from '@/components/tabs/LogsTab'
-import PieChartsTab from '@/components/tabs/PiechartTab'
 import React, { useState } from 'react'
 import styles from 'styles/Homepage.module.css'
-import {
-  Box,
-  Tab,
-  TabList,
-  TabPanel,
-  TabPanels,
-  Tabs,
-} from '@chakra-ui/react'
+import { Box, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
+import DashboardCharts from '@/components/DashboardCharts'
+import Footer from '@/components/Footer'
 
 const links = [
   { label: 'Home', href: '/' },
-  { label: 'Documentation', href: '/documentation' },
+  { label: 'All alerts', href: '/allalerts' },
   { label: 'Settings', href: '/settingspage' },
 ]
 
@@ -37,10 +29,20 @@ const Homepage = () => {
     setResizableHeight(ref.style.height)
   }
 
+  const handleResize = (
+    e: any,
+    direction: any,
+    ref: { style: { height: string } },
+    d: any
+  ) => {
+    const newHeight = parseFloat(ref.style.height) + d.height
+    setResizableHeight(`${newHeight}px`)
+  }
+
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
       <Navbar links={links} />
-      <Box flex="1" p={4} height="calc(100% - 3rem)">
+      <Box flex="1" height="calc(100% - 3rem)">
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
@@ -51,6 +53,7 @@ const Homepage = () => {
             right: false,
             bottom: true,
             left: false,
+
             topRight: false,
             bottomRight: false,
             bottomLeft: false,
@@ -58,13 +61,14 @@ const Homepage = () => {
           }}
           handleStyles={{ bottom: { height: '10px', background: '#ccc' } }}
           onResizeStop={handleResizeStop}
+          onResize={handleResize}
         >
           <Box
             className={styles['graph-container']}
             flex="1"
             textAlign="center"
             fontSize="xl"
-            p={4}
+            backgroundColor={'green.100'}
           >
             <Graph />
           </Box>
@@ -73,8 +77,6 @@ const Homepage = () => {
           <Tabs isFitted variant="enclosed" size="md">
             <TabList>
               <Tab>Dashboard</Tab>
-              <Tab>Data</Tab>
-              <Tab>Pie Charts</Tab>
               <Tab>Alerts</Tab>
               <Tab>Logs</Tab>
               <Tab>Debug</Tab>
@@ -82,13 +84,8 @@ const Homepage = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                <DashboardTab />
-              </TabPanel>
-              <TabPanel>
-                <DataTab />
-              </TabPanel>
-              <TabPanel>
-                <PieChartsTab />
+                {/* <DashboardTab /> */}
+                <DashboardCharts />
               </TabPanel>
               <TabPanel>
                 <AlertsTab />
@@ -106,6 +103,7 @@ const Homepage = () => {
           </Tabs>
         </Box>
       </Box>
+      <Footer />
     </Box>
   )
 }

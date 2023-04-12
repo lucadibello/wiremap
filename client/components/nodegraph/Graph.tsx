@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import ReactFlow, {
   ReactFlowProvider,
   addEdge,
@@ -8,61 +8,99 @@ import ReactFlow, {
   Edge,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
-
 import Sidebar from './Sidebar'
-
 import './Graph.module.css'
 
 const initialNodes = [
   {
     id: '1',
     type: 'input',
-    data: { label: 'Router\n192.168.1.1' },
+    data: {
+      label: 'Router\n192.168.1.1',
+      model: 'router',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 250, y: 5 },
   },
   {
     id: '2',
-    data: { label: 'Device A\n192.168.1.2' },
+    data: {
+      label: 'Device A\n192.168.1.2',
+      model: 'firewall',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 150, y: 100 },
   },
   {
     id: '3',
-    data: { label: 'Device B\n192.168.1.3' },
+    data: {
+      label: 'Device B\n192.168.1.3',
+      model: 'firewall',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 350, y: 100 },
   },
   {
     id: '4',
-    data: { label: 'Device C\n192.168.1.4' },
+    data: {
+      label: 'Device C\n192.168.1.4',
+      model: 'router',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 450, y: 200 },
   },
   {
     id: '5',
-    data: { label: 'Device D\n192.168.1.5' },
+    data: {
+      label: 'Device D\n192.168.1.5',
+      model: 'router',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 50, y: 200 },
   },
   {
     id: '6',
-    data: { label: 'Device E\n192.168.1.6' },
+    data: {
+      label: 'Device E\n192.168.1.6',
+      model: 'device',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 250, y: 200 },
   },
   {
     id: '7',
-    data: { label: 'Device F\n192.168.1.7' },
+    data: {
+      label: 'Device F\n192.168.1.7',
+      model: 'device',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: -100, y: 300 },
   },
   {
     id: '8',
-    data: { label: 'Device G\n192.168.1.8' },
+    data: {
+      label: 'Device G\n192.168.1.8',
+      model: 'firewall',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 100, y: 300 },
   },
   {
     id: '9',
-    data: { label: 'Device H\n192.168.1.9' },
+    data: {
+      label: 'Device H\n192.168.1.9',
+      model: 'device',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 300, y: 300 },
   },
   {
     id: '10',
-    data: { label: 'Device I\n192.168.1.10' },
+    data: {
+      label: 'Device I\n192.168.1.10',
+      model: 'device',
+      mac: 'AA:BB:CC:DD:EE:FF',
+    },
     position: { x: 550, y: 300 },
   },
 ]
@@ -79,11 +117,36 @@ const initialEdges = [
   { id: 'e4-10', source: '4', target: '10' },
 ]
 
+//function that returns a color based on the model of the device
+const colorSwitch = (model: any) => {
+  switch (model) {
+    case 'firewall':
+      return '#FF0000'
+    case 'switch':
+      return '#00FF00'
+    case 'router':
+      return '#0000FF'
+    default:
+      return '#000000'
+  }
+}
+
 const ProviderFlow = () => {
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
+  const [nodes, setNodes, onNodesChange] = useNodesState(
+    initialNodes.map(node => ({
+      ...node,
+      type: 'default',
+      style: {
+        background: colorSwitch(node.data.model),
+        padding: '10px',
+        borderRadius: '4px',
+        color: '#FFF',
+      },
+    }))
+  )
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const onConnect = useCallback(
-    (params: Edge<any> | Connection) => setEdges(els => addEdge(params, els)),
+    (params: Edge | Connection) => setEdges(els => addEdge(params, els)),
     []
   )
 
@@ -94,13 +157,12 @@ const ProviderFlow = () => {
           <ReactFlow
             nodes={nodes}
             edges={edges}
+            onConnect={onConnect}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
             fitView
           />
         </div>
-        <Sidebar />
       </ReactFlowProvider>
     </div>
   )
