@@ -13,7 +13,20 @@ import (
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
 func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
-	panic(fmt.Errorf("not implemented: StartUploadChallenge - startUploadChallenge"))
+	// Generate a challenge token
+	token := "just a test for mongo"
+
+	// save the token in the database
+	err := r.MongoDriver.SaveChallengeToken(token)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return "", err
+	}
+
+	// Now, create a signed URL for the user to upload the file to
+	return "https://www.google.com", nil
 }
 
 // StartScan is the resolver for the startScan field.
