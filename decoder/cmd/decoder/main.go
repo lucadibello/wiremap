@@ -5,12 +5,13 @@ import (
 	"decoder/internal/elastic"
 	"decoder/internal/graph/resolvers"
 	"decoder/internal/logger"
+	"decoder/internal/mongo"
 	"decoder/internal/routes"
 	"decoder/internal/splashscreen"
 	"fmt"
 	"net/http"
 
-	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/julienschmidt/httprouter"
 )
 
 // Define constants
@@ -44,6 +45,12 @@ func main() {
 		logger.Fatal(err)
 	}
 
+	// Create mongo client + mongo basic database (if it doesn't exist)
+	mongoDriver, err := mongo.NewDriver(&config)
+	if err != nil {
+		logger.Fatal(err)
+	}
+
 	// Populate index
 	/*
 		startTime := time.Now()
@@ -65,28 +72,35 @@ func main() {
 		logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 	*/
 
+	// Create httprouter
+	router := httprouter.New()
+
 	// Enable playground if enabled in config
 	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
-		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
+		router.GET("/", routes.Playground)
 	} else {
 		// Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
 
 	// GraphQL endpoint
-	http.Handle("/query", routes.GraphQL(&resolvers.Resolver{
+	router.POST("/query", routes.GraphQL(&resolvers.Resolver{
 		ElasticClient: elastic,
+		MongoDriver:   mongoDriver,
 		Logger:        logger,
 		Config:        &config,
 	}))
 
 	// Health check endpoint
-	http.HandleFunc("/health", routes.Health)
+	router.GET("/health", routes.Health)
+
+	// Signed URL endpoint for file upload
+	router.GET("/upload/:token", routes.Upload)
 
 	// Start the server
 	graphqlAddress := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
 	logger.Printf("Server starting at %s", graphqlAddress)
-	logger.Fatal(http.ListenAndServe(graphqlAddress, nil))
+	logger.Fatal(http.ListenAndServe(graphqlAddress, router))
 }
