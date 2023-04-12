@@ -1,6 +1,7 @@
 import { PaginatedResponse, client } from '@/lib/apollo'
-import { Scan } from './service'
+import { FileUploadApiResponse, Scan } from './service'
 import { gql } from '@apollo/client'
+import { uploadFile } from '@/lib/uploader'
 
 const getScans = async (): Promise<Scan[]> => {
   const { data } = await client.query<PaginatedResponse<'scans', Scan>>({
@@ -28,4 +29,48 @@ const getScans = async (): Promise<Scan[]> => {
   return data.scans.edges.map(edge => edge.node)
 }
 
-export { getScans }
+const startUploadChallenge = async (): Promise<URL> => {
+  // Send mutation
+  const { data } = await client.mutate<{ startUploadChallenge: URL }>({
+    mutation: gql`
+      mutation {
+        startUploadChallenge
+      }
+    `,
+  })
+
+  // Ensure we have a URL
+  if (data && data.startUploadChallenge) {
+    return Promise.resolve(new URL(data.startUploadChallenge))
+  } else {
+    return Promise.reject()
+  }
+}
+
+const uploadPCAP = async (
+  file: File,
+  onProgress?: (_ev: ProgressEvent<EventTarget>) => void
+): Promise<String> => {
+  // Start the upload challenge to get a signed URL
+  return startUploadChallenge().then(async url => {
+    // Upload the file to the signed URL
+    const response = await uploadFile(url.toString(), file, onProgress)
+
+    // Ensure we have a response
+    if (!response) {
+      return Promise.reject()
+    }
+
+    // Parse response as JSON
+    const json = (await JSON.parse(response.response)) as FileUploadApiResponse
+
+    // Return the file ID
+    if (json && json.success) {
+      return Promise.resolve(json.data.file_id)
+    } else {
+      return Promise.reject(json.errors)
+    }
+  })
+}
+
+export { getScans, uploadPCAP }

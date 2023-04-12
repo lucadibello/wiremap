@@ -1,4 +1,5 @@
 import PcapDropzone from "@/components/PcapDropzone"
+import { uploadPCAP } from "@/service/scan/scan-service"
 import { Box, Button, Flex, Text, useToast } from "@chakra-ui/react"
 import { useState } from "react"
 
@@ -12,11 +13,23 @@ const NewScanPage = () => {
   const toast = useToast()
 
   const commitFile = async () => {
+    // Start challenge
     if (!file) {
       throw new Error("No file selected")
     }
-
-    alert("WIP: File needs to be uploaded to the server and the scan needs to be started")
+    console.log("File selected", file)
+    // Upload file to server
+    uploadPCAP(file).then((fileId) => {
+      alert(`File uploaded with id ${fileId}`)
+    }).catch((error: string[]) => {
+      toast({
+        title: "Upload error",
+        description: error,
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      })
+    })
   }
 
   return (
@@ -30,7 +43,7 @@ const NewScanPage = () => {
           onDrop={setFile}
           onError={(error) => {
             toast({
-              title: "Error",
+              title: "Dropzone error",
               description: error.message,
               status: "error",
               duration: 5000,
