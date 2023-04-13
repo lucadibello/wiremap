@@ -13,7 +13,7 @@
 			"path": "router"
 		},
 		{
-			"path": "uploader"
+			"path": "grpc"
 		}
 	],
 	"settings": {}
