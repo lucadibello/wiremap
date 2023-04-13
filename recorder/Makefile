@@ -23,15 +23,5 @@ generate:
 	@make composer
 	@echo "All generated."
 
-# Generate gRPC code from proto files
-generate-grpc:
-	@echo "Generating gRPC code..."
-	@protoc --go_out=. \
-		--go_opt=paths=source_relative \
-		--go-grpc_out=. \
-		--go-grpc_opt=paths=source_relative \
-		./internal/grpc/recorder/recorder.proto
-	@echo "Done!"
-
 # Run the build and generate commands
 all: generate build
