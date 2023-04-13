@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package recorder;
+
+// Package is located in root/internal/grpc/recorder
+option go_package = "github.com/lucadibello/Wiremap/recorder/internal/grpc/services/recorder";
+
+service Recorder {
+  // Create a new scan for the given record.
+  rpc RecordScan (CreateScanRequest) returns (CreateScanResponse) {}
+
+  // Add a new host to the given scan.
+  rpc RecordHost (CreateHostRequest) returns (CreateHostResponse) {}
+}
+
+message CreateScanRequest {
+  // File name of the scan.
+  string file_name = 1;
+
+  // Total number of hosts in the scan.
+  int32 total_hosts = 2;
+
+  // Total packets in the scan.
+  int32 total_packets = 3;
+
+  // File size of the scan.
+  int32 file_size = 4;
+}
+
+message CreateScanResponse {
+  // The ID of the newly created scan.
+  int32 scan_id = 1;
+}
+
+message CreateHostRequest {
+  // The scan to add the host to.
+  int32 scan_id = 1;
+
+  // Ip address of the host.
+  string ip = 2;
+
+  // Mac address of the host.
+  string mac = 3;
+
+  // Amount of packets sent by the host.
+  int32 packets = 4;
+}
+
+message CreateHostResponse {
+  // The ID of the newly created host.
+  int32 host_id = 1;
+}
