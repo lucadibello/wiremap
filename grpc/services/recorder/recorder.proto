@@ -28,12 +28,12 @@ message CreateScanRequest {
 
 message CreateScanResponse {
   // The ID of the newly created scan.
-  int32 scan_id = 1;
+  int64 scan_id = 1;
 }
 
 message CreateHostRequest {
   // The scan to add the host to.
-  int32 scan_id = 1;
+  int64 scan_id = 1;
 
   // Ip address of the host.
   string ip = 2;
@@ -42,10 +42,13 @@ message CreateHostRequest {
   string mac = 3;
 
   // Amount of packets sent by the host.
-  int32 packets = 4;
+  int64 packetsSent = 4;
+
+  // Is IPv4?
+  bool is_ipv4 = 5;
 }
 
 message CreateHostResponse {
   // The ID of the newly created host.
-  int32 host_id = 1;
+ int64 host_id = 1;
 }
