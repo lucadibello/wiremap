@@ -68,8 +68,12 @@ type Config struct {
 			PublicKeyPath  string `yaml:"publicKeyPath"`  // Path to the public key
 		}
 	}
-	Gateway struct {
-		Url string `yaml:"url"` // URL of the gateway (e.g. "http://localhost:8080")
+	Recorder struct {
+		Grpc struct {
+			Host    string `yaml:"host"`    // Host of the recorder service
+			Port    int    `yaml:"port"`    // Port of the recorder service
+			Timeout string `yaml:"timeout"` // Timeout for the gRPC connection (e.g. "10s")
+		}
 	}
 }
 
