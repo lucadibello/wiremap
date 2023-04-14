@@ -1,8 +1,8 @@
 package converter
 
 import (
-	graph "decoder/internal/graph/generated"
-	"decoder/internal/pcap"
+	graph "github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	"time"
 )
 

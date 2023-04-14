@@ -2,7 +2,7 @@ package signer
 
 import (
 	"crypto/rsa"
-	"decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"io/ioutil"
 
 	"github.com/golang-jwt/jwt/v5"

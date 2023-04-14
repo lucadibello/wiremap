@@ -1,10 +1,10 @@
 package routes
 
 import (
-	"decoder/internal/config"
-	"decoder/internal/mongo"
-	"decoder/internal/multipart"
-	"decoder/internal/signer"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
+	"github.com/lucadibello/Wiremap/decoder/internal/multipart"
+	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 	"encoding/json"
 	"fmt"
 	"log"

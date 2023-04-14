@@ -1,14 +1,14 @@
 package main
 
 import (
-	"decoder/internal/config"
-	"decoder/internal/elastic"
-	"decoder/internal/graph"
-	"decoder/internal/graph/resolvers"
-	"decoder/internal/logger"
-	"decoder/internal/mongo"
-	"decoder/internal/routes"
-	"decoder/internal/splashscreen"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/resolvers"
+	"github.com/lucadibello/Wiremap/decoder/internal/logger"
+	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
+	"github.com/lucadibello/Wiremap/decoder/internal/routes"
+	"github.com/lucadibello/Wiremap/decoder/internal/splashscreen"
 
 	"fmt"
 	"net/http"

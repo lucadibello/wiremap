@@ -2,7 +2,7 @@ package elastic
 
 import (
 	"crypto/tls"
-	"decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"errors"
 	"log"
 	"net/http"

@@ -1,7 +1,7 @@
 package logger
 
 import (
-	"decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"io"
 	"log"
 	"os"

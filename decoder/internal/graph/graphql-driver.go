@@ -2,7 +2,7 @@ package graph
 
 import (
 	"context"
-	"decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"fmt"
 
 	"github.com/hasura/go-graphql-client"

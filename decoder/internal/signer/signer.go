@@ -1,7 +1,7 @@
 package signer
 
 import (
-	"decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"fmt"
 	"time"
 )

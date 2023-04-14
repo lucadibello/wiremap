@@ -6,16 +6,17 @@ package resolvers
 
 import (
 	"context"
-	"decoder/internal/converter"
-	"decoder/internal/elastic/extensions"
-	"decoder/internal/graph"
-	"decoder/internal/graph/generated"
-	"decoder/internal/pcap"
-	"decoder/internal/signer"
 	"fmt"
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/converter"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
+	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 )
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
@@ -132,10 +133,10 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error
 	return packets, nil
 }
 
-// Mutation returns graph.MutationResolver implementation.
+// Mutation returns generated.MutationResolver implementation.
 func (r *Resolver) Mutation() generated.MutationResolver { return &mutationResolver{r} }
 
-// Query returns graph.QueryResolver implementation.
+// Query returns generated.QueryResolver implementation.
 func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }

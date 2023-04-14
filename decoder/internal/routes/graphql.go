@@ -1,9 +1,10 @@
 package routes
 
 import (
-	"decoder/internal/graph/generated"
-	"decoder/internal/graph/resolvers"
 	"net/http"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/resolvers"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"

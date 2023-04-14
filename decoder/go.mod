@@ -1,4 +1,4 @@
-module decoder
+module github.com/lucadibello/Wiremap/decoder
 
 go 1.18
 
@@ -9,6 +9,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.0.0-rc.2
 	github.com/google/gopacket v1.1.19
 	github.com/gorilla/websocket v1.5.0
+	github.com/hasura/go-graphql-client v0.9.2
 	github.com/rs/cors v1.8.3
 	github.com/vektah/gqlparser/v2 v2.5.1
 	go.mongodb.org/mongo-driver v1.11.4
@@ -22,7 +23,6 @@ require (
 	github.com/golang/snappy v0.0.1 // indirect
 	github.com/google/uuid v1.3.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.1 // indirect
-	github.com/hasura/go-graphql-client v0.9.2 // indirect
 	github.com/klauspost/compress v1.16.4 // indirect
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
 	github.com/montanaflynn/stats v0.0.0-20171201202039-1bf9dbcd8cbe // indirect
