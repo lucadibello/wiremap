@@ -18,5 +18,5 @@ type Query {
 
 type Mutation {
   startUploadChallenge: String!
-  startScan(fileId: String!): String!
+  startScan(fileId: String!): Int!
 }
