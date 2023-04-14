@@ -2,9 +2,10 @@ package mongo
 
 import (
 	"context"
-	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"fmt"
 	"mime/multipart"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -20,6 +21,7 @@ type MongoDriver struct {
 	password string
 	Client   *mongo.Client
 	Config   *config.Config
+	Ctx      context.Context
 }
 
 type ChallengeToken struct {
@@ -27,10 +29,11 @@ type ChallengeToken struct {
 }
 
 type QueuedFile struct {
-	ID          string `bson:"_id"`
-	FileName    string `bson:"filename"`
-	FileSize    int64  `bson:"filesize"`
-	ContentType string `bson:"contenttype"`
+	ID           string `bson:"_id"`
+	FileName     string `bson:"filename"`
+	OriginalName string `bson:"originalname"`
+	FileSize     int64  `bson:"filesize"`
+	ContentType  string `bson:"contenttype"`
 }
 
 func NewDriver(config *config.Config) (*MongoDriver, error) {
@@ -42,6 +45,7 @@ func NewDriver(config *config.Config) (*MongoDriver, error) {
 		User:     config.Mongo.User,
 		password: config.Mongo.Password,
 		Config:   config,
+		Ctx:      context.Background(),
 	}
 
 	// Build connection string
@@ -124,9 +128,10 @@ func (driver *MongoDriver) RegisterUploadedFile(filename string, metadata *multi
 		Database(driver.Database).
 		Collection(driver.Config.Mongo.Collections.Queue).
 		InsertOne(context.Background(), map[string]interface{}{
-			"filename":    filename,
-			"filesize":    metadata.Size,
-			"contenttype": metadata.Header.Get("Content-Type"),
+			"filename":     filename,
+			"originalname": metadata.Filename,
+			"filesize":     metadata.Size,
+			"contenttype":  metadata.Header.Get("Content-Type"),
 		})
 
 	// Check if there was an error
