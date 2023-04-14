@@ -1,8 +1,6 @@
 package pcap
 
 import (
-	"os"
-
 	"github.com/google/gopacket"
 	"github.com/google/gopacket/layers"
 	"github.com/google/gopacket/pcap"
@@ -50,11 +48,11 @@ func decodeRawPort(rawPort []byte) int {
 }
 
 // Extract unique hosts from a PCAP file
-func extractUniqueHosts(file *os.File) []Host {
+func extractUniqueHosts(file string) ([]Host, error) {
 	// Ensure that the pcap file is readable
-	handle, err := pcap.OpenOfflineFile(file)
+	handle, err := pcap.OpenOffline(file)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	defer handle.Close() // Close the file when we're done!
 
@@ -136,10 +134,10 @@ func extractUniqueHosts(file *os.File) []Host {
 	for _, host := range networkLayerHosts {
 		hostArray = append(hostArray, *host)
 	}
-	return hostArray
+	return hostArray, nil
 }
 
-func DecodePcap(pcapFile *os.File) []Host {
+func DecodePcap(pcapFile string) ([]Host, error) {
 	// Extract unique hosts from the PCAP file
 	return extractUniqueHosts(pcapFile)
 }
