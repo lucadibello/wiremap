@@ -27,7 +27,7 @@ func (r *mutationResolver) CreateScan(ctx context.Context, input ent.CreateScanI
 }
 
 // DeleteScan is the resolver for the deleteScan field.
-func (r *mutationResolver) DeleteScan(ctx context.Context, id int) (*ent.Scan, error) {
+func (r *mutationResolver) DeleteScan(ctx context.Context, id int64) (*ent.Scan, error) {
 	// Get current time.Time object
 	timeNow := time.Now()
 

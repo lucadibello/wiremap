@@ -20,8 +20,8 @@ import (
 
 // Common entgql types.
 type (
-	Cursor         = entgql.Cursor[int]
-	PageInfo       = entgql.PageInfo[int]
+	Cursor         = entgql.Cursor[int64]
+	PageInfo       = entgql.PageInfo[int64]
 	OrderDirection = entgql.OrderDirection
 )
 
@@ -300,13 +300,23 @@ func (h *HostQuery) Paginate(
 }
 
 var (
-	// HostOrderFieldIpv4 orders Host by ipv4.
-	HostOrderFieldIpv4 = &HostOrderField{
-		field: host.FieldIpv4,
+	// HostOrderFieldIsIpv4 orders Host by is_ipv4.
+	HostOrderFieldIsIpv4 = &HostOrderField{
+		field: host.FieldIsIpv4,
 		toCursor: func(h *Host) Cursor {
 			return Cursor{
 				ID:    h.ID,
-				Value: h.Ipv4,
+				Value: h.IsIpv4,
+			}
+		},
+	}
+	// HostOrderFieldIP orders Host by ip.
+	HostOrderFieldIP = &HostOrderField{
+		field: host.FieldIP,
+		toCursor: func(h *Host) Cursor {
+			return Cursor{
+				ID:    h.ID,
+				Value: h.IP,
 			}
 		},
 	}
@@ -336,8 +346,10 @@ var (
 func (f HostOrderField) String() string {
 	var str string
 	switch f.field {
-	case host.FieldIpv4:
-		str = "IPV4"
+	case host.FieldIsIpv4:
+		str = "IS_IPV4"
+	case host.FieldIP:
+		str = "IP"
 	case host.FieldMAC:
 		str = "MAC"
 	case host.FieldPacketsSent:
@@ -358,8 +370,10 @@ func (f *HostOrderField) UnmarshalGQL(v interface{}) error {
 		return fmt.Errorf("HostOrderField %T must be a string", v)
 	}
 	switch str {
-	case "IPV4":
-		*f = *HostOrderFieldIpv4
+	case "IS_IPV4":
+		*f = *HostOrderFieldIsIpv4
+	case "IP":
+		*f = *HostOrderFieldIP
 	case "MAC":
 		*f = *HostOrderFieldMAC
 	case "PACKETS_SENT":

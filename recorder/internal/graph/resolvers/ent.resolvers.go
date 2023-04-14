@@ -13,22 +13,22 @@ import (
 )
 
 // Node is the resolver for the node field.
-func (r *queryResolver) Node(ctx context.Context, id int) (ent.Noder, error) {
+func (r *queryResolver) Node(ctx context.Context, id int64) (ent.Noder, error) {
 	return r.EntClient.Noder(ctx, id)
 }
 
 // Nodes is the resolver for the nodes field.
-func (r *queryResolver) Nodes(ctx context.Context, ids []int) ([]ent.Noder, error) {
+func (r *queryResolver) Nodes(ctx context.Context, ids []int64) ([]ent.Noder, error) {
 	return r.EntClient.Noders(ctx, ids)
 }
 
 // Hosts is the resolver for the hosts field.
-func (r *queryResolver) Hosts(ctx context.Context, after *entgql.Cursor[int], first *int, before *entgql.Cursor[int], last *int, orderBy *ent.HostOrder) (*ent.HostConnection, error) {
+func (r *queryResolver) Hosts(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, orderBy *ent.HostOrder) (*ent.HostConnection, error) {
 	return r.EntClient.Host.Query().Paginate(ctx, after, first, before, last, ent.WithHostOrder(orderBy))
 }
 
 // Scans is the resolver for the scans field.
-func (r *queryResolver) Scans(ctx context.Context, after *entgql.Cursor[int], first *int, before *entgql.Cursor[int], last *int, orderBy *ent.ScanOrder) (*ent.ScanConnection, error) {
+func (r *queryResolver) Scans(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, orderBy *ent.ScanOrder) (*ent.ScanConnection, error) {
 	return r.EntClient.Scan.Query().Paginate(ctx, after, first, before, last, ent.WithScanOrder(orderBy))
 }
 

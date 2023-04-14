@@ -20,9 +20,23 @@ type HostCreate struct {
 	hooks    []Hook
 }
 
-// SetIpv4 sets the "ipv4" field.
-func (hc *HostCreate) SetIpv4(s string) *HostCreate {
-	hc.mutation.SetIpv4(s)
+// SetIsIpv4 sets the "is_ipv4" field.
+func (hc *HostCreate) SetIsIpv4(b bool) *HostCreate {
+	hc.mutation.SetIsIpv4(b)
+	return hc
+}
+
+// SetNillableIsIpv4 sets the "is_ipv4" field if the given value is not nil.
+func (hc *HostCreate) SetNillableIsIpv4(b *bool) *HostCreate {
+	if b != nil {
+		hc.SetIsIpv4(*b)
+	}
+	return hc
+}
+
+// SetIP sets the "ip" field.
+func (hc *HostCreate) SetIP(s string) *HostCreate {
+	hc.mutation.SetIP(s)
 	return hc
 }
 
@@ -47,19 +61,19 @@ func (hc *HostCreate) SetNillablePacketsSent(i *int64) *HostCreate {
 }
 
 // SetID sets the "id" field.
-func (hc *HostCreate) SetID(i int) *HostCreate {
+func (hc *HostCreate) SetID(i int64) *HostCreate {
 	hc.mutation.SetID(i)
 	return hc
 }
 
 // SetScanID sets the "scan" edge to the Scan entity by ID.
-func (hc *HostCreate) SetScanID(id int) *HostCreate {
+func (hc *HostCreate) SetScanID(id int64) *HostCreate {
 	hc.mutation.SetScanID(id)
 	return hc
 }
 
 // SetNillableScanID sets the "scan" edge to the Scan entity by ID if the given value is not nil.
-func (hc *HostCreate) SetNillableScanID(id *int) *HostCreate {
+func (hc *HostCreate) SetNillableScanID(id *int64) *HostCreate {
 	if id != nil {
 		hc = hc.SetScanID(*id)
 	}
@@ -106,6 +120,10 @@ func (hc *HostCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (hc *HostCreate) defaults() {
+	if _, ok := hc.mutation.IsIpv4(); !ok {
+		v := host.DefaultIsIpv4
+		hc.mutation.SetIsIpv4(v)
+	}
 	if _, ok := hc.mutation.PacketsSent(); !ok {
 		v := host.DefaultPacketsSent
 		hc.mutation.SetPacketsSent(v)
@@ -114,12 +132,15 @@ func (hc *HostCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (hc *HostCreate) check() error {
-	if _, ok := hc.mutation.Ipv4(); !ok {
-		return &ValidationError{Name: "ipv4", err: errors.New(`ent: missing required field "Host.ipv4"`)}
+	if _, ok := hc.mutation.IsIpv4(); !ok {
+		return &ValidationError{Name: "is_ipv4", err: errors.New(`ent: missing required field "Host.is_ipv4"`)}
 	}
-	if v, ok := hc.mutation.Ipv4(); ok {
-		if err := host.Ipv4Validator(v); err != nil {
-			return &ValidationError{Name: "ipv4", err: fmt.Errorf(`ent: validator failed for field "Host.ipv4": %w`, err)}
+	if _, ok := hc.mutation.IP(); !ok {
+		return &ValidationError{Name: "ip", err: errors.New(`ent: missing required field "Host.ip"`)}
+	}
+	if v, ok := hc.mutation.IP(); ok {
+		if err := host.IPValidator(v); err != nil {
+			return &ValidationError{Name: "ip", err: fmt.Errorf(`ent: validator failed for field "Host.ip": %w`, err)}
 		}
 	}
 	if _, ok := hc.mutation.MAC(); !ok {
@@ -154,7 +175,7 @@ func (hc *HostCreate) sqlSave(ctx context.Context) (*Host, error) {
 	}
 	if _spec.ID.Value != _node.ID {
 		id := _spec.ID.Value.(int64)
-		_node.ID = int(id)
+		_node.ID = int64(id)
 	}
 	hc.mutation.id = &_node.ID
 	hc.mutation.done = true
@@ -164,15 +185,19 @@ func (hc *HostCreate) sqlSave(ctx context.Context) (*Host, error) {
 func (hc *HostCreate) createSpec() (*Host, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Host{config: hc.config}
-		_spec = sqlgraph.NewCreateSpec(host.Table, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(host.Table, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64))
 	)
 	if id, ok := hc.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := hc.mutation.Ipv4(); ok {
-		_spec.SetField(host.FieldIpv4, field.TypeString, value)
-		_node.Ipv4 = value
+	if value, ok := hc.mutation.IsIpv4(); ok {
+		_spec.SetField(host.FieldIsIpv4, field.TypeBool, value)
+		_node.IsIpv4 = value
+	}
+	if value, ok := hc.mutation.IP(); ok {
+		_spec.SetField(host.FieldIP, field.TypeString, value)
+		_node.IP = value
 	}
 	if value, ok := hc.mutation.MAC(); ok {
 		_spec.SetField(host.FieldMAC, field.TypeString, value)
@@ -190,7 +215,7 @@ func (hc *HostCreate) createSpec() (*Host, *sqlgraph.CreateSpec) {
 			Columns: []string{host.ScanColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -245,7 +270,7 @@ func (hcb *HostCreateBulk) Save(ctx context.Context) ([]*Host, error) {
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

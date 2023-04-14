@@ -8,15 +8,19 @@ import (
 
 // CreateHostInput represents a mutation input for creating hosts.
 type CreateHostInput struct {
-	Ipv4        string
+	IsIpv4      *bool
+	IP          string
 	MAC         string
 	PacketsSent *int64
-	ScanID      *int
+	ScanID      *int64
 }
 
 // Mutate applies the CreateHostInput on the HostMutation builder.
 func (i *CreateHostInput) Mutate(m *HostMutation) {
-	m.SetIpv4(i.Ipv4)
+	if v := i.IsIpv4; v != nil {
+		m.SetIsIpv4(*v)
+	}
+	m.SetIP(i.IP)
 	m.SetMAC(i.MAC)
 	if v := i.PacketsSent; v != nil {
 		m.SetPacketsSent(*v)
@@ -41,7 +45,7 @@ type CreateScanInput struct {
 	CreatedAt    *time.Time
 	UpdatedAt    *time.Time
 	DeletedAt    *time.Time
-	HostIDs      []int
+	HostIDs      []int64
 }
 
 // Mutate applies the CreateScanInput on the ScanMutation builder.
@@ -86,8 +90,8 @@ type UpdateScanInput struct {
 	ClearDeletedAt bool
 	DeletedAt      *time.Time
 	ClearHosts     bool
-	AddHostIDs     []int
-	RemoveHostIDs  []int
+	AddHostIDs     []int64
+	RemoveHostIDs  []int64
 }
 
 // Mutate applies the UpdateScanInput on the ScanMutation builder.

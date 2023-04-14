@@ -2,6 +2,7 @@ package resolvers
 
 import (
 	"log"
+
 	"github.com/lucadibello/Wiremap/recorder/ent"
 	"github.com/lucadibello/Wiremap/recorder/internal/config"
 )

@@ -20,21 +20,29 @@ type Host struct {
 func (Host) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.Int("id").
+		field.Int64("id").
 			Unique().
 			Immutable().
 			StorageKey("id"),
-		// IPv4
-		field.String("ipv4").
-			Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).
+		// Is ipv4 or ipv6?
+		field.Bool("is_ipv4").
+			Default(true).
+			Immutable().
+			Annotations(
+				entgql.OrderField("IS_IPV4"),
+			),
+		// IP
+		field.String("ip").
+			MaxLen(39). // 39 is the max length of an IPv6 address
 			Unique().
 			Immutable().
 			Annotations(
-				entgql.OrderField("IPV4"),
+				entgql.OrderField("IP"),
 			),
 		// MAC
 		field.String("mac").
 			Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).
+			MaxLen(17).
 			Unique().
 			Immutable().
 			Annotations(
@@ -53,11 +61,11 @@ func (Host) Fields() []ent.Field {
 func Indexes() []ent.Index {
 	return []ent.Index{
 		// An IPv4 address is unique in one scan
-		index.Fields("id", "ipv4").Unique(),
+		index.Fields("id", "ip").Unique(),
 		// A MAC address is unique in one scan
 		index.Fields("id", "mac").Unique(),
 		// Index for faster lookups
-		index.Fields("id", "ipv4", "mac"),
+		index.Fields("id", "ip", "mac"),
 	}
 }
 

@@ -43,10 +43,15 @@ func (h *HostQuery) collectField(ctx context.Context, opCtx *graphql.OperationCo
 				return err
 			}
 			h.withScan = query
-		case "ipv4":
-			if _, ok := fieldSeen[host.FieldIpv4]; !ok {
-				selectedFields = append(selectedFields, host.FieldIpv4)
-				fieldSeen[host.FieldIpv4] = struct{}{}
+		case "isIpv4":
+			if _, ok := fieldSeen[host.FieldIsIpv4]; !ok {
+				selectedFields = append(selectedFields, host.FieldIsIpv4)
+				fieldSeen[host.FieldIsIpv4] = struct{}{}
+			}
+		case "ip":
+			if _, ok := fieldSeen[host.FieldIP]; !ok {
+				selectedFields = append(selectedFields, host.FieldIP)
+				fieldSeen[host.FieldIP] = struct{}{}
 			}
 		case "mac":
 			if _, ok := fieldSeen[host.FieldMAC]; !ok {

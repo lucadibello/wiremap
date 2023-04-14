@@ -42,10 +42,31 @@ func (s *recorderServer) RecordScan(ctx context.Context, input *pb.CreateScanReq
 
 	// Return created scan
 	return &pb.CreateScanResponse{
-		ScanId: int32(scan.ID),
+		ScanId: int64(scan.ID),
 	}, nil
 }
 
 func (s *recorderServer) RecordHost(ctx context.Context, input *pb.CreateHostRequest) (*pb.CreateHostResponse, error) {
-	return nil, nil
+	// Create ent input struct
+	entInput := ent.CreateHostInput{
+		IsIpv4: &input.IsIpv4,
+		IP:     input.Ip,
+		ScanID: &input.ScanId,
+		MAC:    input.Mac,
+	}
+
+	// Save host in the database + relative scan_id foreign key
+	host, err := s.entClient.Host.Create().
+		SetInput(entInput).
+		Save(ctx)
+
+	// Check for errors
+	if err != nil {
+		return nil, err
+	}
+
+	// Return created host
+	return &pb.CreateHostResponse{
+		HostId: int64(host.ID),
+	}, nil
 }

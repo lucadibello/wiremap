@@ -16,16 +16,34 @@ import (
 func init() {
 	hostFields := schema.Host{}.Fields()
 	_ = hostFields
-	// hostDescIpv4 is the schema descriptor for ipv4 field.
-	hostDescIpv4 := hostFields[1].Descriptor()
-	// host.Ipv4Validator is a validator for the "ipv4" field. It is called by the builders before save.
-	host.Ipv4Validator = hostDescIpv4.Validators[0].(func(string) error)
+	// hostDescIsIpv4 is the schema descriptor for is_ipv4 field.
+	hostDescIsIpv4 := hostFields[1].Descriptor()
+	// host.DefaultIsIpv4 holds the default value on creation for the is_ipv4 field.
+	host.DefaultIsIpv4 = hostDescIsIpv4.Default.(bool)
+	// hostDescIP is the schema descriptor for ip field.
+	hostDescIP := hostFields[2].Descriptor()
+	// host.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	host.IPValidator = hostDescIP.Validators[0].(func(string) error)
 	// hostDescMAC is the schema descriptor for mac field.
-	hostDescMAC := hostFields[2].Descriptor()
+	hostDescMAC := hostFields[3].Descriptor()
 	// host.MACValidator is a validator for the "mac" field. It is called by the builders before save.
-	host.MACValidator = hostDescMAC.Validators[0].(func(string) error)
+	host.MACValidator = func() func(string) error {
+		validators := hostDescMAC.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(mac string) error {
+			for _, fn := range fns {
+				if err := fn(mac); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// hostDescPacketsSent is the schema descriptor for packets_sent field.
-	hostDescPacketsSent := hostFields[3].Descriptor()
+	hostDescPacketsSent := hostFields[4].Descriptor()
 	// host.DefaultPacketsSent holds the default value on creation for the packets_sent field.
 	host.DefaultPacketsSent = hostDescPacketsSent.Default.(int64)
 	// host.PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.

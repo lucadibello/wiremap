@@ -16,9 +16,11 @@ import (
 type Host struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
-	// Ipv4 holds the value of the "ipv4" field.
-	Ipv4 string `json:"ipv4,omitempty"`
+	ID int64 `json:"id,omitempty"`
+	// IsIpv4 holds the value of the "is_ipv4" field.
+	IsIpv4 bool `json:"is_ipv4,omitempty"`
+	// IP holds the value of the "ip" field.
+	IP string `json:"ip,omitempty"`
 	// MAC holds the value of the "mac" field.
 	MAC string `json:"mac,omitempty"`
 	// PacketsSent holds the value of the "packets_sent" field.
@@ -26,7 +28,7 @@ type Host struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HostQuery when eager-loading is set.
 	Edges        HostEdges `json:"edges"`
-	scan_id      *int
+	scan_id      *int64
 	selectValues sql.SelectValues
 }
 
@@ -59,9 +61,11 @@ func (*Host) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case host.FieldIsIpv4:
+			values[i] = new(sql.NullBool)
 		case host.FieldID, host.FieldPacketsSent:
 			values[i] = new(sql.NullInt64)
-		case host.FieldIpv4, host.FieldMAC:
+		case host.FieldIP, host.FieldMAC:
 			values[i] = new(sql.NullString)
 		case host.ForeignKeys[0]: // scan_id
 			values[i] = new(sql.NullInt64)
@@ -85,12 +89,18 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			h.ID = int(value.Int64)
-		case host.FieldIpv4:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field ipv4", values[i])
+			h.ID = int64(value.Int64)
+		case host.FieldIsIpv4:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_ipv4", values[i])
 			} else if value.Valid {
-				h.Ipv4 = value.String
+				h.IsIpv4 = value.Bool
+			}
+		case host.FieldIP:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ip", values[i])
+			} else if value.Valid {
+				h.IP = value.String
 			}
 		case host.FieldMAC:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -108,8 +118,8 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for edge-field scan_id", value)
 			} else if value.Valid {
-				h.scan_id = new(int)
-				*h.scan_id = int(value.Int64)
+				h.scan_id = new(int64)
+				*h.scan_id = int64(value.Int64)
 			}
 		default:
 			h.selectValues.Set(columns[i], values[i])
@@ -152,8 +162,11 @@ func (h *Host) String() string {
 	var builder strings.Builder
 	builder.WriteString("Host(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", h.ID))
-	builder.WriteString("ipv4=")
-	builder.WriteString(h.Ipv4)
+	builder.WriteString("is_ipv4=")
+	builder.WriteString(fmt.Sprintf("%v", h.IsIpv4))
+	builder.WriteString(", ")
+	builder.WriteString("ip=")
+	builder.WriteString(h.IP)
 	builder.WriteString(", ")
 	builder.WriteString("mac=")
 	builder.WriteString(h.MAC)

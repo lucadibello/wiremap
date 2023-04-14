@@ -10,11 +10,12 @@ import (
 var (
 	// HostsColumns holds the columns for the "hosts" table.
 	HostsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "ipv4", Type: field.TypeString, Unique: true},
-		{Name: "mac", Type: field.TypeString, Unique: true},
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "is_ipv4", Type: field.TypeBool, Default: true},
+		{Name: "ip", Type: field.TypeString, Unique: true, Size: 39},
+		{Name: "mac", Type: field.TypeString, Unique: true, Size: 17},
 		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},
-		{Name: "scan_id", Type: field.TypeInt, Nullable: true},
+		{Name: "scan_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// HostsTable holds the schema information for the "hosts" table.
 	HostsTable = &schema.Table{
@@ -24,7 +25,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "hosts_scans_hosts",
-				Columns:    []*schema.Column{HostsColumns[4]},
+				Columns:    []*schema.Column{HostsColumns[5]},
 				RefColumns: []*schema.Column{ScansColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -32,7 +33,7 @@ var (
 	}
 	// ScansColumns holds the columns for the "scans" table.
 	ScansColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "filename", Type: field.TypeString},
 		{Name: "total_hosts", Type: field.TypeInt64, Default: 0},
 		{Name: "total_packets", Type: field.TypeInt64, Default: 0},

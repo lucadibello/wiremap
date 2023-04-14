@@ -9,53 +9,58 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int) predicate.Host {
+func ID(id int64) predicate.Host {
 	return predicate.Host(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.Host {
+func IDEQ(id int64) predicate.Host {
 	return predicate.Host(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.Host {
+func IDNEQ(id int64) predicate.Host {
 	return predicate.Host(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.Host {
+func IDIn(ids ...int64) predicate.Host {
 	return predicate.Host(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.Host {
+func IDNotIn(ids ...int64) predicate.Host {
 	return predicate.Host(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.Host {
+func IDGT(id int64) predicate.Host {
 	return predicate.Host(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.Host {
+func IDGTE(id int64) predicate.Host {
 	return predicate.Host(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.Host {
+func IDLT(id int64) predicate.Host {
 	return predicate.Host(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.Host {
+func IDLTE(id int64) predicate.Host {
 	return predicate.Host(sql.FieldLTE(FieldID, id))
 }
 
-// Ipv4 applies equality check predicate on the "ipv4" field. It's identical to Ipv4EQ.
-func Ipv4(v string) predicate.Host {
-	return predicate.Host(sql.FieldEQ(FieldIpv4, v))
+// IsIpv4 applies equality check predicate on the "is_ipv4" field. It's identical to IsIpv4EQ.
+func IsIpv4(v bool) predicate.Host {
+	return predicate.Host(sql.FieldEQ(FieldIsIpv4, v))
+}
+
+// IP applies equality check predicate on the "ip" field. It's identical to IPEQ.
+func IP(v string) predicate.Host {
+	return predicate.Host(sql.FieldEQ(FieldIP, v))
 }
 
 // MAC applies equality check predicate on the "mac" field. It's identical to MACEQ.
@@ -68,69 +73,79 @@ func PacketsSent(v int64) predicate.Host {
 	return predicate.Host(sql.FieldEQ(FieldPacketsSent, v))
 }
 
-// Ipv4EQ applies the EQ predicate on the "ipv4" field.
-func Ipv4EQ(v string) predicate.Host {
-	return predicate.Host(sql.FieldEQ(FieldIpv4, v))
+// IsIpv4EQ applies the EQ predicate on the "is_ipv4" field.
+func IsIpv4EQ(v bool) predicate.Host {
+	return predicate.Host(sql.FieldEQ(FieldIsIpv4, v))
 }
 
-// Ipv4NEQ applies the NEQ predicate on the "ipv4" field.
-func Ipv4NEQ(v string) predicate.Host {
-	return predicate.Host(sql.FieldNEQ(FieldIpv4, v))
+// IsIpv4NEQ applies the NEQ predicate on the "is_ipv4" field.
+func IsIpv4NEQ(v bool) predicate.Host {
+	return predicate.Host(sql.FieldNEQ(FieldIsIpv4, v))
 }
 
-// Ipv4In applies the In predicate on the "ipv4" field.
-func Ipv4In(vs ...string) predicate.Host {
-	return predicate.Host(sql.FieldIn(FieldIpv4, vs...))
+// IPEQ applies the EQ predicate on the "ip" field.
+func IPEQ(v string) predicate.Host {
+	return predicate.Host(sql.FieldEQ(FieldIP, v))
 }
 
-// Ipv4NotIn applies the NotIn predicate on the "ipv4" field.
-func Ipv4NotIn(vs ...string) predicate.Host {
-	return predicate.Host(sql.FieldNotIn(FieldIpv4, vs...))
+// IPNEQ applies the NEQ predicate on the "ip" field.
+func IPNEQ(v string) predicate.Host {
+	return predicate.Host(sql.FieldNEQ(FieldIP, v))
 }
 
-// Ipv4GT applies the GT predicate on the "ipv4" field.
-func Ipv4GT(v string) predicate.Host {
-	return predicate.Host(sql.FieldGT(FieldIpv4, v))
+// IPIn applies the In predicate on the "ip" field.
+func IPIn(vs ...string) predicate.Host {
+	return predicate.Host(sql.FieldIn(FieldIP, vs...))
 }
 
-// Ipv4GTE applies the GTE predicate on the "ipv4" field.
-func Ipv4GTE(v string) predicate.Host {
-	return predicate.Host(sql.FieldGTE(FieldIpv4, v))
+// IPNotIn applies the NotIn predicate on the "ip" field.
+func IPNotIn(vs ...string) predicate.Host {
+	return predicate.Host(sql.FieldNotIn(FieldIP, vs...))
 }
 
-// Ipv4LT applies the LT predicate on the "ipv4" field.
-func Ipv4LT(v string) predicate.Host {
-	return predicate.Host(sql.FieldLT(FieldIpv4, v))
+// IPGT applies the GT predicate on the "ip" field.
+func IPGT(v string) predicate.Host {
+	return predicate.Host(sql.FieldGT(FieldIP, v))
 }
 
-// Ipv4LTE applies the LTE predicate on the "ipv4" field.
-func Ipv4LTE(v string) predicate.Host {
-	return predicate.Host(sql.FieldLTE(FieldIpv4, v))
+// IPGTE applies the GTE predicate on the "ip" field.
+func IPGTE(v string) predicate.Host {
+	return predicate.Host(sql.FieldGTE(FieldIP, v))
 }
 
-// Ipv4Contains applies the Contains predicate on the "ipv4" field.
-func Ipv4Contains(v string) predicate.Host {
-	return predicate.Host(sql.FieldContains(FieldIpv4, v))
+// IPLT applies the LT predicate on the "ip" field.
+func IPLT(v string) predicate.Host {
+	return predicate.Host(sql.FieldLT(FieldIP, v))
 }
 
-// Ipv4HasPrefix applies the HasPrefix predicate on the "ipv4" field.
-func Ipv4HasPrefix(v string) predicate.Host {
-	return predicate.Host(sql.FieldHasPrefix(FieldIpv4, v))
+// IPLTE applies the LTE predicate on the "ip" field.
+func IPLTE(v string) predicate.Host {
+	return predicate.Host(sql.FieldLTE(FieldIP, v))
 }
 
-// Ipv4HasSuffix applies the HasSuffix predicate on the "ipv4" field.
-func Ipv4HasSuffix(v string) predicate.Host {
-	return predicate.Host(sql.FieldHasSuffix(FieldIpv4, v))
+// IPContains applies the Contains predicate on the "ip" field.
+func IPContains(v string) predicate.Host {
+	return predicate.Host(sql.FieldContains(FieldIP, v))
 }
 
-// Ipv4EqualFold applies the EqualFold predicate on the "ipv4" field.
-func Ipv4EqualFold(v string) predicate.Host {
-	return predicate.Host(sql.FieldEqualFold(FieldIpv4, v))
+// IPHasPrefix applies the HasPrefix predicate on the "ip" field.
+func IPHasPrefix(v string) predicate.Host {
+	return predicate.Host(sql.FieldHasPrefix(FieldIP, v))
 }
 
-// Ipv4ContainsFold applies the ContainsFold predicate on the "ipv4" field.
-func Ipv4ContainsFold(v string) predicate.Host {
-	return predicate.Host(sql.FieldContainsFold(FieldIpv4, v))
+// IPHasSuffix applies the HasSuffix predicate on the "ip" field.
+func IPHasSuffix(v string) predicate.Host {
+	return predicate.Host(sql.FieldHasSuffix(FieldIP, v))
+}
+
+// IPEqualFold applies the EqualFold predicate on the "ip" field.
+func IPEqualFold(v string) predicate.Host {
+	return predicate.Host(sql.FieldEqualFold(FieldIP, v))
+}
+
+// IPContainsFold applies the ContainsFold predicate on the "ip" field.
+func IPContainsFold(v string) predicate.Host {
+	return predicate.Host(sql.FieldContainsFold(FieldIP, v))
 }
 
 // MACEQ applies the EQ predicate on the "mac" field.

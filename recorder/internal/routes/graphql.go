@@ -1,10 +1,9 @@
 package routes
 
 import (
+	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
 	"github.com/lucadibello/Wiremap/recorder/internal/graph/resolvers"
-
-	"github.com/99designs/gqlgen/graphql/handler"
 )
 
 func GraphQL(resolver *resolvers.Resolver) *handler.Server {

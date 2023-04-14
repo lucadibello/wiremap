@@ -108,8 +108,8 @@ func (hq *HostQuery) FirstX(ctx context.Context) *Host {
 
 // FirstID returns the first Host ID from the query.
 // Returns a *NotFoundError when no Host ID was found.
-func (hq *HostQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (hq *HostQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = hq.Limit(1).IDs(setContextOp(ctx, hq.ctx, "FirstID")); err != nil {
 		return
 	}
@@ -121,7 +121,7 @@ func (hq *HostQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (hq *HostQuery) FirstIDX(ctx context.Context) int {
+func (hq *HostQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := hq.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -159,8 +159,8 @@ func (hq *HostQuery) OnlyX(ctx context.Context) *Host {
 // OnlyID is like Only, but returns the only Host ID in the query.
 // Returns a *NotSingularError when more than one Host ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (hq *HostQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (hq *HostQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = hq.Limit(2).IDs(setContextOp(ctx, hq.ctx, "OnlyID")); err != nil {
 		return
 	}
@@ -176,7 +176,7 @@ func (hq *HostQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (hq *HostQuery) OnlyIDX(ctx context.Context) int {
+func (hq *HostQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := hq.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -204,7 +204,7 @@ func (hq *HostQuery) AllX(ctx context.Context) []*Host {
 }
 
 // IDs executes the query and returns a list of Host IDs.
-func (hq *HostQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (hq *HostQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if hq.ctx.Unique == nil && hq.path != nil {
 		hq.Unique(true)
 	}
@@ -216,7 +216,7 @@ func (hq *HostQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (hq *HostQuery) IDsX(ctx context.Context) []int {
+func (hq *HostQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := hq.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -300,12 +300,12 @@ func (hq *HostQuery) WithScan(opts ...func(*ScanQuery)) *HostQuery {
 // Example:
 //
 //	var v []struct {
-//		Ipv4 string `json:"ipv4,omitempty"`
+//		IsIpv4 bool `json:"is_ipv4,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Host.Query().
-//		GroupBy(host.FieldIpv4).
+//		GroupBy(host.FieldIsIpv4).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (hq *HostQuery) GroupBy(field string, fields ...string) *HostGroupBy {
@@ -323,11 +323,11 @@ func (hq *HostQuery) GroupBy(field string, fields ...string) *HostGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Ipv4 string `json:"ipv4,omitempty"`
+//		IsIpv4 bool `json:"is_ipv4,omitempty"`
 //	}
 //
 //	client.Host.Query().
-//		Select(host.FieldIpv4).
+//		Select(host.FieldIsIpv4).
 //		Scan(ctx, &v)
 func (hq *HostQuery) Select(fields ...string) *HostSelect {
 	hq.ctx.Fields = append(hq.ctx.Fields, fields...)
@@ -419,8 +419,8 @@ func (hq *HostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Host, e
 }
 
 func (hq *HostQuery) loadScan(ctx context.Context, query *ScanQuery, nodes []*Host, init func(*Host), assign func(*Host, *Scan)) error {
-	ids := make([]int, 0, len(nodes))
-	nodeids := make(map[int][]*Host)
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Host)
 	for i := range nodes {
 		if nodes[i].scan_id == nil {
 			continue
@@ -464,7 +464,7 @@ func (hq *HostQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (hq *HostQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(host.Table, host.Columns, sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64))
 	_spec.From = hq.sql
 	if unique := hq.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

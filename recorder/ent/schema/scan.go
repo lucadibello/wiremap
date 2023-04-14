@@ -19,7 +19,7 @@ type Scan struct {
 func (Scan) Fields() []ent.Field {
 	return []ent.Field{
 		// Int primary key
-		field.Int("id").
+		field.Int64("id").
 			Unique().
 			Immutable().
 			StorageKey("id"),
