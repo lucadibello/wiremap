@@ -42,3 +42,5 @@ require (
 	golang.org/x/tools v0.6.0 // indirect
 	nhooyr.io/websocket v1.8.7 // indirect
 )
+
+replace github.com/lucadibello/Wiremap/grpc => ../grpc
