@@ -1,0 +1,56 @@
+package grpcclient
+
+import (
+	"fmt"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+)
+
+type grpcClientInterface struct {
+	conn *grpc.ClientConn
+}
+
+type GrpcRecorderClient struct {
+	grpcClientInterface
+
+	Client pb.RecorderClient
+}
+
+func newConnection(config *config.Config) (*grpc.ClientConn, error) {
+	var opts []grpc.DialOption
+	// Create insecure connection
+	opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
+
+	// Build server address
+	address := fmt.Sprintf("%s:%d", config.Recorder.Grpc.Host, config.Recorder.Grpc.Port)
+
+	// Dial the server
+	conn, err := grpc.Dial(address, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return conn, nil
+}
+
+func CreateRecorderGrpcClient(config *config.Config) (*GrpcRecorderClient, error) {
+	conn, err := newConnection(config)
+	if err != nil {
+		return nil, err
+	}
+
+	recorderClient := pb.NewRecorderClient(conn)
+
+	return &GrpcRecorderClient{
+		grpcClientInterface: grpcClientInterface{
+			conn: conn,
+		},
+		Client: recorderClient,
+	}, nil
+}
+
+func (c *grpcClientInterface) Close() {
+	c.conn.Close()
+}
