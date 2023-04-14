@@ -24,6 +24,9 @@ func NewRecorderServer(entClient *ent.Client, logger *log.Logger) pb.RecorderSer
 }
 
 func (s *recorderServer) RecordScan(ctx context.Context, input *pb.CreateScanRequest) (*pb.CreateScanResponse, error) {
+	// Log request
+	s.logger.Printf("[gRPC] Received request to record a new scan from file %s (size: %d, hosts: %d, packets: %d)", input.FileName, input.FileSize, input.TotalHosts, input.TotalPackets)
+
 	// Create scan input struct
 	entInput := ent.CreateScanInput{
 		Filename:     input.FileName,
@@ -47,6 +50,9 @@ func (s *recorderServer) RecordScan(ctx context.Context, input *pb.CreateScanReq
 }
 
 func (s *recorderServer) RecordHost(ctx context.Context, input *pb.CreateHostRequest) (*pb.CreateHostResponse, error) {
+	// Log request
+	s.logger.Printf("[gRPC] Received request to record a new host for scan '%d' with IP %s and MAC %s", input.ScanId, input.Ip, input.Mac)
+
 	// Create ent input struct
 	entInput := ent.CreateHostInput{
 		IsIpv4: &input.IsIpv4,
