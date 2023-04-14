@@ -55,10 +55,11 @@ func (s *recorderServer) RecordHost(ctx context.Context, input *pb.CreateHostReq
 
 	// Create ent input struct
 	entInput := ent.CreateHostInput{
-		IsIpv4: &input.IsIpv4,
-		IP:     input.Ip,
-		ScanID: &input.ScanId,
-		MAC:    input.Mac,
+		IsIpv4:      &input.IsIpv4,
+		IP:          input.Ip,
+		ScanID:      &input.ScanId,
+		MAC:         input.Mac,
+		PacketsSent: &input.PacketsSent,
 	}
 
 	// Save host in the database + relative scan_id foreign key
@@ -68,6 +69,7 @@ func (s *recorderServer) RecordHost(ctx context.Context, input *pb.CreateHostReq
 
 	// Check for errors
 	if err != nil {
+		s.logger.Printf("[gRPC] Error while saving host in database: %s", err)
 		return nil, err
 	}
 

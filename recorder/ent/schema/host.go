@@ -34,7 +34,6 @@ func (Host) Fields() []ent.Field {
 		// IP
 		field.String("ip").
 			MaxLen(39). // 39 is the max length of an IPv6 address
-			Unique().
 			Immutable().
 			Annotations(
 				entgql.OrderField("IP"),
@@ -43,7 +42,6 @@ func (Host) Fields() []ent.Field {
 		field.String("mac").
 			Match(regexp.MustCompile(`^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$`)).
 			MaxLen(17).
-			Unique().
 			Immutable().
 			Annotations(
 				entgql.OrderField("MAC"),
