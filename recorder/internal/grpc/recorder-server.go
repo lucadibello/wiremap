@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"log"
 
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 	"github.com/lucadibello/Wiremap/recorder/ent"
@@ -11,11 +12,13 @@ type recorderServer struct {
 	pb.UnimplementedRecorderServer
 
 	entClient *ent.Client
+	logger    *log.Logger
 }
 
-func NewRecorderServer(entClient *ent.Client) pb.RecorderServer {
+func NewRecorderServer(entClient *ent.Client, logger *log.Logger) pb.RecorderServer {
 	s := &recorderServer{
 		entClient: entClient,
+		logger:    logger,
 	}
 	return s
 }

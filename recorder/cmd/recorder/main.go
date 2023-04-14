@@ -42,6 +42,15 @@ func main() {
 	}
 	defer postgreClient.Close() // close the connection when the program exits
 
+	// Start gRPC server
+	go func() {
+		// Start gRPC server
+		if err := routes.StartGRPCServer(&config, postgreClient.Client, logger); err != nil {
+			logger.Fatal(err)
+		}
+		logger.Println("gRPC server stopped.")
+	}()
+
 	// Playground endpoint (only if enabled in config)
 	if config.Webserver.GraphqlPlaygroundEnabled {
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")

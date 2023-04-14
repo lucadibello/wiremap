@@ -26,11 +26,12 @@ type Config struct {
 		Port                     int    `yaml:"port"`                     // Port to listen on
 	}
 	Grpc struct {
-		Port int `yaml:"port"` // Port to listen on
-		Tls struct {
-			Enabled bool   `yaml:"enabled"` // Enable TLS
+		Host string `yaml:"host"` // Host to listen on
+		Port int    `yaml:"port"` // Port to listen on
+		Tls  struct {
+			Enabled      bool   `yaml:"enabled"`      // Enable TLS
 			CertFilePath string `yaml:"certFilePath"` // Path to the TLS certificate file
-			KeyFilePath string `yaml:"keyFilePath"` // Path to the TLS key file
+			KeyFilePath  string `yaml:"keyFilePath"`  // Path to the TLS key file
 		}
 	}
 }
