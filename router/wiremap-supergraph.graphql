@@ -134,16 +134,9 @@ enum link__Purpose {
 
 type Mutation
   @join__type(graph: DECODER)
-  @join__type(graph: RECORDER)
 {
-  startUploadChallenge: String! @join__field(graph: DECODER)
-  startScan(fileId: String!): String! @join__field(graph: DECODER)
-
-  """Create a new scan"""
-  createScan(input: CreateScanInput!): Scan! @join__field(graph: RECORDER)
-
-  """Update an existing scan"""
-  deleteScan(id: ID!): Scan! @join__field(graph: RECORDER)
+  startUploadChallenge: String!
+  startScan(fileId: String!): Int!
 }
 
 """
