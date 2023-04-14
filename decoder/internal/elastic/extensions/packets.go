@@ -15,7 +15,6 @@ func SearchPackets(client *elastic.Elastic) ([]*graph.Packet, error) {
 			"match_all": map[string]interface{}{},
 		},
 	})
-
 	if err != nil {
 		return nil, err
 	}
