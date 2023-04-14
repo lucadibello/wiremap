@@ -13,10 +13,10 @@ import (
 
 	"github.com/lucadibello/Wiremap/decoder/internal/converter"
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
-	"github.com/lucadibello/Wiremap/decoder/internal/graph"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	"github.com/lucadibello/Wiremap/decoder/internal/signer"
+	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 )
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
@@ -45,47 +45,50 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 }
 
 // StartScan is the resolver for the startScan field.
-func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string, error) {
+func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int, error) {
 	// Check that there is a file in the queue with the given ID
 	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
 	if err != nil {
-		return "", err
+		r.Logger.Println("Error getting queued file: ", err)
+		return -1, err
 	} else if queuedFile == nil {
-		return "", fmt.Errorf("no file with ID %s found in the queue", fileID)
+		r.Logger.Printf("No file with ID %s found in the queue", fileID)
+		return -1, fmt.Errorf("no file with ID %s found in the queue", fileID)
 	}
 
 	// Build the file path URI (fix automatically if '/' is double or missing)
 	filepath := filepath.Join(r.Config.Scanner.QueueDirectory, queuedFile.FileName)
 
 	// Ensure that the file exists + open it
-	info, err := os.Stat(filepath)
+	_, err = os.Stat(filepath)
 	if os.IsNotExist(err) {
-		return "", fmt.Errorf("file with ID %s does not exist in the queue", fileID)
-	}
-
-	// Open file
-	file, err := os.Open(filepath)
-	if err != nil {
-		return "", err
+		r.Logger.Printf("File with ID %s does not exist in the queue", fileID)
+		return -1, fmt.Errorf("file with ID %s does not exist in the queue", fileID)
 	}
 
 	// Start the scan
+	r.Logger.Printf("Starting scan of file %s", filepath)
 	startTime := time.Now()
-	hosts := pcap.DecodePcap(file)
+	hosts, err := pcap.DecodePcap(filepath)
+	if err != nil {
+		r.Logger.Println("Error decoding pcap file: ", err)
+		return -1, err
+	}
 
 	// Remove the file from the queue
 	err = r.MongoDriver.DeleteQueuedFile(fileID)
 	if err != nil {
 		r.Logger.Println("Error deleting queued file: ", err)
-		return "", err
+		return -1, err
 	}
 
 	// Remove the file from the filesystem
 	err = os.Remove(filepath)
 	if err != nil {
 		r.Logger.Println("Error deleting queued file: ", err)
-		return "", err
+		return -1, err
 	}
+	r.Logger.Printf("Removed file %s from the queue", filepath)
 
 	// Define int64 counter for total packets
 	totalPackets := 0
@@ -101,20 +104,30 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (string
 	}
 	r.Logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 
-	// Now, notify other microservice that a new scan has been completed using graphql federation
-	res, err := r.GraphQLDriver.CreateNewScan(&graph.CreateScanInput{
-		// Define input for graphql-client
-		Filename:     queuedFile.FileName,
-		TotalHosts:   len(hosts),
-		TotalPackets: totalPackets,
-		FileSize:     int(info.Size()),
-		HostIDs:      []int{}, // FIXME: This should be the IDs of the hosts that were indexed
-	})
+	// Convert timeout to time duration
+	timeout, err := time.ParseDuration(r.Config.Recorder.Grpc.Timeout)
 	if err != nil {
-		r.Logger.Println("Error creating new scan: ", err)
-		return "", err
+		r.Logger.Println("Error parsing gRPC timeout from config file: ", err)
+		return -1, err
 	}
-	return fmt.Sprintf("%d", res.ID), nil
+
+	// Now, send the scan to the recorder service using the gRPC client
+	timeoutContext, cancel := context.WithTimeout(context.Background(), timeout)
+	resp, err := r.GrpcRecorderClient.Client.RecordScan(timeoutContext, &pb.CreateScanRequest{
+		FileName:     queuedFile.OriginalName,
+		TotalHosts:   int64(len(hosts)),
+		TotalPackets: int64(totalPackets),
+		FileSize:     queuedFile.FileSize,
+	})
+	defer cancel()
+
+	if err != nil {
+		r.Logger.Println("Error sending scan to recorder service: ", err)
+		return -1, err
+	}
+
+	// Return the ID of the scan
+	return int(resp.ScanId), nil
 }
 
 // Packets is the resolver for the packets field.
