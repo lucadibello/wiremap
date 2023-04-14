@@ -3,8 +3,8 @@ package main
 import (
 	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
-	"github.com/lucadibello/Wiremap/decoder/internal/graph"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/resolvers"
+	"github.com/lucadibello/Wiremap/decoder/internal/grpcclient"
 	"github.com/lucadibello/Wiremap/decoder/internal/logger"
 	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
 	"github.com/lucadibello/Wiremap/decoder/internal/routes"
@@ -40,23 +40,45 @@ func main() {
 	logger.Println("Starting application...")
 
 	// Create elastic client + elastic basic indices (if they don't exist)
+	logger.Println("Creating ElasticSearch client...")
 	elastic, err := elastic.GetElasticClient(&config, logger)
 	if err != nil {
 		logger.Fatal(err)
 	}
+	logger.Println("Successfully created ElasticSearch client: ")
+	// Print cluster info
+	info, err := elastic.GetClusterInfo()
+	if err != nil {
+		logger.Fatal(fmt.Errorf("error while printing ElasticSearch cluster information: %w", err))
+	}
+	logger.Printf("\t- Cluster name: %s", info.Name)
+	logger.Printf("\t- Client version: %s", info.ClientVersion)
+	logger.Printf("\t- Server version: %s", info.ServerVersion)
+
+	logger.Println("Creating ElasticSearch indices if they don't exist...")
 	err = elastic.CreateIndices()
 	if err != nil {
 		logger.Fatal(err)
 	}
+	logger.Println("Done. Created indices if they didn't exist.")
 
 	// Create mongo client + mongo basic database (if it doesn't exist)
+	logger.Println("Creating MongoDB client...")
 	mongoDriver, err := mongo.NewDriver(&config)
 	if err != nil {
 		logger.Fatal(err)
 	}
+	defer mongoDriver.Client.Disconnect(mongoDriver.Ctx)
 
-	// Create GraphQL driver
-	graphQlDriver := graph.NewGraphQLDriver(&config)
+	logger.Println("Successfully created MongoDB client")
+
+	// Create grpc client for recorder service
+	logger.Println("Creating gRPC client for recorder service...")
+	grpcRecorderClient, err := grpcclient.CreateRecorderGrpcClient(&config)
+	if err != nil {
+		logger.Fatal(err)
+	}
+	logger.Println("Successfully created gRPC client for recorder service")
 
 	// Create CORS
 	cors := cors.New(cors.Options{
@@ -91,11 +113,11 @@ func main() {
 
 	// GraphQL endpoint
 	r.Handle("/query", routes.GraphQL(&resolvers.Resolver{
-		Config:        &config,
-		Logger:        logger,
-		ElasticClient: elastic,
-		MongoDriver:   mongoDriver,
-		GraphQLDriver: graphQlDriver,
+		Config:             &config,
+		Logger:             logger,
+		ElasticClient:      elastic,
+		MongoDriver:        mongoDriver,
+		GrpcRecorderClient: grpcRecorderClient,
 	}))
 
 	// Health check endpoint

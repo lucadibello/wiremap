@@ -45,15 +45,15 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 }
 
 // StartScan is the resolver for the startScan field.
-func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int, error) {
+func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64, error) {
 	// Check that there is a file in the queue with the given ID
 	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
 	if err != nil {
 		r.Logger.Println("Error getting queued file: ", err)
-		return -1, err
+		return 0, err
 	} else if queuedFile == nil {
 		r.Logger.Printf("No file with ID %s found in the queue", fileID)
-		return -1, fmt.Errorf("no file with ID %s found in the queue", fileID)
+		return 0, fmt.Errorf("no file with ID %s found in the queue", fileID)
 	}
 
 	// Build the file path URI (fix automatically if '/' is double or missing)
@@ -63,7 +63,7 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int, e
 	_, err = os.Stat(filepath)
 	if os.IsNotExist(err) {
 		r.Logger.Printf("File with ID %s does not exist in the queue", fileID)
-		return -1, fmt.Errorf("file with ID %s does not exist in the queue", fileID)
+		return 0, fmt.Errorf("file with ID %s does not exist in the queue", fileID)
 	}
 
 	// Start the scan
@@ -72,43 +72,35 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int, e
 	hosts, err := pcap.DecodePcap(filepath)
 	if err != nil {
 		r.Logger.Println("Error decoding pcap file: ", err)
-		return -1, err
+		return 0, err
 	}
 
 	// Remove the file from the queue
 	err = r.MongoDriver.DeleteQueuedFile(fileID)
 	if err != nil {
 		r.Logger.Println("Error deleting queued file: ", err)
-		return -1, err
+		return 0, err
 	}
 
 	// Remove the file from the filesystem
 	err = os.Remove(filepath)
 	if err != nil {
 		r.Logger.Println("Error deleting queued file: ", err)
-		return -1, err
+		return 0, err
 	}
 	r.Logger.Printf("Removed file %s from the queue", filepath)
 
-	// Define int64 counter for total packets
-	totalPackets := 0
+	// Count total packets
+	var totalPackets int64 = 0
 	for _, host := range hosts {
-		r.Logger.Printf("Indexing host '%s'", host.MacAddress)
-		totalPackets += len(host.Packets)
-
-		// Remove the packet array from the host
-		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
-		if err != nil {
-			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
-		}
+		totalPackets += int64(len(host.Packets))
 	}
-	r.Logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
 
 	// Convert timeout to time duration
 	timeout, err := time.ParseDuration(r.Config.Recorder.Grpc.Timeout)
 	if err != nil {
 		r.Logger.Println("Error parsing gRPC timeout from config file: ", err)
-		return -1, err
+		return 0, err
 	}
 
 	// Now, send the scan to the recorder service using the gRPC client
@@ -116,18 +108,32 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int, e
 	resp, err := r.GrpcRecorderClient.Client.RecordScan(timeoutContext, &pb.CreateScanRequest{
 		FileName:     queuedFile.OriginalName,
 		TotalHosts:   int64(len(hosts)),
-		TotalPackets: int64(totalPackets),
-		FileSize:     queuedFile.FileSize,
+		TotalPackets: totalPackets,
+		FileSize:     int64(queuedFile.FileSize),
 	})
 	defer cancel()
-
 	if err != nil {
 		r.Logger.Println("Error sending scan to recorder service: ", err)
-		return -1, err
+		return 0, err
 	}
 
+	// Convert id to int64
+	scanId := int64(resp.ScanId)
+
+	// Now, index the packets
+	startTime = time.Now()
+	for _, host := range hosts {
+		r.Logger.Printf("Indexing host '%s'", host.MacAddress)
+		// Remove the packet array from the host
+		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
+		if err != nil {
+			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+		}
+	}
+	r.Logger.Printf("Indexed %d hosts of scan %d in %s", len(hosts), scanId, time.Since(startTime))
+
 	// Return the ID of the scan
-	return int(resp.ScanId), nil
+	return scanId, nil
 }
 
 // Packets is the resolver for the packets field.
