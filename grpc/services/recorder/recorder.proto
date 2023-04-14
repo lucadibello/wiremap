@@ -17,13 +17,13 @@ message CreateScanRequest {
   string file_name = 1;
 
   // Total number of hosts in the scan.
-  int32 total_hosts = 2;
+  int64 total_hosts = 2;
 
   // Total packets in the scan.
-  int32 total_packets = 3;
+  int64 total_packets = 3;
 
   // File size of the scan.
-  int32 file_size = 4;
+  int64 file_size = 4;
 }
 
 message CreateScanResponse {
