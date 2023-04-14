@@ -73,8 +73,8 @@ const uploadPCAP = async (
   })
 }
 
-const startScan = async (fileId: string): Promise<string> => {
-  const { data } = await client.mutate<{ startScan: string }>({
+const startScan = async (fileId: string): Promise<number> => {
+  const { data } = await client.mutate<{ startScan: number }>({
     mutation: gql`
       mutation ($fileId: String!) {
         startScan(fileId: $fileId)
@@ -84,6 +84,8 @@ const startScan = async (fileId: string): Promise<string> => {
       fileId,
     },
   })
+
+  console.log(data)
 
   if (data && data.startScan) {
     return Promise.resolve(data.startScan)
