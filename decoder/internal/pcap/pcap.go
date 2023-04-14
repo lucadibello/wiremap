@@ -41,6 +41,7 @@ type Host struct {
 	MacAddress string
 	IpAddress  string
 	Packets    []SimplePacket
+	IsIpv4     bool
 }
 
 func decodeRawPort(rawPort []byte) int {
@@ -121,6 +122,7 @@ func extractUniqueHosts(file string) ([]Host, error) {
 			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = &Host{
 				MacAddress: simplePacket.Layer2.SourceMacAddress,
 				IpAddress:  simplePacket.Layer3.SourceIpAddress,
+				IsIpv4:     simplePacket.Layer3.Version == 4,
 				Packets:    []SimplePacket{simplePacket},
 			}
 		} else {

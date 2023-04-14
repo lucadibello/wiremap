@@ -68,7 +68,6 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 
 	// Start the scan
 	r.Logger.Printf("Starting scan of file %s", filepath)
-	startTime := time.Now()
 	hosts, err := pcap.DecodePcap(filepath)
 	if err != nil {
 		r.Logger.Println("Error decoding pcap file: ", err)
@@ -92,8 +91,12 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 
 	// Count total packets
 	var totalPackets int64 = 0
+	// Hashmap to store hosts packet count (mac address -> packet count)
+	hostsPacketCount := make(map[string]int64)
 	for _, host := range hosts {
 		totalPackets += int64(len(host.Packets))
+		// Add the host to the hosts packet count map
+		hostsPacketCount[host.MacAddress] = int64(len(host.Packets))
 	}
 
 	// Convert timeout to time duration
@@ -105,13 +108,13 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 
 	// Now, send the scan to the recorder service using the gRPC client
 	timeoutContext, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
 	resp, err := r.GrpcRecorderClient.Client.RecordScan(timeoutContext, &pb.CreateScanRequest{
 		FileName:     queuedFile.OriginalName,
 		TotalHosts:   int64(len(hosts)),
 		TotalPackets: totalPackets,
 		FileSize:     int64(queuedFile.FileSize),
 	})
-	defer cancel()
 	if err != nil {
 		r.Logger.Println("Error sending scan to recorder service: ", err)
 		return 0, err
@@ -121,9 +124,23 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 	scanId := int64(resp.ScanId)
 
 	// Now, index the packets
-	startTime = time.Now()
+	startTime := time.Now()
 	for _, host := range hosts {
-		r.Logger.Printf("Indexing host '%s'", host.MacAddress)
+		r.Logger.Printf("Indexing host '%s', total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+
+		// Notify record host to the recorder service
+		timeoutContext, cancel = context.WithTimeout(context.Background(), timeout)
+		defer cancel()
+		if _, err = r.GrpcRecorderClient.Client.RecordHost(timeoutContext, &pb.CreateHostRequest{
+			ScanId:      scanId,
+			Mac:         host.MacAddress,
+			PacketsSent: hostsPacketCount[host.MacAddress],
+			Ip:          host.IpAddress,
+			IsIpv4:      host.IsIpv4,
+		}); err != nil {
+			r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
+		}
+
 		// Remove the packet array from the host
 		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
 		if err != nil {
