@@ -1,4 +1,4 @@
-module grpc
+module github.com/lucadibello/Wiremap/grpc
 
 go 1.20
 
