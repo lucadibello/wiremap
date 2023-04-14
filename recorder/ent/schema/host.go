@@ -23,10 +23,7 @@ func (Host) Fields() []ent.Field {
 		field.Int("id").
 			Unique().
 			Immutable().
-			StorageKey("id").
-			Annotations(
-				entgql.OrderField("ID"),
-			),
+			StorageKey("id"),
 		// IPv4
 		field.String("ipv4").
 			Match(regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)).

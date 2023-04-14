@@ -300,16 +300,6 @@ func (h *HostQuery) Paginate(
 }
 
 var (
-	// HostOrderFieldID orders Host by id.
-	HostOrderFieldID = &HostOrderField{
-		field: host.FieldID,
-		toCursor: func(h *Host) Cursor {
-			return Cursor{
-				ID:    h.ID,
-				Value: h.ID,
-			}
-		},
-	}
 	// HostOrderFieldIpv4 orders Host by ipv4.
 	HostOrderFieldIpv4 = &HostOrderField{
 		field: host.FieldIpv4,
@@ -346,8 +336,6 @@ var (
 func (f HostOrderField) String() string {
 	var str string
 	switch f.field {
-	case host.FieldID:
-		str = "ID"
 	case host.FieldIpv4:
 		str = "IPV4"
 	case host.FieldMAC:
@@ -370,8 +358,6 @@ func (f *HostOrderField) UnmarshalGQL(v interface{}) error {
 		return fmt.Errorf("HostOrderField %T must be a string", v)
 	}
 	switch str {
-	case "ID":
-		*f = *HostOrderFieldID
 	case "IPV4":
 		*f = *HostOrderFieldIpv4
 	case "MAC":

@@ -58,7 +58,6 @@ input HostOrder {
 }
 """Properties by which Host connections can be ordered."""
 enum HostOrderField {
-  ID
   IPV4
   MAC
   PACKETS_SENT
@@ -192,4 +191,15 @@ input UpdateScanInput {
   addHostIDs: [ID!]
   removeHostIDs: [ID!]
   clearHosts: Boolean
+}
+type Mutation {
+  """
+  Create a new scan
+  """
+  createScan(input: CreateScanInput!): Scan!
+
+  """
+  Update an existing scan
+  """
+  deleteScan(id: ID!): Scan!
 }
