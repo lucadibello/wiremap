@@ -6,10 +6,10 @@ package resolvers
 
 import (
 	"context"
-	"recorder/ent"
-	"recorder/internal/graph/generated"
 
 	"entgo.io/contrib/entgql"
+	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
 )
 
 // Node is the resolver for the node field.

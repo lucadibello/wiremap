@@ -21,9 +21,9 @@ resolver:
   dir: internal/graph/resolvers
 
 autobind:
-  - recorder/ent
-  - recorder/ent/scan
-  - recorder/ent/host
+  - github.com/lucadibello/Wiremap/recorder/ent
+  - github.com/lucadibello/Wiremap/recorder/ent/scan
+  - github.com/lucadibello/Wiremap/recorder/ent/host
 
 models:
   ID:
@@ -32,7 +32,7 @@ models:
       - github.com/99designs/gqlgen/graphql.Int
   Node:
     model:
-      - ./ent.Noder
+      - github.com/lucadibello/Wiremap/recorder/ent.Noder
   Time:
     model:
       - github.com/99designs/gqlgen/graphql.Time

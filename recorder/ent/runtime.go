@@ -3,10 +3,11 @@
 package ent
 
 import (
-	"recorder/ent/host"
-	"recorder/ent/scan"
-	"recorder/ent/schema"
 	"time"
+
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
+	"github.com/lucadibello/Wiremap/recorder/ent/schema"
 )
 
 // The init function reads all schema descriptors with runtime code

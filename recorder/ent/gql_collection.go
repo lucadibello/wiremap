@@ -4,12 +4,12 @@ package ent
 
 import (
 	"context"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.

@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"recorder/internal/graph/generated"
-	"recorder/internal/graph/resolvers"
+	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/recorder/internal/graph/resolvers"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 )

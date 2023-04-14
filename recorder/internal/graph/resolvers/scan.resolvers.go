@@ -6,9 +6,10 @@ package resolvers
 
 import (
 	"context"
-	"recorder/ent"
-	"recorder/internal/graph/generated"
 	"time"
+
+	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
 )
 
 // CreateScan is the resolver for the createScan field.

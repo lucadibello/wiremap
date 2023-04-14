@@ -4,12 +4,12 @@ package ent
 
 import (
 	"context"
-	"recorder/ent/predicate"
-	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // ScanDelete is the builder for deleting a Scan entity.

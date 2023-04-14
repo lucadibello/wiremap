@@ -4,12 +4,12 @@ package ent
 
 import (
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"strings"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // Host is the model entity for the Host schema.

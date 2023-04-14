@@ -4,7 +4,7 @@ import (
 	"io"
 	"log"
 	"os"
-	"recorder/internal/config"
+	"github.com/lucadibello/Wiremap/recorder/internal/config"
 )
 
 func New(config config.Config) *log.Logger {

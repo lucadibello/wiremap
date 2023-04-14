@@ -8,15 +8,14 @@ import (
 	"fmt"
 	"log"
 
-	"recorder/ent/migrate"
-
-	"recorder/ent/host"
-	"recorder/ent/scan"
+	"github.com/lucadibello/Wiremap/recorder/ent/migrate"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // Client is the client that holds all ent builders.

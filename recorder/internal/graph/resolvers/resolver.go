@@ -2,8 +2,8 @@ package resolvers
 
 import (
 	"log"
-	"recorder/ent"
-	"recorder/internal/config"
+	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/internal/config"
 )
 
 // This file will not be regenerated automatically.

@@ -4,12 +4,12 @@ package ent
 
 import (
 	"context"
-	"recorder/ent/host"
-	"recorder/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
 )
 
 // HostDelete is the builder for deleting a Host entity.

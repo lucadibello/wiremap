@@ -4,12 +4,12 @@ package ent
 
 import (
 	"fmt"
-	"recorder/ent/scan"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // Scan is the model entity for the Scan schema.

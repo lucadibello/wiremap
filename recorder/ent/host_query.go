@@ -6,13 +6,13 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"recorder/ent/host"
-	"recorder/ent/predicate"
-	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // HostQuery is the builder for querying Host entities.

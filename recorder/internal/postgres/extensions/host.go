@@ -3,7 +3,8 @@ package extensions
 import (
 	"context"
 	"fmt"
-	"recorder/ent"
+
+	"github.com/lucadibello/Wiremap/recorder/ent"
 
 	"github.com/google/uuid"
 )

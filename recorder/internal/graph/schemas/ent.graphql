@@ -67,7 +67,7 @@ enum HostOrderField {
 An object with an ID.
 Follows the [Relay Global Object Identification Specification](https://relay.dev/graphql/objectidentification.htm)
 """
-interface Node @goModel(model: "recorder/ent.Noder") {
+interface Node @goModel(model: "github.com/lucadibello/Wiremap/recorder/ent.Noder") {
   """The id of the object."""
   id: ID!
 }
@@ -192,15 +192,4 @@ input UpdateScanInput {
   addHostIDs: [ID!]
   removeHostIDs: [ID!]
   clearHosts: Boolean
-}
-type Mutation {
-  """
-  Create a new scan
-  """
-  createScan(input: CreateScanInput!): Scan!
-
-  """
-  Update an existing scan
-  """
-  deleteScan(id: ID!): Scan!
 }

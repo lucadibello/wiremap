@@ -7,14 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"strconv"
 
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/errcode"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 

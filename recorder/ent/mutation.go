@@ -6,14 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/predicate"
-	"recorder/ent/scan"
 	"sync"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 const (

@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"recorder/internal/config"
-	"recorder/internal/graph/resolvers"
-	"recorder/internal/logger"
-	"recorder/internal/postgres"
-	"recorder/internal/routes"
-	"recorder/internal/splashscreen"
+
+	"github.com/lucadibello/Wiremap/recorder/internal/config"
+	"github.com/lucadibello/Wiremap/recorder/internal/graph/resolvers"
+	"github.com/lucadibello/Wiremap/recorder/internal/logger"
+	"github.com/lucadibello/Wiremap/recorder/internal/postgres"
+	"github.com/lucadibello/Wiremap/recorder/internal/routes"
+	"github.com/lucadibello/Wiremap/recorder/internal/splashscreen"
 
 	"github.com/99designs/gqlgen/graphql/playground"
 )

@@ -6,14 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"reflect"
 	"sync"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // ent aliases to avoid import conflicts in user's code.

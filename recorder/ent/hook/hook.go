@@ -5,7 +5,8 @@ package hook
 import (
 	"context"
 	"fmt"
-	"recorder/ent"
+
+	"github.com/lucadibello/Wiremap/recorder/ent"
 )
 
 // The HostFunc type is an adapter to allow the use of ordinary

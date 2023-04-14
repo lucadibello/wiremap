@@ -5,8 +5,6 @@ package ent
 import (
 	"context"
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"sync"
 	"sync/atomic"
 
@@ -16,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/schema"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/hashicorp/go-multierror"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 	"golang.org/x/sync/semaphore"
 )
 

@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"recorder/ent"
-	"recorder/ent/migrate"
-	"recorder/internal/config"
+
+	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/ent/migrate"
+	"github.com/lucadibello/Wiremap/recorder/internal/config"
 
 	_ "github.com/lib/pq"
 )
