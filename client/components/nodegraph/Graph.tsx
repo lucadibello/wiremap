@@ -161,6 +161,23 @@ const ProviderFlow = () => {
     onOpen()
   }
 
+  const updateNode = (nodeId: string, newModel: string) => {
+    const newNodes = nodes.map(node => {
+      if (node.id === nodeId) {
+        return {
+          ...node,
+          data: { ...node.data, model: newModel },
+          style: {
+            ...node.style,
+            background: colorSwitch(newModel),
+          },
+        }
+      }
+      return node
+    })
+    setNodes(newNodes)
+  }
+
   return (
     <div className="zoompanflow">
       <ReactFlowProvider>
@@ -174,7 +191,12 @@ const ProviderFlow = () => {
           />
         </div>
       </ReactFlowProvider>
-      <NodeModal isOpen={isOpen} node={selectedNode} onClose={onClose} />
+      <NodeModal
+        isOpen={isOpen}
+        node={selectedNode}
+        onClose={onClose}
+        updateNode={updateNode}
+      />
     </div>
   )
 }
