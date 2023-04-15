@@ -10,8 +10,11 @@ import ReactFlow, {
 import 'reactflow/dist/style.css'
 import Sidebar from './Sidebar'
 import './Graph.module.css'
+import { useDisclosure } from '@chakra-ui/react'
+import NodeModal from './NodeModal'
+import { NodeData, NodeProps } from './types'
 
-const initialNodes = [
+const initialNodes: NodeProps[] = [
   {
     id: '1',
     type: 'input',
@@ -132,7 +135,10 @@ const colorSwitch = (model: any) => {
 }
 
 const ProviderFlow = () => {
-  const [nodes, setNodes, onNodesChange] = useNodesState(
+  const { isOpen, onOpen, onClose } = useDisclosure()
+  const [selectedNode, setSelectedNode] = useState<NodeProps | null>(null)
+
+  const [nodes, setNodes] = useNodesState<NodeData>(
     initialNodes.map(node => ({
       ...node,
       type: 'default',
@@ -144,11 +150,16 @@ const ProviderFlow = () => {
       },
     }))
   )
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  const [edges, setEdges] = useEdgesState(initialEdges)
   const onConnect = useCallback(
     (params: Edge | Connection) => setEdges(els => addEdge(params, els)),
     []
   )
+
+  const onNodeClick = (event: React.MouseEvent, node: NodeProps) => {
+    setSelectedNode(node)
+    onOpen()
+  }
 
   return (
     <div className="zoompanflow">
@@ -158,12 +169,12 @@ const ProviderFlow = () => {
             nodes={nodes}
             edges={edges}
             onConnect={onConnect}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
+            onNodeClick={onNodeClick}
             fitView
           />
         </div>
       </ReactFlowProvider>
+      <NodeModal isOpen={isOpen} node={selectedNode} onClose={onClose} />
     </div>
   )
 }
