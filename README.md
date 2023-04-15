@@ -8,7 +8,7 @@
 ## System architecture
 
 <p align="center">
-	<img alt="Wiremap system architecture" src="./doc/system-architecture.svg" />
+	<img alt="Wiremap system architecture" src="./doc/system-architecture.png" />
 </p>
 
 ## Tech stack
