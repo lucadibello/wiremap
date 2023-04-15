@@ -5,6 +5,12 @@
 </p>
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 
+## System architecture
+
+<p align="center">
+	<img alt="Wiremap system architecture" src="./doc/system-architecture.svg" />
+</p>
+
 ## Tech stack
 
 ### Frontend

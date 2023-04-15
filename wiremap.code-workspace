@@ -14,6 +14,12 @@
 		},
 		{
 			"path": "grpc"
+		},
+		{
+			"path": "vault"
+		},
+		{
+			"path": "doc"
 		}
 	],
 	"settings": {}
