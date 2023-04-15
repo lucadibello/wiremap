@@ -20,12 +20,6 @@ import Navbar from '@/components/navbar'
 import Footer from '@/components/Footer'
 import { useState } from 'react'
 
-const links = [
-  { label: 'Home', href: '/' },
-  { label: 'All alerts', href: '/allalerts' },
-  { label: 'Settings', href: '/settingspage' },
-]
-
 // Theme switcher component
 const ThemeSwitcher = () => {
   const { colorMode, toggleColorMode } = useColorMode()
@@ -65,7 +59,7 @@ const NotificationsToggle = () => {
 const SettingsPage = () => {
   return (
     <Box minHeight="100vh" flexDirection="column" display="flex">
-      <Navbar links={links} />
+      <Navbar />
       <Container
         as={VStack}
         maxW="container.xl"

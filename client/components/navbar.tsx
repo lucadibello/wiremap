@@ -20,6 +20,7 @@ import {
   useDisclosure,
 } from '@chakra-ui/react'
 import { HamburgerIcon } from '@chakra-ui/icons'
+
 type LinkItem = {
   label: string
   href: string
@@ -29,7 +30,14 @@ type NavbarProps = {
   links: LinkItem[]
 }
 
-const Navbar = ({ links }: NavbarProps) => {
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'All alerts', href: '/allalerts' },
+  { label: 'Settings', href: '/settingspage' },
+  { label: 'My Profile', href: '/myprofile' },
+]
+
+const Navbar = () => {
   const { isOpen, onOpen, onClose } = useDisclosure()
   const theme = useTheme()
 

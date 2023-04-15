@@ -11,12 +11,6 @@ import { Resizable } from 're-resizable'
 import DashboardCharts from '@/components/DashboardCharts'
 import Footer from '@/components/Footer'
 
-const links = [
-  { label: 'Home', href: '/' },
-  { label: 'All alerts', href: '/allalerts' },
-  { label: 'Settings', href: '/settingspage' },
-]
-
 const Homepage = () => {
   const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
 
@@ -41,7 +35,7 @@ const Homepage = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar links={links} />
+      <Navbar />
       <Box flex="1" height="calc(100% - 3rem)">
         <Resizable
           className={styles['resizable-container']}
