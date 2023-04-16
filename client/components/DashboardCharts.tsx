@@ -74,321 +74,236 @@ const percentageIPV4 = [
 
 const COLORS = ['#8884d8', '#82ca9d']
 
+const Card = ({ children }: { children: React.ReactNode }) => (
+  <Center
+    bg="gray.200"
+    borderRadius="md"
+    boxShadow="lg"
+    p={4}
+    m={2}
+    width="100%"
+    height="100%"
+  >
+    {children}
+  </Center>
+)
+
 const DashboardCharts = () => {
-  /*   return (
-    <div>
-      <h3>Numero totale di pacchetti trasmessi per ogni host:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={barData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="ip" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="packets" fill="#8884d8" />
-        </BarChart>
-      </ResponsiveContainer>
-
-      <h3>Distribuzione delle dimensioni dei pacchetti nella rete:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={histogramData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="size" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="frequency" fill="#82ca9d">
-            {histogramData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % 20]} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-
-      <h3>Distribuzione del protocollo utilizzato nella rete:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" fill="#8884d8" />
-          <Tooltip />
-          <Legend />
-        </PieChart>
-      </ResponsiveContainer>
-
-      <h3>Numero di pacchetti trasmessi per intervallo di tempo:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={lineData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="time" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Line type="monotone" dataKey="packets" stroke="#8884d8" />
-        </LineChart>
-      </ResponsiveContainer>
-
-      <h3>
-        Distribuzione delle porte sorgente e di destinazione utilizzate nella
-        rete:
-      </h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={stackedBarData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="port" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="source" fill="#8884d8" />
-          <Bar dataKey="destination" fill="#82ca9d" />
-        </BarChart>
-      </ResponsiveContainer>
-
-      <h3>Numero di host scoperti per ogni scansione:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart
-          width={500}
-          height={300}
-          data={numHostForEachScan}
-          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="scan_id" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="num_hosts" fill="#8884d8" />
-        </BarChart>
-      </ResponsiveContainer>
-
-      <h3>Dimensione dei file per ogni scansione:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart
-          width={500}
-          height={300}
-          data={sizeFileForEachScan}
-          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="time" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Line
-            type="monotone"
-            dataKey="size"
-            stroke="#8884d8"
-            activeDot={{ r: 8 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-
-      <h3>Percentuale di pacchetti IPv4:</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <RadialBarChart
-          width={200}
-          height={200}
-          innerRadius="60%"
-          outerRadius="80%"
-          data={percentageIPV4}
-        >
-          <RadialBar
-            startAngle={90}
-            endAngle={-270}
-            label={{ fill: '#666', position: 'insideStart' }}
-            background
-            dataKey="value"
-          />
-          <Legend
-            iconSize={10}
-            width={120}
-            height={140}
-            layout="vertical"
-            verticalAlign="middle"
-            align="right"
-          />
-        </RadialBarChart>
-      </ResponsiveContainer>
-    </div>
-  ) */
-
   return (
     <VStack spacing={8}>
       <Grid templateRows="repeat(2, 1fr)" gap={4}>
         <Box overflowX="scroll" display="flex" width="100%">
           {/* Primo grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Numero totale di pacchetti trasmessi per ogni host:
-            </Heading>
-            <ResponsiveContainer width={500} height={300}>
-              <BarChart data={barData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="ip" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="packets" fill="#8884d8" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md" mb={4}>
+                Numero totale di pacchetti trasmessi per ogni host:
+              </Heading>
+              {/* Primo grafico */}
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={300}>
+                  <BarChart data={barData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="ip" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="packets" fill="#8884d8" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Secondo grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Distribuzione delle dimensioni dei pacchetti nella rete:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <BarChart data={histogramData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="size" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="frequency" fill="#82ca9d">
-                  {histogramData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % 20]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Distribuzione delle dimensioni dei pacchetti nella rete:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <BarChart data={histogramData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="size" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="frequency" fill="#82ca9d">
+                      {histogramData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % 20]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Terzo grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Distribuzione del protocollo utilizzato nella rete:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  dataKey="value"
-                  nameKey="name"
-                  fill="#8884d8"
-                />
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Distribuzione del protocollo utilizzato nella rete:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      fill="#8884d8"
+                    />
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Quarto grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Numero di pacchetti trasmessi per intervallo di tempo:{' '}
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <LineChart data={lineData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="packets" stroke="#8884d8" />
-              </LineChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Numero di pacchetti trasmessi per intervallo di tempo:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <LineChart data={lineData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="packets" stroke="#8884d8" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
         </Box>
 
         <Box overflowX="scroll" display="flex" width="100%">
           {/* Quinto grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Distribuzione delle porte sorgente e di destinazione utilizzate
-              nella rete:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <BarChart data={stackedBarData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="port" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="source" fill="#8884d8" />
-                <Bar dataKey="destination" fill="#82ca9d" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Distribuzione delle porte sorgente e di destinazione utilizzate
+                nella rete:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <BarChart data={stackedBarData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="port" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="source" fill="#8884d8" />
+                    <Bar dataKey="destination" fill="#82ca9d" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Sesto grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Numero di host scoperti per ogni scansione:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <BarChart
-                width={500}
-                height={300}
-                data={numHostForEachScan}
-                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="scan_id" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="num_hosts" fill="#8884d8" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Numero di host scoperti per ogni scansione:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <BarChart
+                    width={500}
+                    height={300}
+                    data={numHostForEachScan}
+                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="scan_id" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="num_hosts" fill="#8884d8" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Settimo grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Dimensione dei file per ogni scansione:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <LineChart
-                width={500}
-                height={300}
-                data={sizeFileForEachScan}
-                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="size"
-                  stroke="#8884d8"
-                  activeDot={{ r: 8 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md">
+                Dimensione dei file per ogni scansione:
+              </Heading>
+              <Center flexDirection="column">
+                <ResponsiveContainer width={500} height={200}>
+                  <LineChart
+                    width={500}
+                    height={300}
+                    data={sizeFileForEachScan}
+                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line
+                      type="monotone"
+                      dataKey="size"
+                      stroke="#8884d8"
+                      activeDot={{ r: 8 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
 
           {/* Ottavo grafico */}
-          <Center flexDirection="column">
-            <Heading as="h3" size="md">
-              Percentuale di pacchetti IPv4:
-            </Heading>
-            <ResponsiveContainer width={500} height={200}>
-              <RadialBarChart
-                width={200}
-                height={200}
-                innerRadius="60%"
-                outerRadius="80%"
-                data={percentageIPV4}
-              >
-                <RadialBar
-                  startAngle={90}
-                  endAngle={-270}
-                  label={{ fill: '#666', position: 'insideStart' }}
-                  background
-                  dataKey="value"
-                />
-                <Legend
-                  iconSize={10}
-                  width={120}
-                  height={140}
-                  layout="vertical"
-                  verticalAlign="middle"
-                  align="right"
-                />
-              </RadialBarChart>
-            </ResponsiveContainer>
-          </Center>
+          <Card>
+            <VStack>
+              <Heading as="h3" size="md" mb={4}>
+                Percentuale di pacchetti IPv4:
+              </Heading>
+              <Center flexDirection="column">
+                <Heading as="h3" size="md">
+                  Percentuale di pacchetti IPv4:
+                </Heading>
+                <ResponsiveContainer width={500} height={200}>
+                  <RadialBarChart
+                    width={200}
+                    height={200}
+                    innerRadius="60%"
+                    outerRadius="80%"
+                    data={percentageIPV4}
+                  >
+                    <RadialBar
+                      startAngle={90}
+                      endAngle={-270}
+                      label={{ fill: '#666', position: 'insideStart' }}
+                      background
+                      dataKey="value"
+                    />
+                    <Legend
+                      iconSize={10}
+                      width={120}
+                      height={140}
+                      layout="vertical"
+                      verticalAlign="middle"
+                      align="right"
+                    />
+                  </RadialBarChart>
+                </ResponsiveContainer>
+              </Center>
+            </VStack>
+          </Card>
         </Box>
       </Grid>
     </VStack>

@@ -9,7 +9,6 @@ import {
   ModalHeader,
   ModalOverlay,
   HStack,
-  Badge,
   Select,
 } from '@chakra-ui/react'
 import { NodeProps } from './types'

@@ -33,6 +33,7 @@ type NavbarProps = {
 const links = [
   { label: 'Home', href: '/' },
   { label: 'Device Details', href: '/devicedetailspage' },
+  { label: 'Network Health', href: '/networkhealthpage' },
   { label: 'All alerts', href: '/allalerts' },
   { label: 'Settings', href: '/settingspage' },
   { label: 'My Profile', href: '/myprofile' },

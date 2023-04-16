@@ -78,7 +78,6 @@ const Homepage = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                {/* <DashboardTab /> */}
                 <DashboardCharts />
               </TabPanel>
               <TabPanel>
