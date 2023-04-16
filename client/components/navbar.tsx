@@ -36,6 +36,7 @@ const links = [
   { label: 'Network Health', href: '/networkhealthpage' },
   { label: 'All alerts', href: '/allalerts' },
   { label: 'Reporting', href: '/reportingpage' },
+  { label: 'Help', href: '/helpdocumentation' },
   { label: 'Settings', href: '/settingspage' },
   { label: 'My Profile', href: '/myprofile' },
 ]
