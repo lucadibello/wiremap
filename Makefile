@@ -1,5 +1,5 @@
-generate_certs: ## Create certificates to encrypt the gRPC connection
-	@echo "Creating certificates..."
+generate-cert: ## Create certificate to encrypt the gRPC connection
+	@echo "Creating certificate..."
 	@openssl genrsa -out ca.key 4096
 	@openssl req -new -x509 -key ca.key -sha256 -subj "/C=CH/ST=CH/OU=Wiremap" -days 365 -out ca.cert
 	@openssl genrsa -out service.key 4096
@@ -12,4 +12,4 @@ generate_certs: ## Create certificates to encrypt the gRPC connection
 	@rm ca.key
 	@rm ca.srl
 	@rm service.csr
-	@echo "Certificates created."
+	@echo "Certificate created."
