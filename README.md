@@ -8,7 +8,7 @@
 ## System architecture
 
 <p align="center">
-	<img alt="Wiremap system architecture" src="./doc/system-architecture.png" />
+	<img alt="Wiremap system architecture" src="./doc/diagrams/system-architecture.png" />
 </p>
 
 ## Tech stack
@@ -29,17 +29,17 @@ The backend has a microservice architecture, with two services:
 1. `decoder`
 2. `recorder`
 
-The services are written entirely in [Go](https://golang.org/) and the communication between clients and services is done through a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway to provide a single API endpoint for all the clients.
+Our project is a set of services that are written entirely in [Go](https://golang.org/). The communication between clients and services is done through a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway, which provides a single API endpoint for all clients. This approach simplifies the communication between clients and services and makes it easier to scale the system horizontally as needed.
 
-The [supergraph](https://www.apollographql.com/supergraph/) (build using Apollo's [Rover CLI](https://www.apollographql.com/docs/rover/)) resulting from the federation is self-hosted using [Apollo Router](https://www.apollographql.com/docs/router/). This allows us to:
+To create the federation, we use Apollo's [Rover CLI](https://www.apollographql.com/docs/rover/) to build a [supergraph](https://www.apollographql.com/supergraph/). This supergraph is self-hosted using [Apollo Router](ttps://www.apollographql.com/docs/router/), which allows us to easily scale the services horizontally by adding more replicas, as well as add new services without having to change the clients. It also masks the internal architecture of the services from the clients, providing an extra layer of security.
 
-- Easily scale horizontally the services by adding more replicas
-- Easily add new services without having to change the clients
-- Mask the internal architecture of the services from the clients
+To ensure secure authentication and authorization of our users, we use [Keycloak](https://www.keycloak.org/) - an open source Identity and Access Management solution. The authentication is done using [OpenID Connect](https://openid.net/connect/), which provides a secure and easy-to-use authentication mechanism. The authorization is done using [Keycloak's Authorization Services](https://www.keycloak.org/docs/latest/authorization_services/), which provide fine-grained access control to our services.
+
+By using these technologies, we have created a scalable, secure and maintainable architecture for our project. We hope that this documentation will help you understand our project better.
 
 In addition, to easily manage the services containers, we use [Docker Compose](https://docs.docker.com/compose/).
 
-#### Decoder
+#### Decoder Microservice
 
 Decodes PCAP files and stores the extracted packets into ElasticSearch. It also provides a GraphQL API to query the data.
 
@@ -50,7 +50,7 @@ Tech stack:
 - [gqlgen](https://gqlgen.com/)
 - [gopacket](https://github.com/google/gopacket)
 
-#### Recorder
+#### Recorder microservice
 
 Keeps track of the scanned PCAP files and the hosts that were found during the scan. It also provides a GraphQL API to query the data.
   
@@ -60,3 +60,128 @@ Tech stack:
 - [PostgreSQL](https://www.postgresql.org/)
 - [gqlgen](https://gqlgen.com/)
 - [Ent](https://entgo.io/)
+
+#### API gateway
+
+The API gateway is a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway that provides a single API endpoint for all the clients. The router is self-hosted using [Apollo Router](https://www.apollographql.com/docs/router/) which provides a precompiled Rust binary that runs as a standalone server. It includes a built-in [OpenTelemetry](https://opentelemetry.io/) collector that can be used to collect metrics and traces from the services and also [Apollo Studio Explorer](https://www.apollographql.com/docs/studio/explorer/) which provides a web interface to explore and query the supergraph.
+
+#### Keycloak
+
+While traditional JWT tokens can provide a simple and lightweight way to handle user authentication and authorization, they can be difficult to manage and secure at scale. Keycloak provides a centralized and scalable solution that simplifies user management and enables fine-grained access control across our services (see [Keycloak documentation](https://www.keycloak.org/documentation.html)).
+
+With Keycloak, we can easily set up and manage user accounts, groups, and roles, and define policies for user authentication and authorization. Keycloak also supports various authentication mechanisms, including username/password, social logins, and multi-factor authentication, making it easier to implement secure and user-friendly authentication in our services.
+
+Another advantage of Keycloak is that it supports OAuth 2.0 and OpenID Connect protocols, which are widely used in modern web applications and provide additional security features like token revocation and refresh tokens. Keycloak also provides integration with external identity providers like Google, Facebook, and GitHub (see [Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html)), making it easier to implement single sign-on (SSO) across our services.
+
+In summary, Keycloak provides a comprehensive and secure solution for user authentication and authorization, with features like centralized user management, fine-grained access control, and support for modern authentication protocols. These features make it easier to implement secure and scalable authentication in our services, which is why we chose to use Keycloak in our project.
+
+
+## Getting started
+
+### Prerequisites
+
+The following tools are required to run the project:
+
+- **Docker** version 17.06.0 or later (see [installation instructions](https://docs.docker.com/get-docker/))
+- **Docker Compose** version 1.29.0 or later (see [installation instructions](https://docs.docker.com/compose/install/))
+- **Rover CLI** v0.13.0 or later (see [installation instructions](https://www.apollographql.com/docs/rover/getting-started/))
+- **Go** version 1.18 or later (see [installation instructions](https://golang.org/doc/install))
+- **Node.js** version 14 or later (see [installation instructions](https://nodejs.org/en/download/))
+- **npm** version 7.24.0 or later (see [installation instructions](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)) or **yarn** version 1.22.0 or later (see [installation instructions](https://yarnpkg.com/getting-started/install))
+- **make** version 3.81 or later (see [installation instructions](https://www.gnu.org/software/make/))
+
+### Running the project for development
+
+To run the project, follow these steps:
+
+**1 - Clone the repository:**
+
+```bash
+git clone git@github.com:lucadibello/Wiremap.git
+cd Wiremap
+````
+
+1. **Generate a self-signed certificate for gRPC communication:**
+
+```bash
+make generate-cert
+```
+
+This command will generate a self-signed certificate (extension `.pem`), a `.cert` file and a `.key` file. The `.cert` and `.key` files will be used by the `decoder` service to enable TLS communication with the `recorder` service. The `.pem` file will be used by the `recorder` service to enable TLS communication with the `decoder` service`.
+
+**2 - Setup and start `decoder` microservice:**
+
+Copy the `.env.example` file to `.env` and set the `MONGO_USERNAME` and `MONGO_PASSWORD` environment variables:
+
+```bash
+cp decoder/.env.example decoder/.env
+vim decoder/.env
+```
+
+Start the required containers (ElasticSearch + Kibana + MongoDB):
+
+```bash
+cd decoder
+docker-compose up -d
+```
+
+Before starting the decoder service, both ElasticSearch and Kibana must be up and running. Kibana provides a graphical interface to explore data in ElasticSearch. During Kibana's first start, a setup link will appear in the logs to guide us through the setup process. Once Kibana is set up, we can configure the decoder service to use it. Example of unconfigured Kibana logs:
+
+```log
+kibana           | 
+kibana           | 
+kibana           | i Kibana has not been configured.
+kibana           | 
+kibana           | Go to http://0.0.0.0:5601/?code=450299 to get started.
+kibana           | 
+kibana           | 
+```
+
+**2.1 - Enter the elastic container and generate an enrollment token for Kibana:**
+
+```bash
+docker exec -it elasticsearch /bin/bash
+./bin/elasticsearch-create-enrollment-token -s kibana
+```
+Paste this token in the configuration page.
+
+**2.2 - Reset `elastic` user password:**
+
+```bash
+docker exec -it elasticsearch /bin/bash
+bin/elasticsearch-reset-password --auto --silent --batch -u elastic
+```
+
+Use the new password to log in to Kibana (**default username is `elastic`**).
+
+> Note: Keep this password in a safe place, as it will be used to configure the `decoder` service later.
+
+**2.3 - Generate the GraphQL schema and start the service:**
+
+```bash
+(cd decoder && make generate)
+```
+
+This command will download all the required dependencies and generate the GraphQL schema.
+
+**2.4 - Configure the `decoder` service:**
+
+Now, we need to configure the settings for the `decoder` service. Copy the `decoder/configs/config.example.yaml` file to `decoder/configs/config.yaml` and set the required fields:
+
+```bash
+cp decoder/configs/config.example.yaml decoder/configs/config.yaml
+vim decoder/configs/config.yaml
+```
+
+**2.5 - Start the `decoder` service:**
+
+```bash
+The `decoder` service is now ready to be started:
+
+```bash
+(cd decoder && make run)
+```
+
+**3 - Setup and start `recorder` microservice:**
+
+> WORK IN PROGRESS
