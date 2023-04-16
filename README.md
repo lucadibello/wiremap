@@ -175,8 +175,9 @@ vim decoder/configs/config.yaml
 
 **2.5 - Start the `decoder` service:**
 
-```bash
 The `decoder` service is now ready to be started:
+
+```bash
 
 ```bash
 (cd decoder && make run)
@@ -185,3 +186,17 @@ The `decoder` service is now ready to be started:
 **3 - Setup and start `recorder` microservice:**
 
 > WORK IN PROGRESS
+
+## Wiremap inner workings
+
+### User file upload through the API Gateway
+
+To optimize file uploading in the decoder service, we use a two-step process inspired by Google and Amazon APIs. When a user wants to upload a file, they first send a request to the API Gateway with the file metadata. The API Gateway then returns a signed URL, which the user can use to upload the file directly to the decoder service. This approach has two main advantages:
+
+- The API Gateway is not required to handle large files, as the user uploads the file directly to the decoder service.
+
+- There is no need to store the file in the API Gateway or any other storage service since the file is uploaded directly to the decoder service where it will later be processed.
+
+The following diagram shows the two-step process for uploading a file:
+
+![File upload process](./doc/diagrams/upload-flow.png)
