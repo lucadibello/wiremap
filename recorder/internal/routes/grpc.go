@@ -1,20 +1,10 @@
 package routes
 
 import (
-	"crypto"
-	"crypto/rand"
-	"crypto/rsa"
-	"crypto/tls"
-	"crypto/x509"
 	"fmt"
 	"log"
 	"net"
-	"net/url"
-	"os"
-	"time"
 
-	"github.com/johanbrandhorst/certify"
-	"github.com/johanbrandhorst/certify/issuers/vault"
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 	"github.com/lucadibello/Wiremap/recorder/ent"
 	"github.com/lucadibello/Wiremap/recorder/internal/config"
@@ -22,59 +12,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 )
-
-type RSA struct {
-	bits int
-}
-
-func (r RSA) Generate() (crypto.PrivateKey, error) {
-	return rsa.GenerateKey(rand.Reader, r.bits)
-}
-
-func vaultCert(certificateName string) (credentials.TransportCredentials, error) {
-	// Read certificate from Vault
-	f, err := os.ReadFile(certificateName)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read certificate from Vault: %w", err)
-	}
-	cp := x509.NewCertPool()
-	if !cp.AppendCertsFromPEM(f) {
-		return nil, fmt.Errorf("failed to parse certificate from Vault")
-	}
-
-	// Create Certify issuer
-	issuer := &vault.Issuer{
-		URL: &url.URL{
-			Scheme: "https",
-			Host:   "0.0.0.0:8200",
-		},
-		TLSConfig: &tls.Config{
-			RootCAs: cp,
-		},
-		Token: "Wiremap",
-		Role:  "grpc",
-	}
-	cfg := certify.CertConfig{
-		SubjectAlternativeNames: []string{"localhost"},
-		IPSubjectAlternativeNames: []net.IP{
-			net.ParseIP("127.0.0.1"),
-			net.ParseIP("::1"),
-			net.ParseIP("0.0.0.0"),
-		},
-		KeyGenerator: RSA{bits: 2048},
-	}
-	c := &certify.Certify{
-		CommonName:  "localhost",
-		Issuer:      issuer,
-		Cache:       certify.NewMemCache(),
-		CertConfig:  &cfg,
-		RenewBefore: 24 * time.Hour,
-	}
-	tlsConfig := &tls.Config{
-		GetCertificate: c.GetCertificate,
-	}
-	return credentials.NewTLS(tlsConfig), nil
-}
 
 func StartGRPCServer(config *config.Config, entClient *ent.Client, logger *log.Logger) error {
 	// Start listening
@@ -85,20 +22,21 @@ func StartGRPCServer(config *config.Config, entClient *ent.Client, logger *log.L
 		return err
 	}
 
-	// Read certificate from vault
-	creds, err := vaultCert("ca.cert")
-	if err != nil {
-		return fmt.Errorf("failed to read certificate from Vault: %w", err)
+	opts := []grpc.ServerOption{}
+	if config.Grpc.Tls.Enabled {
+		// Load certificate from file
+		creds, err := credentials.NewServerTLSFromFile(config.Grpc.Tls.CertFilePath, config.Grpc.Tls.KeyFilePath)
+		if err != nil {
+			return err
+		}
+		logger.Println("gRPC TLS has been enabled")
+		opts = append(opts, grpc.Creds(creds))
 	}
-	opts := []grpc.ServerOption{
-		grpc.Creds(creds),
-	}
-
-	logger.Println("gRPC server started at grpc://" + address)
 
 	// Create gRPC server + register services
-	server := grpc.NewServer(opts)
+	server := grpc.NewServer(opts...)
 	pb.RegisterRecorderServer(server, services.NewRecorderServer(entClient, logger))
+	logger.Println("gRPC server started at grpc://" + address)
 
 	// Print list of registered services
 	logger.Println("Registered gRPC services: ")

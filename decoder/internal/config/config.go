@@ -73,6 +73,10 @@ type Config struct {
 			Host    string `yaml:"host"`    // Host of the recorder service
 			Port    int    `yaml:"port"`    // Port of the recorder service
 			Timeout string `yaml:"timeout"` // Timeout for the gRPC connection (e.g. "10s")
+			Tls     struct {
+				Enabled    bool   `yaml:"enabled"`    // Enable TLS
+				CaFilePath string `yaml:"caFilePath"` // Path to the CA file
+			}
 		}
 	}
 }

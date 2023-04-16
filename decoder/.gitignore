@@ -43,3 +43,6 @@ internal/graph/generated
 
 # Avoid to commit the file queue
 queue/
+
+# Avoid to commit certificates
+certs/
