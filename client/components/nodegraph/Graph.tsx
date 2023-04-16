@@ -33,7 +33,7 @@ const ProviderFlow = () => {
   const { isOpen, onOpen, onClose } = useDisclosure()
   const [selectedNode, setSelectedNode] = useState<NodeProps | null>(null)
 
-  const [nodes, setNodes] = useNodesState<NodeData>(
+  const [nodes, setNodes] = useState<NodeProps[]>(
     initialNodes.map(node => ({
       ...node,
       type: 'default',
@@ -45,7 +45,8 @@ const ProviderFlow = () => {
       },
     }))
   )
-  const [edges, setEdges] = useEdgesState(initialEdges)
+  const [edges, setEdges] = useState<Edge[]>(initialEdges)
+
   const onConnect = useCallback(
     (params: Edge | Connection) => setEdges(els => addEdge(params, els)),
     []
@@ -76,7 +77,7 @@ const ProviderFlow = () => {
   return (
     <div className="zoompanflow">
       <ReactFlowProvider>
-        <div className="reactflow-wrapper" style={{ height: 600 }}>
+        <div className="reactflow-wrapper" style={{ height: 1000 }}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -84,14 +85,14 @@ const ProviderFlow = () => {
             onNodeClick={onNodeClick}
             fitView
           />
+          <NodeModal
+            isOpen={isOpen}
+            node={selectedNode}
+            onClose={onClose}
+            updateNode={updateNode}
+          />
         </div>
       </ReactFlowProvider>
-      <NodeModal
-        isOpen={isOpen}
-        node={selectedNode}
-        onClose={onClose}
-        updateNode={updateNode}
-      />
     </div>
   )
 }

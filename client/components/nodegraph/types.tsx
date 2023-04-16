@@ -2,6 +2,8 @@ export interface NodeData {
   label: string
   model: string
   mac: string
+  packetsReceived: number
+  packetsSent: number
 }
 
 export interface NodeProps {

@@ -70,6 +70,14 @@ const NodeModal = ({ isOpen, node, onClose, updateNode }: NodeModalProps) => {
               <option value="device">Device</option>
             </Select>
           </HStack>
+          <HStack>
+            <Text fontWeight={'bold'}>Packets Received:</Text>
+            <Text>{node.data.packetsReceived}</Text>
+          </HStack>
+          <HStack>
+            <Text fontWeight={'bold'}>Packets Sent:</Text>
+            <Text>{node.data.packetsSent}</Text>
+          </HStack>
         </ModalBody>
         <ModalFooter>
           <Button colorScheme="green" mr={3} onClick={handleUpdateClick}>
