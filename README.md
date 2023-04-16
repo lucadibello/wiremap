@@ -200,3 +200,5 @@ To optimize file uploading in the decoder service, we use a two-step process ins
 The following diagram shows the two-step process for uploading a file:
 
 ![File upload process](./doc/diagrams/upload-flow.png)
+
+> Apollo published a [blog post](https://www.apollographql.com/blog/backend/file-uploads/file-upload-best-practices/) about the best practices for file uploading in GraphQL-based services.
