@@ -22,8 +22,6 @@ start_vault: ## Start a local Vault server
 		--cap-add=IPC_LOCK \
 		--volume $(PWD)/certs:/certs \
 		-e 'VAULT_LOCAL_CONFIG={"ui":true,"default_lease_ttl":"168h","max_lease_ttl":"720h","disable_mlock":true,"storage":{"file":{"path":"/vault/data"}},"listener":[{"tcp":{"address":"localhost:8200","tls_cert_file":"/certs/service.pem","tls_key_file":"/certs/service.key"}}]}' \
-		-e 'VAULT_DEV_ROOT_TOKEN_ID=Wiremap' \
-		-e 'VAULT_ROOT_TOKEN=Wiremap'
 		-e 'VAULT_ADDR=https://localhost:8200' \
 		-e 'VAULT_CACERT=/certs/ca.cert'
 		-e 'VAULT_CAPATH=/certs/ca.cert' \
