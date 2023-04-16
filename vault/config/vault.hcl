@@ -8,7 +8,7 @@ storage "file" {
 }
 
 listener "tcp" {
-  address = "localhost:8200"
+  address = "127.0.0.1:8200"
   tls_cert_file = "/certs/service.pem"
   tls_key_file = "/certs/service.key"
 }

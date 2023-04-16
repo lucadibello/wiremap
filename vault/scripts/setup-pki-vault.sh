@@ -1,3 +1,14 @@
+# Initialize Vault + extract root token + unseal keys
+vault operator init | grep -E "Unseal Key|Root Token"
+
+# Unseal Vault
+vault operator unseal <unseal_key_1>
+vault operator unseal <unseal_key_2>
+vault operator unseal <unseal_key_3>
+
+# Login with root token
+vault login <root_token>
+
 # Now, enable PKI secrets engine (https://developer.hashicorp.com/vault/tutorials/secrets-management/pki-engine)
 vault secrets enable pki
 
@@ -16,4 +27,3 @@ vault write pki/roles/grpc \
     allowed_domains="localhost" \
     allow_subdomains=true \
     max_ttl="720h"
-

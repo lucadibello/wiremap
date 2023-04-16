@@ -23,21 +23,29 @@ start_vault: ## Start a local Vault server
 		--volume $(PWD)/certs:/certs \
 		-e 'VAULT_LOCAL_CONFIG={"ui":true,"default_lease_ttl":"168h","max_lease_ttl":"720h","disable_mlock":true,"storage":{"file":{"path":"/vault/data"}},"listener":[{"tcp":{"address":"localhost:8200","tls_cert_file":"/certs/service.pem","tls_key_file":"/certs/service.key"}}]}' \
 		-e 'VAULT_DEV_ROOT_TOKEN_ID=Wiremap' \
+		-e 'VAULT_ROOT_TOKEN=Wiremap'
+		-e 'VAULT_ADDR=https://localhost:8200' \
+		-e 'VAULT_CACERT=/certs/ca.cert'
+		-e 'VAULT_CAPATH=/certs/ca.cert' \
+		-e 'VAULT_SKIP_VERIFY=true' \
 		-p 8200:8200 \
 		hashicorp/vault server
 	@echo "Vault started."
 
-setup_vault: # Connect to docker container + setup PKI engine
-	@echo "Setting up Vault..."
-	@echo "[1/2] Checking if Vault is up..."
-	@bash scripts/check-validity.sh	
-	@echo "[2/2] Setting up PKI engine..."
-	@docker exec -i vault /bin/sh << ./scripts/setup-pki-vault.sh
-	@echo "Vault setup done."
+reset_vault: ## Reset the Vault server
+	@echo "Resetting Vault..."
+	@docker stop vault
+	@docker rm vault
+	@echo "Vault reset."
+
+vault_health_check:
+	@echo "Checking Vault health..."
+	@curl --cacert './certs/ca.cert' -H "X-Vault-Request: true" https://0.0.0.0:8200/v1/sys/seal-status --verbose --no-alpn
+	@echo "Vault health checked."
 
 test_vault:
 	curl \
-    --cacert certs/ca.cert \
+    --cacert ca.cert \
     --header "X-Vault-Token: Wiremap" \
     --request POST \
     --data @config/vault-cn.json \
