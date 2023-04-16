@@ -88,8 +88,14 @@ const Navbar = () => {
           <Drawer isOpen={isOpen} onClose={onClose} placement="right">
             <DrawerOverlay />
             <DrawerContent>
-              <DrawerHeader borderBottomWidth="1px">Menu</DrawerHeader>
-              <DrawerBody>
+              <DrawerHeader
+                borderBottomWidth="1px"
+                backgroundColor={'black'}
+                color={'white'}
+              >
+                Menu
+              </DrawerHeader>
+              <DrawerBody backgroundColor={'black'} color={'white'}>
                 {renderLinks(true)}
                 <Box as={Link} href="/calluspage" passHref>
                   <Button
@@ -122,7 +128,6 @@ const Navbar = () => {
               Call us
             </Button>
           </Link>
-          <SearchBar />
         </Flex>
       </Box>
     </Box>
