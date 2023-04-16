@@ -6,7 +6,15 @@ import Navbar from '@/components/navbar'
 import LogsTab from '@/components/tabs/LogsTab'
 import React, { useState } from 'react'
 import styles from 'styles/Homepage.module.css'
-import { Box, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react'
+import {
+  Box,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
+  useColorModeValue,
+} from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
 import DashboardCharts from '@/components/DashboardCharts'
 import Footer from '@/components/Footer'
@@ -32,6 +40,9 @@ const Homepage = () => {
     const newHeight = parseFloat(ref.style.height) + d.height
     setResizableHeight(`${newHeight}px`)
   }
+
+  const bgColor = useColorModeValue('white', 'gray.800')
+  const textColor = useColorModeValue('black', 'white')
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
@@ -67,14 +78,14 @@ const Homepage = () => {
             <Graph />
           </Box>
         </Resizable>
-        <Box position="relative" bg="white" minHeight="100%">
+        <Box position="relative" bg={bgColor} minHeight="100%">
           <Tabs isFitted variant="enclosed" size="md">
             <TabList>
-              <Tab>Dashboard</Tab>
-              <Tab>Alerts</Tab>
-              <Tab>Logs</Tab>
-              <Tab>Debug</Tab>
-              <Tab>History</Tab>
+              <Tab color={textColor}>Dashboard</Tab>
+              <Tab color={textColor}>Alerts</Tab>
+              <Tab color={textColor}>Logs</Tab>
+              <Tab color={textColor}>Debug</Tab>
+              <Tab color={textColor}>History</Tab>
             </TabList>
             <TabPanels>
               <TabPanel>

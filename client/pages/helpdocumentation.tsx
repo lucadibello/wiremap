@@ -13,27 +13,32 @@ import {
   Link,
   SimpleGrid,
   Container,
-  Stack,
-  ListItem,
-  ListIcon,
-  List,
+  useColorModeValue,
 } from '@chakra-ui/react'
-import { CheckCircleIcon } from '@chakra-ui/icons'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/Footer'
 
 const HelpDocumentationPage = () => {
+  const bgColor = useColorModeValue('white', 'gray.700')
+  const textColor = useColorModeValue('black', 'white')
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
       <Navbar />
-      <Box flex="1" p={4} bgGradient="linear(to-t, teal.200, teal.300)">
+      <Box
+        flex="1"
+        p={4}
+        bgGradient={useColorModeValue(
+          'linear(to-t, teal.200, teal.300)',
+          'linear(to-t, teal.600, teal.700)'
+        )}
+      >
         <Container maxW="container.xl">
           <VStack align="start" spacing={6}>
-            <Heading as="h1" size="xl" color="white">
+            <Heading as="h1" size="xl" color={textColor}>
               Help and Documentation
             </Heading>
 
-            <Text color="white">
+            <Text color={textColor}>
               Welcome to our Help and Documentation page! Here you can find user
               guides, tutorials, and troubleshooting tips for using our tool. If
               you need further assistance, feel free to contact our support
@@ -44,22 +49,21 @@ const HelpDocumentationPage = () => {
       </Box>
       <Box flex="1" p={4}>
         <Container maxW="container.xl">
-          <VStack align="start" spacing={6}>
+          <VStack align="start" alignItems="center" spacing={6}>
             <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={10} mb={8}>
-              <Box bg="white" borderRadius="md" p={6} boxShadow="md">
-                <Heading as="h2" size="md" mb={4}>
+              <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
+                <Heading as="h2" size="md" mb={4} color={textColor}>
                   User Guides
                 </Heading>
                 <Accordion allowToggle>
-                  {/* Add more AccordionItem components for each guide */}
                   <AccordionItem>
                     <AccordionButton>
-                      <Box flex="1" textAlign="left">
+                      <Box flex="1" textAlign="left" color={textColor}>
                         Getting Started
                       </Box>
                       <AccordionIcon />
                     </AccordionButton>
-                    <AccordionPanel pb={4}>
+                    <AccordionPanel pb={4} color={textColor}>
                       Learn the basics of our tool and how to get started with
                       step-by-step instructions.
                     </AccordionPanel>
@@ -67,20 +71,19 @@ const HelpDocumentationPage = () => {
                 </Accordion>
               </Box>
 
-              <Box bg="white" borderRadius="md" p={6} boxShadow="md">
-                <Heading as="h2" size="md" mb={4}>
+              <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
+                <Heading as="h2" size="md" mb={4} color={textColor}>
                   Tutorials
                 </Heading>
                 <Accordion allowToggle>
-                  {/* Add more AccordionItem components for each tutorial */}
                   <AccordionItem>
                     <AccordionButton>
-                      <Box flex="1" textAlign="left">
+                      <Box flex="1" textAlign="left" color={textColor}>
                         Advanced Features
                       </Box>
                       <AccordionIcon />
                     </AccordionButton>
-                    <AccordionPanel pb={4}>
+                    <AccordionPanel pb={4} color={textColor}>
                       Explore our tool's advanced features and learn how to use
                       them effectively.
                     </AccordionPanel>
@@ -88,40 +91,26 @@ const HelpDocumentationPage = () => {
                 </Accordion>
               </Box>
 
-              <Box bg="white" borderRadius="md" p={6} boxShadow="md">
-                <Heading as="h2" size="md" mb={4}>
-                  Troubleshooting
+              <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
+                <Heading as="h2" size="md" mb={4} color={textColor}>
+                  Contact Support
                 </Heading>
-                <Text>
-                  For troubleshooting tips and solutions to common issues,
-                  please visit our{' '}
-                  <Link color="blue.500" href="/faq">
-                    FAQ page
+                <Text color={textColor}>
+                  If you need further assistance, feel free to contact our
+                  support team via
+                  <Link color="blue.500" href="mailto:support@example.com">
+                    email
                   </Link>
+                  , chat, or phone at +1 (123) 456-7890.
                 </Text>
               </Box>
             </SimpleGrid>
 
             <Box>
               <Heading as="h2" size="lg" mb={4}>
-                Contact Support
-              </Heading>
-              <Text>
-                If you need further assistance, feel free to contact our support
-                team via{' '}
-                <Link color="blue.500" href="mailto:support@example.com">
-                  email
-                </Link>
-                , chat, or phone at +1 (123) 456-7890.
-              </Text>
-            </Box>
-
-            <Box>
-              <Heading as="h2" size="lg" mb={4}>
                 Frequently Asked Questions (FAQ)
               </Heading>
               <Accordion allowToggle>
-                {/* Add more AccordionItem components for each FAQ */}
                 <AccordionItem>
                   <AccordionButton>
                     <Box flex="1" textAlign="left">
