@@ -35,6 +35,7 @@ const links = [
   { label: 'Device Details', href: '/devicedetailspage' },
   { label: 'Network Health', href: '/networkhealthpage' },
   { label: 'All alerts', href: '/allalerts' },
+  { label: 'Reporting', href: '/reportingpage' },
   { label: 'Settings', href: '/settingspage' },
   { label: 'My Profile', href: '/myprofile' },
 ]
