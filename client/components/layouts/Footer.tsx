@@ -62,6 +62,9 @@ const SocialButton = ({
 };
 
 export default function Footer() {
+
+  const currYear = new Date().getFullYear();
+
   return (
     <Box
       bg={useColorModeValue('gray.50', 'gray.900')}
@@ -75,7 +78,7 @@ export default function Footer() {
         justify={{ base: 'center', md: 'space-between' }}
         align={{ base: 'center', md: 'center' }}>
         <Logo />
-        <Text>© 2022 Chakra Templates. All rights reserved</Text>
+        <Text>© {currYear} Wiremap - A sophisticated network mapper and analyser </Text>
         <Stack direction={'row'} spacing={6}>
           <SocialButton label={'Twitter'} href={'#'}>
             <FaTwitter />

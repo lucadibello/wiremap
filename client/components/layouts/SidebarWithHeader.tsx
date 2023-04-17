@@ -84,13 +84,13 @@ export default function SidebarWithHeader({
       </Drawer>
       {/* mobilenav */}
       <MobileNav onOpen={onOpen} />
-      <Box ml={{ base: 0, md: 60 }} p="4">
+      <Box ml={{ base: 0, md: 60 }} p="4" minH="89vh">
         {children}
       </Box>
 
       {/* Footer aligned to bottom */}
       <Box
-        position={'fixed'}
+        position={'relative'}
         bottom={0}
         left={0}
         right={0}
