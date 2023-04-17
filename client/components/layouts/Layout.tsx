@@ -1,6 +1,6 @@
 import { navbarItems } from "@/util/navbar";
-import Footer from "../Footer";
-import Navbar from "../Navbar";
+import Footer from "./Footer";
+import Navbar from "./Navbar";
 
 interface LayoutProps {
   children: React.ReactNode;
