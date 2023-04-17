@@ -36,6 +36,7 @@ import {
   FiHelpCircle,
 } from 'react-icons/fi';
 import { IconType } from 'react-icons';
+import Footer from './Footer';
 
 interface LinkItemProps {
   name: string
@@ -86,7 +87,20 @@ export default function SidebarWithHeader({
       <Box ml={{ base: 0, md: 60 }} p="4">
         {children}
       </Box>
-    </Box>
+
+      {/* Footer aligned to bottom */}
+      <Box
+        position={'fixed'}
+        bottom={0}
+        left={0}
+        right={0}
+        bg={useColorModeValue('gray.100', 'gray.900')}
+        zIndex={1}
+        paddingLeft={{ base: 0, md: 60 }}
+      >
+        <Footer />
+      </Box>
+    </Box >
   );
 }
 
@@ -97,6 +111,7 @@ interface SidebarProps extends BoxProps {
 const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
   return (
     <Box
+      zIndex={2}
       transition="3s ease"
       bg={useColorModeValue('white', 'gray.900')}
       borderRight="1px"
@@ -115,8 +130,7 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
         <NavItem key={link.name} icon={link.icon} href={link.href}>
           {link.name}
         </NavItem>
-      ))
-      }
+      ))}
     </Box >
   );
 };

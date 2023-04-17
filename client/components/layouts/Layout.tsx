@@ -1,4 +1,3 @@
-import Footer from "./Footer";
 import SidebarWithHeader from "./SidebarWithHeader";
 
 interface LayoutProps {
@@ -11,7 +10,6 @@ const Layout = ({ children }: LayoutProps) => {
     <>
       <SidebarWithHeader>
         <main>{children}</main>
-        <Footer />
       </SidebarWithHeader>
     </>
   )
