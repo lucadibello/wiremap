@@ -1,11 +1,115 @@
-import { Flex } from "@chakra-ui/react"
+import Graph from '@/components/nodegraph/Graph'
+import AlertsTab from '@/components/tabs/AlertsTab'
+import DebugTab from '@/components/tabs/DebugTab'
+import HistoryTab from '@/components/tabs/HistoryTab'
+import LogsTab from '@/components/tabs/LogsTab'
+import React, { useState } from 'react'
+import styles from 'styles/Homepage.module.css'
+import {
+  Box,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
+  useColorModeValue,
+} from '@chakra-ui/react'
+import { Resizable } from 're-resizable'
+import DashboardCharts from '@/components/DashboardCharts'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
-const Homepage = () => {
+const HomePage: NextPageWithLayout = () => {
+  const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
+
+  const handleResizeStop = (
+    e: any,
+    direction: any,
+    ref: { style: { height: React.SetStateAction<string> } },
+    d: any
+  ) => {
+    setResizableHeight(ref.style.height)
+  }
+
+  const handleResize = (
+    e: any,
+    direction: any,
+    ref: { style: { height: string } },
+    d: any
+  ) => {
+    const newHeight = parseFloat(ref.style.height) + d.height
+    setResizableHeight(`${newHeight}px`)
+  }
+
+  const bgColor = useColorModeValue('white', 'gray.800')
+  const textColor = useColorModeValue('black', 'white')
+
   return (
-    <Flex direction="column" align="center" justify="center" h="100vh">
-      <h1>This is my new awesome homepage!!!</h1>
-    </Flex>
+    <Box height="100vh" width="100%" display="flex" flexDirection="column">
+      <Box flex="1" height="calc(100% - 3rem)">
+        <Resizable
+          className={styles['resizable-container']}
+          size={{ width: '100%', height: resizableHeight }}
+          minHeight={25}
+          maxHeight="100%"
+          enable={{
+            top: false,
+            right: false,
+            bottom: true,
+            left: false,
+
+            topRight: false,
+            bottomRight: false,
+            bottomLeft: false,
+            topLeft: false,
+          }}
+          handleStyles={{ bottom: { height: '10px', background: '#ccc' } }}
+          onResizeStop={handleResizeStop}
+          onResize={handleResize}
+        >
+          <Box
+            className={styles['graph-container']}
+            flex="1"
+            textAlign="center"
+            fontSize="xl"
+            backgroundColor={'green.100'}
+          >
+            <Graph />
+          </Box>
+        </Resizable>
+        <Box position="relative" bg={bgColor} minHeight="100%">
+          <Tabs isFitted variant="enclosed" size="md">
+            <TabList>
+              <Tab color={textColor}>Dashboard</Tab>
+              <Tab color={textColor}>Alerts</Tab>
+              <Tab color={textColor}>Logs</Tab>
+              <Tab color={textColor}>Debug</Tab>
+              <Tab color={textColor}>History</Tab>
+            </TabList>
+            <TabPanels>
+              <TabPanel>
+                <DashboardCharts />
+              </TabPanel>
+              <TabPanel>
+                <AlertsTab />
+              </TabPanel>
+              <TabPanel>
+                <LogsTab />
+              </TabPanel>
+              <TabPanel>
+                <DebugTab />
+              </TabPanel>
+              <TabPanel>
+                <HistoryTab />
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+        </Box>
+      </Box>
+    </Box>
   )
 }
 
-export default Homepage
+HomePage.getLayout = page => <Layout>{page}</Layout>
+
+export default HomePage
