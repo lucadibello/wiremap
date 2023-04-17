@@ -1,6 +1,5 @@
-import { navbarItems } from "@/util/navbar";
 import Footer from "./Footer";
-import Navbar from "./Navbar";
+import SidebarWithHeader from "./SidebarWithHeader";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,9 +9,10 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   return (
     <>
-      <Navbar links={navbarItems} />
-      <main>{children}</main>
-      <Footer />
+      <SidebarWithHeader>
+        <main>{children}</main>
+        <Footer />
+      </SidebarWithHeader>
     </>
   )
 }
