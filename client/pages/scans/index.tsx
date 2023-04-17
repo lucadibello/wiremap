@@ -2,11 +2,13 @@ import { getScans } from "@/service/scan/scan-service"
 import { Scan } from "@/service/scan/service"
 import { Box } from "@chakra-ui/react"
 import { useEffect, useState } from "react"
+import { NextPageWithLayout } from "../_app"
+import Layout from "@/components/layouts/Layout"
 
 /**
  * This page shows all scans that the user has done + the public scans
  */
-const ScansPage = () => {
+const ScansPage: NextPageWithLayout = () => {
   const [scans, setScans] = useState<Scan[]>([])
 
   useEffect(() => {
@@ -30,5 +32,7 @@ const ScansPage = () => {
     </Box>
   )
 }
+
+ScansPage.getLayout = page => <Layout>{page}</Layout>
 
 export default ScansPage
