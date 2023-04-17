@@ -9,15 +9,14 @@ import {
 import { ArrowBackIcon } from '@chakra-ui/icons'
 import React from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
-const CallUsPage = () => {
+const ContactsPage: NextPageWithLayout = () => {
   const color = useColorModeValue(
     ['blue.500', 'blue.500', 'blue.500'],
     ['gray.900', 'gray.900', 'blue.900']
   )
-  const router = useRouter()
-
   return (
     <Box
       as="main"
@@ -65,4 +64,6 @@ const CallUsPage = () => {
   )
 }
 
-export default CallUsPage
+ContactsPage.getLayout = page => <Layout>{page}</Layout>
+
+export default ContactsPage

@@ -90,6 +90,12 @@ const Card = ({ children }: { children: React.ReactNode }) => (
 
 const DashboardCharts = () => {
   return (
+    <></>
+  )
+}
+
+const _DashboardChartsOld = () => {
+  return (
     <VStack spacing={8}>
       <Grid templateRows="repeat(2, 1fr)" gap={4}>
         <Box overflowX="scroll" display="flex" width="100%">
@@ -101,7 +107,7 @@ const DashboardCharts = () => {
               </Heading>
               {/* Primo grafico */}
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={300}>
+                <ResponsiveContainer width={"100%"} height={"100%"}>
                   <BarChart data={barData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="ip" />
@@ -122,7 +128,7 @@ const DashboardCharts = () => {
                 Distribuzione delle dimensioni dei pacchetti nella rete:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={"100%"} height={"100%"}>
                   <BarChart data={histogramData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="size" />

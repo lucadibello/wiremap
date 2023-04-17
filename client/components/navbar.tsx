@@ -4,12 +4,8 @@ import {
   Box,
   Button,
   Flex,
-  useColorModeValue,
-  useTheme,
 } from '@chakra-ui/react'
-import { useState } from 'react'
 import Link from 'next/link'
-import SearchBar from './searchbar'
 import {
   Drawer,
   DrawerBody,
@@ -21,36 +17,23 @@ import {
 } from '@chakra-ui/react'
 import { HamburgerIcon } from '@chakra-ui/icons'
 
-type LinkItem = {
+export type NavbarLinkItem = {
   label: string
   href: string
 }
 
 type NavbarProps = {
-  links: LinkItem[]
+  links: NavbarLinkItem[]
 }
 
-const links = [
-  { label: 'Home', href: '/' },
-  { label: 'Device Details', href: '/devicedetailspage' },
-  { label: 'Network Health', href: '/networkhealthpage' },
-  { label: 'All alerts', href: '/allalerts' },
-  { label: 'Reporting', href: '/reportingpage' },
-  { label: 'Help', href: '/helpdocumentation' },
-  { label: 'Settings', href: '/settingspage' },
-  { label: 'My Profile', href: '/myprofile' },
-]
-
-const Navbar = () => {
+const Navbar = ({ links }: NavbarProps) => {
   const { isOpen, onOpen, onClose } = useDisclosure()
-  const theme = useTheme()
 
   const renderLinks = (isMobile: boolean) => (
     <>
       {links.map(link => (
         <Link key={link.label} href={link.href} passHref>
           <Button
-            as="a"
             fontSize="lg"
             fontWeight="bold"
             color="white"
@@ -124,7 +107,6 @@ const Navbar = () => {
               rightIcon={<ArrowForwardIcon />}
               colorScheme="teal"
               variant="outline"
-              as="a"
             >
               Call us
             </Button>

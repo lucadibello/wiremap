@@ -13,11 +13,11 @@ import {
   InputLeftElement,
 } from '@chakra-ui/react'
 import { SearchIcon } from '@chakra-ui/icons'
-import Navbar from '@/components/navbar'
-import initialNodes from '../components/nodegraph/InitialNodes'
-import Footer from '@/components/Footer'
+import { initialNodes } from '@/components/nodegraph/initial-data'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
-const DeviceDetails: React.FC = () => {
+const DetailsPage: NextPageWithLayout = () => {
   const [searchTerm, setSearchTerm] = useState('')
 
   const filteredNodes = initialNodes.filter(node =>
@@ -30,7 +30,6 @@ const DeviceDetails: React.FC = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar />
       <Box padding="20px">
         <Heading mb={6}>Device Details</Heading>
         <InputGroup mb={6}>
@@ -64,9 +63,10 @@ const DeviceDetails: React.FC = () => {
           </Tbody>
         </Table>
       </Box>
-      <Footer />
     </Box>
   )
 }
 
-export default DeviceDetails
+DetailsPage.getLayout = page => <Layout>{page}</Layout>
+
+export default DetailsPage

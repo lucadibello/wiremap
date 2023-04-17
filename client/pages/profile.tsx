@@ -12,10 +12,9 @@ import {
   StatHelpText,
   StatArrow,
   useColorModeValue,
-  Flex,
-  Spacer,
 } from '@chakra-ui/react'
-import Navbar from '@/components/navbar'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
 const userData = {
   name: 'John Doe',
@@ -29,13 +28,12 @@ const userData = {
   successRate: 95,
 }
 
-const Profile = () => {
+const ProfilePage: NextPageWithLayout = () => {
   const cardBg = useColorModeValue('white', 'gray.700')
   const textColor = useColorModeValue('gray.700', 'white')
 
   return (
     <Box minHeight="100vh" flexDirection="column" display="flex">
-      <Navbar />
       <Box
         display="flex"
         flexDirection="column"
@@ -111,4 +109,6 @@ const Profile = () => {
   )
 }
 
-export default Profile
+ProfilePage.getLayout = page => <Layout>{page}</Layout>
+
+export default ProfilePage

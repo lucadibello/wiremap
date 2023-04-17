@@ -15,15 +15,14 @@ import {
   Container,
   useColorModeValue,
 } from '@chakra-ui/react'
-import Navbar from '@/components/navbar'
-import Footer from '@/components/Footer'
+import Layout from '@/components/layouts/Layout'
+import { NextPageWithLayout } from './_app'
 
-const HelpDocumentationPage = () => {
+const HelpPage: NextPageWithLayout = () => {
   const bgColor = useColorModeValue('white', 'gray.700')
   const textColor = useColorModeValue('black', 'white')
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar />
       <Box
         flex="1"
         p={4}
@@ -84,7 +83,7 @@ const HelpDocumentationPage = () => {
                       <AccordionIcon />
                     </AccordionButton>
                     <AccordionPanel pb={4} color={textColor}>
-                      Explore our tool's advanced features and learn how to use
+                      Explore our tool&apos;s advanced features and learn how to use
                       them effectively.
                     </AccordionPanel>
                   </AccordionItem>
@@ -206,9 +205,10 @@ const HelpDocumentationPage = () => {
           </VStack>
         </Container>
       </Box>
-      <Footer />
     </Box>
   )
 }
 
-export default HelpDocumentationPage
+HelpPage.getLayout = page => <Layout>{page}</Layout>
+
+export default HelpPage

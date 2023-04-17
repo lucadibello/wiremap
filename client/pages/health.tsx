@@ -2,9 +2,6 @@ import React from 'react'
 import {
   Box,
   Heading,
-  Flex,
-  Stack,
-  SimpleGrid,
   VStack,
   Grid,
   Center,
@@ -36,11 +33,10 @@ import {
   Area,
   AreaChart,
 } from 'recharts'
-import Navbar from '@/components/navbar'
-import initialNodes from '../components/nodegraph/InitialNodes'
-import initialEdges from '../components/nodegraph/InitialEdges'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
-const NetworkHealthDashboard: React.FC = () => {
+const HealthPage: NextPageWithLayout = () => {
   const barData = [
     { ip: '192.168.0.1', packets: 100 },
     { ip: '192.168.0.2', packets: 200 },
@@ -127,7 +123,6 @@ const NetworkHealthDashboard: React.FC = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar />
       <Box padding="20px">
         <Heading mb="20px">Network Health Dashboard</Heading>
         <Grid
@@ -451,4 +446,6 @@ const NetworkHealthDashboard: React.FC = () => {
   )
 }
 
-export default NetworkHealthDashboard
+HealthPage.getLayout = (page) => <Layout>{page}</Layout>
+
+export default HealthPage 

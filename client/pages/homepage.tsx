@@ -2,7 +2,6 @@ import Graph from '@/components/nodegraph/Graph'
 import AlertsTab from '@/components/tabs/AlertsTab'
 import DebugTab from '@/components/tabs/DebugTab'
 import HistoryTab from '@/components/tabs/HistoryTab'
-import Navbar from '@/components/navbar'
 import LogsTab from '@/components/tabs/LogsTab'
 import React, { useState } from 'react'
 import styles from 'styles/Homepage.module.css'
@@ -17,9 +16,10 @@ import {
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
 import DashboardCharts from '@/components/DashboardCharts'
-import Footer from '@/components/Footer'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
-const Homepage = () => {
+const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
 
   const handleResizeStop = (
@@ -46,7 +46,6 @@ const Homepage = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar />
       <Box flex="1" height="calc(100% - 3rem)">
         <Resizable
           className={styles['resizable-container']}
@@ -107,9 +106,10 @@ const Homepage = () => {
           </Tabs>
         </Box>
       </Box>
-      <Footer />
     </Box>
   )
 }
 
-export default Homepage
+HomePage.getLayout = page => <Layout>{page}</Layout>
+
+export default HomePage

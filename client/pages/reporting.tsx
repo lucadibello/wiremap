@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
   Box,
-  Flex,
   VStack,
   Stack,
   Heading,
@@ -12,7 +11,6 @@ import {
   FormLabel,
   Input,
   Select,
-  useToast,
   Table,
   Thead,
   Tbody,
@@ -21,7 +19,8 @@ import {
   Td,
   TableCaption,
 } from '@chakra-ui/react'
-import Navbar from '@/components/navbar'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
 interface Note {
   id: number
@@ -31,7 +30,7 @@ interface Note {
   tag: string
 }
 
-const ReportingPage: React.FC = () => {
+const ReportingPage: NextPageWithLayout = () => {
   const loadNotes = () => {
     if (typeof window !== 'undefined') {
       const storedNotes = window.localStorage.getItem('notes')
@@ -80,7 +79,6 @@ const ReportingPage: React.FC = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Navbar />
       <Box padding="20px">
         <Heading mb="20px">Reporting Page</Heading>
         <Stack
@@ -143,5 +141,7 @@ const ReportingPage: React.FC = () => {
     </Box>
   )
 }
+
+ReportingPage.getLayout = page => <Layout>{page}</Layout>
 
 export default ReportingPage

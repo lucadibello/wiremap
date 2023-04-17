@@ -16,9 +16,9 @@ import {
   HStack,
   useColorMode,
 } from '@chakra-ui/react'
-import Navbar from '@/components/navbar'
-import Footer from '@/components/Footer'
 import { useState } from 'react'
+import { NextPageWithLayout } from './_app'
+import Layout from '@/components/layouts/Layout'
 
 // Theme switcher component
 const ThemeSwitcher = () => {
@@ -56,10 +56,9 @@ const NotificationsToggle = () => {
   )
 }
 
-const SettingsPage = () => {
+const SettingsPage: NextPageWithLayout = () => {
   return (
     <Box minHeight="100vh" flexDirection="column" display="flex">
-      <Navbar />
       <Container
         as={VStack}
         maxW="container.xl"
@@ -110,9 +109,10 @@ const SettingsPage = () => {
           </Stack>
         </SimpleGrid>
       </Container>
-      <Footer />
     </Box>
   )
 }
+
+SettingsPage.getLayout = page => <Layout>{page}</Layout>
 
 export default SettingsPage

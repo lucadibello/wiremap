@@ -18,7 +18,7 @@ interface NodeModalProps {
   isOpen: boolean
   node: NodeProps | null
   onClose: () => void
-  updateNode: (nodeId: string, newModel: string) => void
+  updateNode: (_nodeId: string, _newModel: string) => void
 }
 
 const NodeModal = ({ isOpen, node, onClose, updateNode }: NodeModalProps) => {
@@ -29,10 +29,6 @@ const NodeModal = ({ isOpen, node, onClose, updateNode }: NodeModalProps) => {
   useEffect(() => {
     setSelectedModel(node?.data.model || 'device')
   }, [node])
-
-  const handleModelChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedModel(event.target.value)
-  }
 
   const handleUpdateClick = () => {
     if (node) {
@@ -64,7 +60,10 @@ const NodeModal = ({ isOpen, node, onClose, updateNode }: NodeModalProps) => {
           </HStack>
           <HStack>
             <Text fontWeight={'bold'}>Model:</Text>
-            <Select value={selectedModel} onChange={handleModelChange}>
+            <Select
+              value={selectedModel}
+              onChange={(e) => setSelectedModel(e.target.value)}
+            >
               <option value="firewall">Firewall</option>
               <option value="router">Router</option>
               <option value="device">Device</option>

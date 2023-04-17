@@ -1,19 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import ReactFlow, {
   ReactFlowProvider,
   addEdge,
-  useNodesState,
-  useEdgesState,
-  Connection,
   Edge,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import './Graph.module.css'
 import { useDisclosure } from '@chakra-ui/react'
 import NodeModal from './NodeModal'
-import { NodeData, NodeProps } from './types'
-import initialNodes from './InitialNodes'
-import initialEdges from './InitialEdges'
+import { NodeProps } from './types'
+import { initialEdges, initialNodes } from './initial-data'
 
 //function that returns a color based on the model of the device
 const colorSwitch = (model: string) => {
@@ -30,9 +26,8 @@ const colorSwitch = (model: string) => {
 }
 
 const ProviderFlow = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure()
   const [selectedNode, setSelectedNode] = useState<NodeProps | null>(null)
-
+  const [edges, setEdges] = useState<Edge[]>(initialEdges)
   const [nodes, setNodes] = useState<NodeProps[]>(
     initialNodes.map(node => ({
       ...node,
@@ -45,17 +40,10 @@ const ProviderFlow = () => {
       },
     }))
   )
-  const [edges, setEdges] = useState<Edge[]>(initialEdges)
 
-  const onConnect = useCallback(
-    (params: Edge | Connection) => setEdges(els => addEdge(params, els)),
-    []
-  )
+  // Modal controls
+  const { isOpen, onOpen, onClose } = useDisclosure()
 
-  const onNodeClick = (event: React.MouseEvent, node: NodeProps) => {
-    setSelectedNode(node)
-    onOpen()
-  }
 
   const updateNode = (nodeId: string, newModel: string) => {
     const newNodes = nodes.map(node => {
@@ -81,8 +69,11 @@ const ProviderFlow = () => {
           <ReactFlow
             nodes={nodes}
             edges={edges}
-            onConnect={onConnect}
-            onNodeClick={onNodeClick}
+            onConnect={(params) => setEdges(els => addEdge(params, els))}
+            onNodeClick={(_, node) => {
+              setSelectedNode(node)
+              onOpen()
+            }}
             fitView
           />
           <NodeModal
