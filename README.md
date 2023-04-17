@@ -75,7 +75,6 @@ Another advantage of Keycloak is that it supports OAuth 2.0 and OpenID Connect p
 
 In summary, Keycloak provides a comprehensive and secure solution for user authentication and authorization, with features like centralized user management, fine-grained access control, and support for modern authentication protocols. These features make it easier to implement secure and scalable authentication in our services, which is why we chose to use Keycloak in our project.
 
-
 ## Getting started
 
 ### Prerequisites
@@ -99,9 +98,11 @@ To run the project, follow these steps:
 ```bash
 git clone git@github.com:lucadibello/Wiremap.git
 cd Wiremap
-````
+```
 
-1. **Generate a self-signed certificate for gRPC communication:**
+**2 - Generate a self-signed certificate for gRPC communication:**
+
+First, edit the `certificate.conf` file by setting the `IP.4` to the IP address of the machine **where the recorder service will be running**. Then, run the following command:
 
 ```bash
 make generate-cert
