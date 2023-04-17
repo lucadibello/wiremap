@@ -1,10 +1,11 @@
 package extensions
 
 import (
-	"decoder/internal/elastic"
-	graph "decoder/internal/graph/generated"
 	"encoding/json"
 	"fmt"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
+	graph "github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
 )
 
 func SearchPackets(client *elastic.Elastic) ([]*graph.Packet, error) {
@@ -14,7 +15,6 @@ func SearchPackets(client *elastic.Elastic) ([]*graph.Packet, error) {
 			"match_all": map[string]interface{}{},
 		},
 	})
-
 	if err != nil {
 		return nil, err
 	}

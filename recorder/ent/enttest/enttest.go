@@ -4,13 +4,13 @@ package enttest
 
 import (
 	"context"
-	"recorder/ent"
-	// required by schema hooks.
-	_ "recorder/ent/runtime"
 
-	"recorder/ent/migrate"
+	"github.com/lucadibello/Wiremap/recorder/ent"
+	// required by schema hooks.
+	_ "github.com/lucadibello/Wiremap/recorder/ent/runtime"
 
 	"entgo.io/ent/dialect/sql/schema"
+	"github.com/lucadibello/Wiremap/recorder/ent/migrate"
 )
 
 type (

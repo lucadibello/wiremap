@@ -6,15 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/predicate"
-	"recorder/ent/scan"
 	"sync"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/google/uuid"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 const (
@@ -35,13 +34,14 @@ type HostMutation struct {
 	config
 	op              Op
 	typ             string
-	id              *int
-	ipv4            *string
+	id              *int64
+	is_ipv4         *bool
+	ip              *string
 	mac             *string
 	packets_sent    *int64
 	addpackets_sent *int64
 	clearedFields   map[string]struct{}
-	scan            *uuid.UUID
+	scan            *int64
 	clearedscan     bool
 	done            bool
 	oldValue        func(context.Context) (*Host, error)
@@ -68,7 +68,7 @@ func newHostMutation(c config, op Op, opts ...hostOption) *HostMutation {
 }
 
 // withHostID sets the ID field of the mutation.
-func withHostID(id int) hostOption {
+func withHostID(id int64) hostOption {
 	return func(m *HostMutation) {
 		var (
 			err   error
@@ -120,13 +120,13 @@ func (m HostMutation) Tx() (*Tx, error) {
 
 // SetID sets the value of the id field. Note that this
 // operation is only accepted on creation of Host entities.
-func (m *HostMutation) SetID(id int) {
+func (m *HostMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *HostMutation) ID() (id int, exists bool) {
+func (m *HostMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -137,12 +137,12 @@ func (m *HostMutation) ID() (id int, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *HostMutation) IDs(ctx context.Context) ([]int, error) {
+func (m *HostMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int{id}, nil
+			return []int64{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -152,40 +152,76 @@ func (m *HostMutation) IDs(ctx context.Context) ([]int, error) {
 	}
 }
 
-// SetIpv4 sets the "ipv4" field.
-func (m *HostMutation) SetIpv4(s string) {
-	m.ipv4 = &s
+// SetIsIpv4 sets the "is_ipv4" field.
+func (m *HostMutation) SetIsIpv4(b bool) {
+	m.is_ipv4 = &b
 }
 
-// Ipv4 returns the value of the "ipv4" field in the mutation.
-func (m *HostMutation) Ipv4() (r string, exists bool) {
-	v := m.ipv4
+// IsIpv4 returns the value of the "is_ipv4" field in the mutation.
+func (m *HostMutation) IsIpv4() (r bool, exists bool) {
+	v := m.is_ipv4
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldIpv4 returns the old "ipv4" field's value of the Host entity.
+// OldIsIpv4 returns the old "is_ipv4" field's value of the Host entity.
 // If the Host object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HostMutation) OldIpv4(ctx context.Context) (v string, err error) {
+func (m *HostMutation) OldIsIpv4(ctx context.Context) (v bool, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIpv4 is only allowed on UpdateOne operations")
+		return v, errors.New("OldIsIpv4 is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIpv4 requires an ID field in the mutation")
+		return v, errors.New("OldIsIpv4 requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIpv4: %w", err)
+		return v, fmt.Errorf("querying old value for OldIsIpv4: %w", err)
 	}
-	return oldValue.Ipv4, nil
+	return oldValue.IsIpv4, nil
 }
 
-// ResetIpv4 resets all changes to the "ipv4" field.
-func (m *HostMutation) ResetIpv4() {
-	m.ipv4 = nil
+// ResetIsIpv4 resets all changes to the "is_ipv4" field.
+func (m *HostMutation) ResetIsIpv4() {
+	m.is_ipv4 = nil
+}
+
+// SetIP sets the "ip" field.
+func (m *HostMutation) SetIP(s string) {
+	m.ip = &s
+}
+
+// IP returns the value of the "ip" field in the mutation.
+func (m *HostMutation) IP() (r string, exists bool) {
+	v := m.ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIP returns the old "ip" field's value of the Host entity.
+// If the Host object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HostMutation) OldIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIP: %w", err)
+	}
+	return oldValue.IP, nil
+}
+
+// ResetIP resets all changes to the "ip" field.
+func (m *HostMutation) ResetIP() {
+	m.ip = nil
 }
 
 // SetMAC sets the "mac" field.
@@ -281,7 +317,7 @@ func (m *HostMutation) ResetPacketsSent() {
 }
 
 // SetScanID sets the "scan" edge to the Scan entity by id.
-func (m *HostMutation) SetScanID(id uuid.UUID) {
+func (m *HostMutation) SetScanID(id int64) {
 	m.scan = &id
 }
 
@@ -296,7 +332,7 @@ func (m *HostMutation) ScanCleared() bool {
 }
 
 // ScanID returns the "scan" edge ID in the mutation.
-func (m *HostMutation) ScanID() (id uuid.UUID, exists bool) {
+func (m *HostMutation) ScanID() (id int64, exists bool) {
 	if m.scan != nil {
 		return *m.scan, true
 	}
@@ -306,7 +342,7 @@ func (m *HostMutation) ScanID() (id uuid.UUID, exists bool) {
 // ScanIDs returns the "scan" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // ScanID instead. It exists only for internal usage by the builders.
-func (m *HostMutation) ScanIDs() (ids []uuid.UUID) {
+func (m *HostMutation) ScanIDs() (ids []int64) {
 	if id := m.scan; id != nil {
 		ids = append(ids, *id)
 	}
@@ -353,9 +389,12 @@ func (m *HostMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HostMutation) Fields() []string {
-	fields := make([]string, 0, 3)
-	if m.ipv4 != nil {
-		fields = append(fields, host.FieldIpv4)
+	fields := make([]string, 0, 4)
+	if m.is_ipv4 != nil {
+		fields = append(fields, host.FieldIsIpv4)
+	}
+	if m.ip != nil {
+		fields = append(fields, host.FieldIP)
 	}
 	if m.mac != nil {
 		fields = append(fields, host.FieldMAC)
@@ -371,8 +410,10 @@ func (m *HostMutation) Fields() []string {
 // schema.
 func (m *HostMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case host.FieldIpv4:
-		return m.Ipv4()
+	case host.FieldIsIpv4:
+		return m.IsIpv4()
+	case host.FieldIP:
+		return m.IP()
 	case host.FieldMAC:
 		return m.MAC()
 	case host.FieldPacketsSent:
@@ -386,8 +427,10 @@ func (m *HostMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *HostMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case host.FieldIpv4:
-		return m.OldIpv4(ctx)
+	case host.FieldIsIpv4:
+		return m.OldIsIpv4(ctx)
+	case host.FieldIP:
+		return m.OldIP(ctx)
 	case host.FieldMAC:
 		return m.OldMAC(ctx)
 	case host.FieldPacketsSent:
@@ -401,12 +444,19 @@ func (m *HostMutation) OldField(ctx context.Context, name string) (ent.Value, er
 // type.
 func (m *HostMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case host.FieldIpv4:
+	case host.FieldIsIpv4:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsIpv4(v)
+		return nil
+	case host.FieldIP:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetIpv4(v)
+		m.SetIP(v)
 		return nil
 	case host.FieldMAC:
 		v, ok := value.(string)
@@ -486,8 +536,11 @@ func (m *HostMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *HostMutation) ResetField(name string) error {
 	switch name {
-	case host.FieldIpv4:
-		m.ResetIpv4()
+	case host.FieldIsIpv4:
+		m.ResetIsIpv4()
+		return nil
+	case host.FieldIP:
+		m.ResetIP()
 		return nil
 	case host.FieldMAC:
 		m.ResetMAC()
@@ -578,7 +631,7 @@ type ScanMutation struct {
 	config
 	op               Op
 	typ              string
-	id               *uuid.UUID
+	id               *int64
 	filename         *string
 	total_hosts      *int64
 	addtotal_hosts   *int64
@@ -590,8 +643,8 @@ type ScanMutation struct {
 	updated_at       *time.Time
 	deleted_at       *time.Time
 	clearedFields    map[string]struct{}
-	hosts            map[int]struct{}
-	removedhosts     map[int]struct{}
+	hosts            map[int64]struct{}
+	removedhosts     map[int64]struct{}
 	clearedhosts     bool
 	done             bool
 	oldValue         func(context.Context) (*Scan, error)
@@ -618,7 +671,7 @@ func newScanMutation(c config, op Op, opts ...scanOption) *ScanMutation {
 }
 
 // withScanID sets the ID field of the mutation.
-func withScanID(id uuid.UUID) scanOption {
+func withScanID(id int64) scanOption {
 	return func(m *ScanMutation) {
 		var (
 			err   error
@@ -670,13 +723,13 @@ func (m ScanMutation) Tx() (*Tx, error) {
 
 // SetID sets the value of the id field. Note that this
 // operation is only accepted on creation of Scan entities.
-func (m *ScanMutation) SetID(id uuid.UUID) {
+func (m *ScanMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *ScanMutation) ID() (id uuid.UUID, exists bool) {
+func (m *ScanMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -687,12 +740,12 @@ func (m *ScanMutation) ID() (id uuid.UUID, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *ScanMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+func (m *ScanMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []uuid.UUID{id}, nil
+			return []int64{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -1028,9 +1081,9 @@ func (m *ScanMutation) ResetDeletedAt() {
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by ids.
-func (m *ScanMutation) AddHostIDs(ids ...int) {
+func (m *ScanMutation) AddHostIDs(ids ...int64) {
 	if m.hosts == nil {
-		m.hosts = make(map[int]struct{})
+		m.hosts = make(map[int64]struct{})
 	}
 	for i := range ids {
 		m.hosts[ids[i]] = struct{}{}
@@ -1048,9 +1101,9 @@ func (m *ScanMutation) HostsCleared() bool {
 }
 
 // RemoveHostIDs removes the "hosts" edge to the Host entity by IDs.
-func (m *ScanMutation) RemoveHostIDs(ids ...int) {
+func (m *ScanMutation) RemoveHostIDs(ids ...int64) {
 	if m.removedhosts == nil {
-		m.removedhosts = make(map[int]struct{})
+		m.removedhosts = make(map[int64]struct{})
 	}
 	for i := range ids {
 		delete(m.hosts, ids[i])
@@ -1059,7 +1112,7 @@ func (m *ScanMutation) RemoveHostIDs(ids ...int) {
 }
 
 // RemovedHosts returns the removed IDs of the "hosts" edge to the Host entity.
-func (m *ScanMutation) RemovedHostsIDs() (ids []int) {
+func (m *ScanMutation) RemovedHostsIDs() (ids []int64) {
 	for id := range m.removedhosts {
 		ids = append(ids, id)
 	}
@@ -1067,7 +1120,7 @@ func (m *ScanMutation) RemovedHostsIDs() (ids []int) {
 }
 
 // HostsIDs returns the "hosts" edge IDs in the mutation.
-func (m *ScanMutation) HostsIDs() (ids []int) {
+func (m *ScanMutation) HostsIDs() (ids []int64) {
 	for id := range m.hosts {
 		ids = append(ids, id)
 	}

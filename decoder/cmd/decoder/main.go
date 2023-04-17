@@ -1,17 +1,21 @@
 package main
 
 import (
-	"decoder/internal/config"
-	"decoder/internal/elastic"
-	graph "decoder/internal/graph/generated"
-	resolver "decoder/internal/graph/resolvers"
-	"decoder/internal/logger"
-	"decoder/internal/splashscreen"
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/resolvers"
+	"github.com/lucadibello/Wiremap/decoder/internal/grpcclient"
+	"github.com/lucadibello/Wiremap/decoder/internal/logger"
+	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
+	"github.com/lucadibello/Wiremap/decoder/internal/routes"
+	"github.com/lucadibello/Wiremap/decoder/internal/splashscreen"
+
 	"fmt"
 	"net/http"
 
-	"github.com/99designs/gqlgen/graphql/handler"
-	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/rs/cors"
 )
 
 // Define constants
@@ -36,56 +40,95 @@ func main() {
 	logger.Println("Starting application...")
 
 	// Create elastic client + elastic basic indices (if they don't exist)
+	logger.Println("Creating ElasticSearch client...")
 	elastic, err := elastic.GetElasticClient(&config, logger)
 	if err != nil {
 		logger.Fatal(err)
 	}
+	logger.Println("Successfully created ElasticSearch client: ")
+	// Print cluster info
+	info, err := elastic.GetClusterInfo()
+	if err != nil {
+		logger.Fatal(fmt.Errorf("error while printing ElasticSearch cluster information: %w", err))
+	}
+	logger.Printf("\t- Cluster name: %s", info.Name)
+	logger.Printf("\t- Client version: %s", info.ClientVersion)
+	logger.Printf("\t- Server version: %s", info.ServerVersion)
+
+	logger.Println("Creating ElasticSearch indices if they don't exist...")
 	err = elastic.CreateIndices()
 	if err != nil {
 		logger.Fatal(err)
 	}
+	logger.Println("Done. Created indices if they didn't exist.")
 
-	// Populate index
-	/*
-		startTime := time.Now()
-		fmt.Println("Starting scan...")
-		hosts := pcap.DecodePcap("assets/pcap/sample.pcap")
-		logger.Printf("Decoded PCAP file in %s. Found %d unique hosts.", time.Since(startTime), len(hosts))
+	// Create mongo client + mongo basic database (if it doesn't exist)
+	logger.Println("Creating MongoDB client...")
+	mongoDriver, err := mongo.NewDriver(&config)
+	if err != nil {
+		logger.Fatal(err)
+	}
+	defer mongoDriver.Client.Disconnect(mongoDriver.Ctx)
 
-		// Now, we can index the hosts and its packets
-		startTime = time.Now()
-		for _, host := range hosts {
-			logger.Printf("Indexing host '%s'", host.MacAddress)
+	logger.Println("Successfully created MongoDB client")
 
-			// Remove the packet array from the host
-			err := elastic.BulkIndexDocuments("packet", converter.ConvertPackets(host.Packets))
-			if err != nil {
-				logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
-			}
-		}
-		logger.Printf("Indexed %d hosts in %s", len(hosts), time.Since(startTime))
-	*/
+	// Create grpc client for recorder service
+	logger.Println("Creating gRPC client for recorder service...")
+	grpcRecorderClient, err := grpcclient.CreateRecorderGrpcClient(&config)
+	if err != nil {
+		logger.Fatal(err)
+	}
+	logger.Println("Successfully created gRPC client for recorder service")
 
-	// Initialize GraphQL resolver with elastic client
-	schemaConfig := resolver.NewResolverConfig(elastic, elastic.Logger)
+	// Create CORS
+	cors := cors.New(cors.Options{
+		AllowedOrigins:   config.Webserver.Upload.Cors.Origins,
+		AllowedMethods:   config.Webserver.Upload.Cors.Methods,
+		AllowedHeaders:   []string{"Content-Type", "Authorization"},
+		AllowCredentials: true,
+		MaxAge:           300,
+		// Enable Debugging for testing, consider disabling in production
+		Debug: true,
+	})
 
-	// Create GraphQL server
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(schemaConfig))
+	// Create httprouter
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP)
+	r.Use(middleware.Logger)
+	r.Use(middleware.Recoverer)
+	r.Use(cors.Handler)
 
 	// Enable playground if enabled in config
-	if config.Graphql.Playground {
+	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
-		http.Handle("/", playground.Handler("GraphQL playground", "/query"))
+		// router.GET("/", routes.Playground)
+		r.HandleFunc("/", routes.Playground)
 	} else {
 		// Print notice to inform that playground is disabled
 		logger.Println("Playground is disabled. Enable it in config if you want to use it.")
 	}
-	http.Handle("/query", srv)
 
-	graphqlAddress := fmt.Sprintf(":%d", config.Graphql.Port)
-	logger.Printf("Server starting at %s", graphqlAddress)
+	// GraphQL endpoint
+	r.Handle("/query", routes.GraphQL(&resolvers.Resolver{
+		Config:             &config,
+		Logger:             logger,
+		ElasticClient:      elastic,
+		MongoDriver:        mongoDriver,
+		GrpcRecorderClient: grpcRecorderClient,
+	}))
 
-	// Start server
-	logger.Fatal(http.ListenAndServe(graphqlAddress, nil))
+	// Health check endpoint
+	r.HandleFunc("/health", routes.Health)
+
+	// Configure upload route + register signer URL endpoint for file upload
+	routes.ConfigureUploadRoute(&config)
+	r.Handle("/upload/{token}", routes.Upload(mongoDriver, &config, logger))
+
+	// Start the server
+	address := fmt.Sprintf("%s:%d", config.Webserver.Host, config.Webserver.Port)
+	logger.Printf("Server starting at %s", address)
+	logger.Fatal(http.ListenAndServe(address, r))
 }

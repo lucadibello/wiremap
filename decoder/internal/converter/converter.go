@@ -1,14 +1,16 @@
 package converter
 
 import (
-	graph "decoder/internal/graph/generated"
-	"decoder/internal/pcap"
 	"time"
+
+	graph "github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 )
 
-func ConvertPacket(packet pcap.SimplePacket) graph.Packet {
+func ConvertPacket(scanId int64, packet pcap.SimplePacket) graph.Packet {
 	// Convert the packet to an ElasticSearch indexable packet
 	return graph.Packet{
+		ScanID:                scanId,
 		TransmissionTimestamp: packet.Timestamp,
 		PacketSizeBytes:       packet.PacketLength,
 		IsIpv4:                packet.Layer3.Version == 4,
@@ -22,12 +24,12 @@ func ConvertPacket(packet pcap.SimplePacket) graph.Packet {
 	}
 }
 
-func ConvertPackets(packets []pcap.SimplePacket) []interface{} {
+func ConvertPackets(scanId int64, packets []pcap.SimplePacket) []interface{} {
 	// Convert the packets to an ElasticSearch indexable packet
 	timestamp := time.Now().Format(time.RFC3339)
 	indexablePackets := make([]interface{}, 0, len(packets))
 	for _, packet := range packets {
-		converted := ConvertPacket(packet)
+		converted := ConvertPacket(scanId, packet)
 		converted.CreatedAt = timestamp
 		indexablePackets = append(indexablePackets, converted)
 	}

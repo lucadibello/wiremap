@@ -16,6 +16,9 @@
       "packet_size_bytes": {
         "type": "unsigned_long"
       },
+      "scan_id": {
+        "type": "keyword"
+      },
       "is_ipv4": {
         "type": "boolean"
       },

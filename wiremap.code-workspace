@@ -8,6 +8,21 @@
 		},
 		{
 			"path": "recorder"
+		},
+		{
+			"path": "router"
+		},
+		{
+			"path": "grpc"
+		},
+		{
+			"path": "vault"
+		},
+		{
+			"path": "doc"
+		},
+		{
+			"path": "certs"
 		}
 	],
 	"settings": {}

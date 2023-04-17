@@ -7,24 +7,26 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"math"
-	"recorder/ent/host"
-	"recorder/ent/predicate"
-	"recorder/ent/scan"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // ScanQuery is the builder for querying Scan entities.
 type ScanQuery struct {
 	config
-	ctx        *QueryContext
-	order      []OrderFunc
-	inters     []Interceptor
-	predicates []predicate.Scan
-	withHosts  *HostQuery
+	ctx            *QueryContext
+	order          []scan.Order
+	inters         []Interceptor
+	predicates     []predicate.Scan
+	withHosts      *HostQuery
+	modifiers      []func(*sql.Selector)
+	loadTotal      []func(context.Context, []*Scan) error
+	withNamedHosts map[string]*HostQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -56,7 +58,7 @@ func (sq *ScanQuery) Unique(unique bool) *ScanQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (sq *ScanQuery) Order(o ...OrderFunc) *ScanQuery {
+func (sq *ScanQuery) Order(o ...scan.Order) *ScanQuery {
 	sq.order = append(sq.order, o...)
 	return sq
 }
@@ -107,8 +109,8 @@ func (sq *ScanQuery) FirstX(ctx context.Context) *Scan {
 
 // FirstID returns the first Scan ID from the query.
 // Returns a *NotFoundError when no Scan ID was found.
-func (sq *ScanQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
-	var ids []uuid.UUID
+func (sq *ScanQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = sq.Limit(1).IDs(setContextOp(ctx, sq.ctx, "FirstID")); err != nil {
 		return
 	}
@@ -120,7 +122,7 @@ func (sq *ScanQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (sq *ScanQuery) FirstIDX(ctx context.Context) uuid.UUID {
+func (sq *ScanQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := sq.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -158,8 +160,8 @@ func (sq *ScanQuery) OnlyX(ctx context.Context) *Scan {
 // OnlyID is like Only, but returns the only Scan ID in the query.
 // Returns a *NotSingularError when more than one Scan ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (sq *ScanQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
-	var ids []uuid.UUID
+func (sq *ScanQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = sq.Limit(2).IDs(setContextOp(ctx, sq.ctx, "OnlyID")); err != nil {
 		return
 	}
@@ -175,7 +177,7 @@ func (sq *ScanQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (sq *ScanQuery) OnlyIDX(ctx context.Context) uuid.UUID {
+func (sq *ScanQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := sq.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -203,7 +205,7 @@ func (sq *ScanQuery) AllX(ctx context.Context) []*Scan {
 }
 
 // IDs executes the query and returns a list of Scan IDs.
-func (sq *ScanQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
+func (sq *ScanQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if sq.ctx.Unique == nil && sq.path != nil {
 		sq.Unique(true)
 	}
@@ -215,7 +217,7 @@ func (sq *ScanQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (sq *ScanQuery) IDsX(ctx context.Context) []uuid.UUID {
+func (sq *ScanQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := sq.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -272,7 +274,7 @@ func (sq *ScanQuery) Clone() *ScanQuery {
 	return &ScanQuery{
 		config:     sq.config,
 		ctx:        sq.ctx.Clone(),
-		order:      append([]OrderFunc{}, sq.order...),
+		order:      append([]scan.Order{}, sq.order...),
 		inters:     append([]Interceptor{}, sq.inters...),
 		predicates: append([]predicate.Scan{}, sq.predicates...),
 		withHosts:  sq.withHosts.Clone(),
@@ -307,7 +309,6 @@ func (sq *ScanQuery) WithHosts(opts ...func(*HostQuery)) *ScanQuery {
 //		GroupBy(scan.FieldFilename).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-//
 func (sq *ScanQuery) GroupBy(field string, fields ...string) *ScanGroupBy {
 	sq.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ScanGroupBy{build: sq}
@@ -329,7 +330,6 @@ func (sq *ScanQuery) GroupBy(field string, fields ...string) *ScanGroupBy {
 //	client.Scan.Query().
 //		Select(scan.FieldFilename).
 //		Scan(ctx, &v)
-//
 func (sq *ScanQuery) Select(fields ...string) *ScanSelect {
 	sq.ctx.Fields = append(sq.ctx.Fields, fields...)
 	sbuild := &ScanSelect{ScanQuery: sq}
@@ -386,6 +386,9 @@ func (sq *ScanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Scan, e
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
+	if len(sq.modifiers) > 0 {
+		_spec.Modifiers = sq.modifiers
+	}
 	for i := range hooks {
 		hooks[i](ctx, _spec)
 	}
@@ -402,12 +405,24 @@ func (sq *ScanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Scan, e
 			return nil, err
 		}
 	}
+	for name, query := range sq.withNamedHosts {
+		if err := sq.loadHosts(ctx, query, nodes,
+			func(n *Scan) { n.appendNamedHosts(name) },
+			func(n *Scan, e *Host) { n.appendNamedHosts(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for i := range sq.loadTotal {
+		if err := sq.loadTotal[i](ctx, nodes); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
 func (sq *ScanQuery) loadHosts(ctx context.Context, query *HostQuery, nodes []*Scan, init func(*Scan), assign func(*Scan, *Host)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*Scan)
+	nodeids := make(map[int64]*Scan)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -439,6 +454,9 @@ func (sq *ScanQuery) loadHosts(ctx context.Context, query *HostQuery, nodes []*S
 
 func (sq *ScanQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := sq.querySpec()
+	if len(sq.modifiers) > 0 {
+		_spec.Modifiers = sq.modifiers
+	}
 	_spec.Node.Columns = sq.ctx.Fields
 	if len(sq.ctx.Fields) > 0 {
 		_spec.Unique = sq.ctx.Unique != nil && *sq.ctx.Unique
@@ -447,7 +465,7 @@ func (sq *ScanQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (sq *ScanQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewQuerySpec(scan.Table, scan.Columns, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
 	_spec.From = sq.sql
 	if unique := sq.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -516,6 +534,20 @@ func (sq *ScanQuery) sqlQuery(ctx context.Context) *sql.Selector {
 		selector.Limit(*limit)
 	}
 	return selector
+}
+
+// WithNamedHosts tells the query-builder to eager-load the nodes that are connected to the "hosts"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (sq *ScanQuery) WithNamedHosts(name string, opts ...func(*HostQuery)) *ScanQuery {
+	query := (&HostClient{config: sq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if sq.withNamedHosts == nil {
+		sq.withNamedHosts = make(map[string]*HostQuery)
+	}
+	sq.withNamedHosts[name] = query
+	return sq
 }
 
 // ScanGroupBy is the group-by builder for Scan entities.

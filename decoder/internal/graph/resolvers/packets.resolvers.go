@@ -1,4 +1,4 @@
-package graph
+package resolvers
 
 // This file will be automatically regenerated based on the schema, any resolver implementations
 // will be copied through when generating and any unknown code will be moved to the end.
@@ -6,24 +6,162 @@ package graph
 
 import (
 	"context"
-	"decoder/internal/elastic/extensions"
-	graph "decoder/internal/graph/generated"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/converter"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
+	"github.com/lucadibello/Wiremap/decoder/internal/signer"
+	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 )
 
-// DoScan is the resolver for the doScan field.
-func (r *mutationResolver) DoScan(ctx context.Context) (bool, error) {
-	// Fill "packet" index with sample data from PCAP decoder
-	panic("not implemented")
+// StartUploadChallenge is the resolver for the startUploadChallenge field.
+func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
+	// Generate a challenge token
+	token, err := signer.GenerateChallengeToken(r.Config)
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error generating challenge token: ", err)
+		return "", err
+	}
+
+	// save the token in the database
+	err = r.MongoDriver.SaveChallengeToken(token)
+	if err != nil {
+		r.Logger.Println("Error saving challenge token: ", err)
+		// Log + return the error
+		return "", err
+	}
+
+	// Generate a signed URL for the user to upload the file to
+	url := fmt.Sprintf(r.Config.Webserver.Upload.UploadUrlFormat, token)
+
+	// Now, create a signed URL for the user to upload the file to
+	return url, nil
+}
+
+// StartScan is the resolver for the startScan field.
+func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64, error) {
+	// Check that there is a file in the queue with the given ID
+	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
+	if err != nil {
+		r.Logger.Println("Error getting queued file: ", err)
+		return 0, err
+	} else if queuedFile == nil {
+		r.Logger.Printf("No file with ID %s found in the queue", fileID)
+		return 0, fmt.Errorf("no file with ID %s found in the queue", fileID)
+	}
+
+	// Build the file path URI (fix automatically if '/' is double or missing)
+	filepath := filepath.Join(r.Config.Scanner.QueueDirectory, queuedFile.FileName)
+
+	// Ensure that the file exists + open it
+	_, err = os.Stat(filepath)
+	if os.IsNotExist(err) {
+		r.Logger.Printf("File with ID %s does not exist in the queue", fileID)
+		return 0, fmt.Errorf("file with ID %s does not exist in the queue", fileID)
+	}
+
+	// Start the scan
+	r.Logger.Printf("Starting scan of file %s", filepath)
+	hosts, err := pcap.DecodePcap(filepath)
+	if err != nil {
+		r.Logger.Println("Error decoding pcap file: ", err)
+		return 0, err
+	}
+
+	// Remove the file from the queue
+	err = r.MongoDriver.DeleteQueuedFile(fileID)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return 0, err
+	}
+
+	// Remove the file from the filesystem
+	err = os.Remove(filepath)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return 0, err
+	}
+	r.Logger.Printf("Removed file %s from the queue", filepath)
+
+	// Count total packets
+	var totalPackets int64 = 0
+	// Hashmap to store hosts packet count (mac address -> packet count)
+	hostsPacketCount := make(map[string]int64)
+	for _, host := range hosts {
+		totalPackets += int64(len(host.Packets))
+		// Add the host to the hosts packet count map
+		hostsPacketCount[host.MacAddress] = int64(len(host.Packets))
+	}
+
+	// Convert timeout to time duration
+	timeout, err := time.ParseDuration(r.Config.Recorder.Grpc.Timeout)
+	if err != nil {
+		r.Logger.Println("Error parsing gRPC timeout from config file: ", err)
+		return 0, err
+	}
+
+	// Now, send the scan to the recorder service using the gRPC client
+	timeoutContext, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	resp, err := r.GrpcRecorderClient.Client.RecordScan(timeoutContext, &pb.CreateScanRequest{
+		FileName:     queuedFile.OriginalName,
+		TotalHosts:   int64(len(hosts)),
+		TotalPackets: totalPackets,
+		FileSize:     int64(queuedFile.FileSize),
+	})
+	if err != nil {
+		r.Logger.Println("Error sending scan to recorder service: ", err)
+		return 0, err
+	}
+
+	// Convert id to int64
+	scanId := int64(resp.ScanId)
+
+	// Now, index the packets
+	startTime := time.Now()
+	for _, host := range hosts {
+		r.Logger.Printf("Indexing host '%s', total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+
+		// Notify record host to the recorder service
+		timeoutContext, cancel = context.WithTimeout(context.Background(), timeout)
+		defer cancel()
+		if _, err = r.GrpcRecorderClient.Client.RecordHost(timeoutContext, &pb.CreateHostRequest{
+			ScanId:      scanId,
+			Mac:         host.MacAddress,
+			PacketsSent: hostsPacketCount[host.MacAddress],
+			Ip:          host.IpAddress,
+			IsIpv4:      host.IsIpv4,
+		}); err != nil {
+			r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
+		}
+
+		// Remove the packet array from the host
+		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
+		if err != nil {
+			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+		}
+	}
+	r.Logger.Printf("Indexed %d hosts of scan %d in %s", len(hosts), scanId, time.Since(startTime))
+
+	// Return the ID of the scan
+	return scanId, nil
 }
 
 // Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
+func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error) {
 	// Search for all packets in the databas
 	packets, err := extensions.SearchPackets(r.ElasticClient)
 
 	// Check if there was an error
 	if err != nil {
-		// Return the error
+		// Log + return the error
+		r.Logger.Println("Error searching for packets: ", err)
 		return nil, err
 	}
 
@@ -31,11 +169,11 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
 	return packets, nil
 }
 
-// Mutation returns graph.MutationResolver implementation.
-func (r *Resolver) Mutation() graph.MutationResolver { return &mutationResolver{r} }
+// Mutation returns generated.MutationResolver implementation.
+func (r *Resolver) Mutation() generated.MutationResolver { return &mutationResolver{r} }
 
-// Query returns graph.QueryResolver implementation.
-func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
+// Query returns generated.QueryResolver implementation.
+func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }

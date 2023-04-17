@@ -3,56 +3,55 @@
 package scan
 
 import (
-	"recorder/ent/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/google/uuid"
+	"github.com/lucadibello/Wiremap/recorder/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
-func ID(id uuid.UUID) predicate.Scan {
+func ID(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id uuid.UUID) predicate.Scan {
+func IDEQ(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id uuid.UUID) predicate.Scan {
+func IDNEQ(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...uuid.UUID) predicate.Scan {
+func IDIn(ids ...int64) predicate.Scan {
 	return predicate.Scan(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...uuid.UUID) predicate.Scan {
+func IDNotIn(ids ...int64) predicate.Scan {
 	return predicate.Scan(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id uuid.UUID) predicate.Scan {
+func IDGT(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id uuid.UUID) predicate.Scan {
+func IDGTE(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id uuid.UUID) predicate.Scan {
+func IDLT(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id uuid.UUID) predicate.Scan {
+func IDLTE(id int64) predicate.Scan {
 	return predicate.Scan(sql.FieldLTE(FieldID, id))
 }
 
@@ -420,11 +419,7 @@ func HasHosts() predicate.Scan {
 // HasHostsWith applies the HasEdge predicate on the "hosts" edge with a given conditions (other predicates).
 func HasHostsWith(preds ...predicate.Host) predicate.Scan {
 	return predicate.Scan(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.To(HostsInverseTable, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, HostsTable, HostsColumn),
-		)
+		step := newHostsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

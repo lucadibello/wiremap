@@ -4,29 +4,32 @@ package ent
 
 import (
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"strings"
 
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/google/uuid"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // Host is the model entity for the Host schema.
 type Host struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
-	// Ipv4 holds the value of the "ipv4" field.
-	Ipv4 string `json:"ipv4,omitempty"`
+	ID int64 `json:"id,omitempty"`
+	// IsIpv4 holds the value of the "is_ipv4" field.
+	IsIpv4 bool `json:"is_ipv4,omitempty"`
+	// IP holds the value of the "ip" field.
+	IP string `json:"ip,omitempty"`
 	// MAC holds the value of the "mac" field.
 	MAC string `json:"mac,omitempty"`
 	// PacketsSent holds the value of the "packets_sent" field.
 	PacketsSent int64 `json:"packets_sent,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HostQuery when eager-loading is set.
-	Edges   HostEdges `json:"edges"`
-	scan_id *uuid.UUID
+	Edges        HostEdges `json:"edges"`
+	scan_id      *int64
+	selectValues sql.SelectValues
 }
 
 // HostEdges holds the relations/edges for other nodes in the graph.
@@ -36,6 +39,8 @@ type HostEdges struct {
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
+	// totalCount holds the count of the edges above.
+	totalCount [1]map[string]int
 }
 
 // ScanOrErr returns the Scan value or an error if the edge
@@ -56,14 +61,16 @@ func (*Host) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case host.FieldIsIpv4:
+			values[i] = new(sql.NullBool)
 		case host.FieldID, host.FieldPacketsSent:
 			values[i] = new(sql.NullInt64)
-		case host.FieldIpv4, host.FieldMAC:
+		case host.FieldIP, host.FieldMAC:
 			values[i] = new(sql.NullString)
 		case host.ForeignKeys[0]: // scan_id
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+			values[i] = new(sql.NullInt64)
 		default:
-			return nil, fmt.Errorf("unexpected column %q for type Host", columns[i])
+			values[i] = new(sql.UnknownType)
 		}
 	}
 	return values, nil
@@ -82,12 +89,18 @@ func (h *Host) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			h.ID = int(value.Int64)
-		case host.FieldIpv4:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field ipv4", values[i])
+			h.ID = int64(value.Int64)
+		case host.FieldIsIpv4:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_ipv4", values[i])
 			} else if value.Valid {
-				h.Ipv4 = value.String
+				h.IsIpv4 = value.Bool
+			}
+		case host.FieldIP:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ip", values[i])
+			} else if value.Valid {
+				h.IP = value.String
 			}
 		case host.FieldMAC:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -102,15 +115,23 @@ func (h *Host) assignValues(columns []string, values []any) error {
 				h.PacketsSent = value.Int64
 			}
 		case host.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field scan_id", values[i])
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for edge-field scan_id", value)
 			} else if value.Valid {
-				h.scan_id = new(uuid.UUID)
-				*h.scan_id = *value.S.(*uuid.UUID)
+				h.scan_id = new(int64)
+				*h.scan_id = int64(value.Int64)
 			}
+		default:
+			h.selectValues.Set(columns[i], values[i])
 		}
 	}
 	return nil
+}
+
+// Value returns the ent.Value that was dynamically selected and assigned to the Host.
+// This includes values selected through modifiers, order, etc.
+func (h *Host) Value(name string) (ent.Value, error) {
+	return h.selectValues.Get(name)
 }
 
 // QueryScan queries the "scan" edge of the Host entity.
@@ -141,8 +162,11 @@ func (h *Host) String() string {
 	var builder strings.Builder
 	builder.WriteString("Host(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", h.ID))
-	builder.WriteString("ipv4=")
-	builder.WriteString(h.Ipv4)
+	builder.WriteString("is_ipv4=")
+	builder.WriteString(fmt.Sprintf("%v", h.IsIpv4))
+	builder.WriteString(", ")
+	builder.WriteString("ip=")
+	builder.WriteString(h.IP)
 	builder.WriteString(", ")
 	builder.WriteString("mac=")
 	builder.WriteString(h.MAC)

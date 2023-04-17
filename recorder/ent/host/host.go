@@ -2,13 +2,20 @@
 
 package host
 
+import (
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
+)
+
 const (
 	// Label holds the string label denoting the host type in the database.
 	Label = "host"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldIpv4 holds the string denoting the ipv4 field in the database.
-	FieldIpv4 = "ipv4"
+	// FieldIsIpv4 holds the string denoting the is_ipv4 field in the database.
+	FieldIsIpv4 = "is_ipv4"
+	// FieldIP holds the string denoting the ip field in the database.
+	FieldIP = "ip"
 	// FieldMAC holds the string denoting the mac field in the database.
 	FieldMAC = "mac"
 	// FieldPacketsSent holds the string denoting the packets_sent field in the database.
@@ -29,7 +36,8 @@ const (
 // Columns holds all SQL columns for host fields.
 var Columns = []string{
 	FieldID,
-	FieldIpv4,
+	FieldIsIpv4,
+	FieldIP,
 	FieldMAC,
 	FieldPacketsSent,
 }
@@ -56,8 +64,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
-	// Ipv4Validator is a validator for the "ipv4" field. It is called by the builders before save.
-	Ipv4Validator func(string) error
+	// DefaultIsIpv4 holds the default value on creation for the "is_ipv4" field.
+	DefaultIsIpv4 bool
+	// IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	IPValidator func(string) error
 	// MACValidator is a validator for the "mac" field. It is called by the builders before save.
 	MACValidator func(string) error
 	// DefaultPacketsSent holds the default value on creation for the "packets_sent" field.
@@ -65,3 +75,45 @@ var (
 	// PacketsSentValidator is a validator for the "packets_sent" field. It is called by the builders before save.
 	PacketsSentValidator func(int64) error
 )
+
+// Order defines the ordering method for the Host queries.
+type Order func(*sql.Selector)
+
+// ByID orders the results by the id field.
+func ByID(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByIsIpv4 orders the results by the is_ipv4 field.
+func ByIsIpv4(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldIsIpv4, opts...).ToFunc()
+}
+
+// ByIP orders the results by the ip field.
+func ByIP(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldIP, opts...).ToFunc()
+}
+
+// ByMAC orders the results by the mac field.
+func ByMAC(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldMAC, opts...).ToFunc()
+}
+
+// ByPacketsSent orders the results by the packets_sent field.
+func ByPacketsSent(opts ...sql.OrderTermOption) Order {
+	return sql.OrderByField(FieldPacketsSent, opts...).ToFunc()
+}
+
+// ByScanField orders the results by scan field.
+func ByScanField(field string, opts ...sql.OrderTermOption) Order {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newScanStep(), sql.OrderByField(field, opts...))
+	}
+}
+func newScanStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ScanInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ScanTable, ScanColumn),
+	)
+}

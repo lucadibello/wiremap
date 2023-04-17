@@ -41,6 +41,7 @@ type Host struct {
 	MacAddress string
 	IpAddress  string
 	Packets    []SimplePacket
+	IsIpv4     bool
 }
 
 func decodeRawPort(rawPort []byte) int {
@@ -48,11 +49,11 @@ func decodeRawPort(rawPort []byte) int {
 }
 
 // Extract unique hosts from a PCAP file
-func extractUniqueHosts(pcapFilePath string) []Host {
+func extractUniqueHosts(file string) ([]Host, error) {
 	// Ensure that the pcap file is readable
-	handle, err := pcap.OpenOffline(pcapFilePath)
+	handle, err := pcap.OpenOffline(file)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	defer handle.Close() // Close the file when we're done!
 
@@ -121,6 +122,7 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = &Host{
 				MacAddress: simplePacket.Layer2.SourceMacAddress,
 				IpAddress:  simplePacket.Layer3.SourceIpAddress,
+				IsIpv4:     simplePacket.Layer3.Version == 4,
 				Packets:    []SimplePacket{simplePacket},
 			}
 		} else {
@@ -134,10 +136,10 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 	for _, host := range networkLayerHosts {
 		hostArray = append(hostArray, *host)
 	}
-	return hostArray
+	return hostArray, nil
 }
 
-func DecodePcap(pcapFilePath string) []Host {
+func DecodePcap(pcapFile string) ([]Host, error) {
 	// Extract unique hosts from the PCAP file
-	return extractUniqueHosts(pcapFilePath)
+	return extractUniqueHosts(pcapFile)
 }

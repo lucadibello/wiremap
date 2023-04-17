@@ -6,13 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"recorder/ent/host"
-	"recorder/ent/scan"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
+	"github.com/lucadibello/Wiremap/recorder/ent/host"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 )
 
 // ScanCreate is the builder for creating a Scan entity.
@@ -113,28 +112,20 @@ func (sc *ScanCreate) SetNillableDeletedAt(t *time.Time) *ScanCreate {
 }
 
 // SetID sets the "id" field.
-func (sc *ScanCreate) SetID(u uuid.UUID) *ScanCreate {
-	sc.mutation.SetID(u)
-	return sc
-}
-
-// SetNillableID sets the "id" field if the given value is not nil.
-func (sc *ScanCreate) SetNillableID(u *uuid.UUID) *ScanCreate {
-	if u != nil {
-		sc.SetID(*u)
-	}
+func (sc *ScanCreate) SetID(i int64) *ScanCreate {
+	sc.mutation.SetID(i)
 	return sc
 }
 
 // AddHostIDs adds the "hosts" edge to the Host entity by IDs.
-func (sc *ScanCreate) AddHostIDs(ids ...int) *ScanCreate {
+func (sc *ScanCreate) AddHostIDs(ids ...int64) *ScanCreate {
 	sc.mutation.AddHostIDs(ids...)
 	return sc
 }
 
 // AddHosts adds the "hosts" edges to the Host entity.
 func (sc *ScanCreate) AddHosts(h ...*Host) *ScanCreate {
-	ids := make([]int, len(h))
+	ids := make([]int64, len(h))
 	for i := range h {
 		ids[i] = h[i].ID
 	}
@@ -196,10 +187,6 @@ func (sc *ScanCreate) defaults() {
 		v := scan.DefaultUpdatedAt()
 		sc.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := sc.mutation.ID(); !ok {
-		v := scan.DefaultID()
-		sc.mutation.SetID(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -256,12 +243,9 @@ func (sc *ScanCreate) sqlSave(ctx context.Context) (*Scan, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
-			_node.ID = *id
-		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
-			return nil, err
-		}
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int64(id)
 	}
 	sc.mutation.id = &_node.ID
 	sc.mutation.done = true
@@ -271,11 +255,11 @@ func (sc *ScanCreate) sqlSave(ctx context.Context) (*Scan, error) {
 func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Scan{config: sc.config}
-		_spec = sqlgraph.NewCreateSpec(scan.Table, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeUUID))
+		_spec = sqlgraph.NewCreateSpec(scan.Table, sqlgraph.NewFieldSpec(scan.FieldID, field.TypeInt64))
 	)
 	if id, ok := sc.mutation.ID(); ok {
 		_node.ID = id
-		_spec.ID.Value = &id
+		_spec.ID.Value = id
 	}
 	if value, ok := sc.mutation.Filename(); ok {
 		_spec.SetField(scan.FieldFilename, field.TypeString, value)
@@ -313,7 +297,7 @@ func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 			Columns: []string{scan.HostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(host.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -348,8 +332,8 @@ func (scb *ScanCreateBulk) Save(ctx context.Context) ([]*Scan, error) {
 					return nil, err
 				}
 				builder.mutation = mutation
-				nodes[i], specs[i] = builder.createSpec()
 				var err error
+				nodes[i], specs[i] = builder.createSpec()
 				if i < len(mutators)-1 {
 					_, err = mutators[i+1].Mutate(root, scb.builders[i+1].mutation)
 				} else {
@@ -365,6 +349,10 @@ func (scb *ScanCreateBulk) Save(ctx context.Context) ([]*Scan, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})
