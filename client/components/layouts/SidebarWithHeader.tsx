@@ -1,5 +1,6 @@
 // Source: https://chakra-templates.dev/navigation/sidebar
 import React, { ReactNode } from 'react';
+import { Link } from '@chakra-ui/next-js'
 import {
   IconButton,
   Avatar,
@@ -10,7 +11,6 @@ import {
   VStack,
   Icon,
   useColorModeValue,
-  Link,
   Drawer,
   DrawerContent,
   Text,
@@ -19,34 +19,43 @@ import {
   FlexProps,
   Menu,
   MenuButton,
-  MenuDivider,
   MenuItem,
   MenuList,
+  Divider,
 } from '@chakra-ui/react';
 import {
   FiHome,
-  FiTrendingUp,
-  FiCompass,
-  FiStar,
-  FiSettings,
   FiMenu,
   FiBell,
   FiChevronDown,
+  FiRadio,
+  FiInfo,
+  FiActivity,
+  FiAlertTriangle,
+  FiMessageCircle,
+  FiHelpCircle,
 } from 'react-icons/fi';
 import { IconType } from 'react-icons';
-import { ReactText } from 'react';
 
 interface LinkItemProps {
-  name: string;
-  icon: IconType;
+  name: string
+  href: string
+  icon: IconType
 }
-const LinkItems: Array<LinkItemProps> = [
-  { name: 'Home', icon: FiHome },
-  { name: 'Trending', icon: FiTrendingUp },
-  { name: 'Explore', icon: FiCompass },
-  { name: 'Favourites', icon: FiStar },
-  { name: 'Settings', icon: FiSettings },
+const linkItems: Array<LinkItemProps> = [
+  { name: 'Dashboard', href: '/dashboard', icon: FiHome },
+  { name: 'Scans', href: '/scans', icon: FiRadio },
+  { name: 'Device Details', href: '/details', icon: FiInfo },
+  { name: 'Network Health', href: '/health', icon: FiActivity },
+  { name: 'Alerts', href: '/alerts', icon: FiAlertTriangle },
+  { name: 'Reporting', href: '/reporting', icon: FiMessageCircle },
+  { name: 'Help', href: '/help', icon: FiHelpCircle },
 ];
+
+const profileItems: Array<Omit<LinkItemProps, "icon">> = [
+  { name: 'Profile', href: '/profile' },
+  { name: 'Settings', href: '/settings' },
+]
 
 export default function SidebarWithHeader({
   children,
@@ -97,27 +106,29 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       h="full"
       {...rest}>
       <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
-        <Text fontSize="2xl" fontFamily="monospace" fontWeight="bold">
-          Logo
+        <Text fontSize="2xl" fontWeight="bold">
+          Wiremap
         </Text>
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
-      {LinkItems.map((link) => (
-        <NavItem key={link.name} icon={link.icon}>
+      {linkItems.map((link) => (
+        <NavItem key={link.name} icon={link.icon} href={link.href}>
           {link.name}
         </NavItem>
-      ))}
-    </Box>
+      ))
+      }
+    </Box >
   );
 };
 
 interface NavItemProps extends FlexProps {
   icon: IconType;
-  children: ReactText;
+  children: ReactNode;
+  href: string;
 }
-const NavItem = ({ icon, children, ...rest }: NavItemProps) => {
+const NavItem = ({ icon, children, href, ...rest }: NavItemProps) => {
   return (
-    <Link href="#" style={{ textDecoration: 'none' }} _focus={{ boxShadow: 'none' }}>
+    <Link href={href} style={{ textDecoration: 'none' }} _focus={{ boxShadow: 'none' }}>
       <Flex
         align="center"
         p="4"
@@ -172,9 +183,8 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
       <Text
         display={{ base: 'flex', md: 'none' }}
         fontSize="2xl"
-        fontFamily="monospace"
         fontWeight="bold">
-        Logo
+        Wiremap
       </Text>
 
       <HStack spacing={{ base: '0', md: '6' }}>
@@ -214,12 +224,15 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
             </MenuButton>
             <MenuList
               bg={useColorModeValue('white', 'gray.900')}
-              borderColor={useColorModeValue('gray.200', 'gray.700')}>
-              <MenuItem>Profile</MenuItem>
-              <MenuItem>Settings</MenuItem>
-              <MenuItem>Billing</MenuItem>
-              <MenuDivider />
-              <MenuItem>Sign out</MenuItem>
+              borderColor={useColorModeValue('gray.200', 'gray.700')}
+            >
+              {profileItems.map((link) => (
+                <Link key={link.name} href={link.href} _hover={{ textDecoration: 'none' }}>
+                  <MenuItem>{link.name}</MenuItem>
+                </Link>
+              ))}
+              <Divider />
+              <MenuItem onClick={() => alert('Work in progress')}>Logout</MenuItem>
             </MenuList>
           </Menu>
         </Flex>
