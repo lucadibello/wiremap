@@ -21,9 +21,6 @@
 		{
 			"path": "doc"
 		},
-		{
-			"path": "certs"
-		}
 	],
 	"settings": {}
 }
