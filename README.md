@@ -193,17 +193,35 @@ cp decoder/configs/config.example.yaml decoder/configs/config.yaml
 vim decoder/configs/config.yaml
 ```
 
-**2.6 - Start the `decoder` service:**
-
-The `decoder` service is now ready to be started:
+**3 - Generate `recorder` microservice resolvers:**
 
 ```bash
-
-```bash
-(cd decoder && make run)
+cd recorder
+make generate
+cd ..
 ```
 
-**3 - Setup and start `recorder` microservice:**
+**3.1 - Startup `recorder` containers:**
+
+We need to define the username and the password for PostgreSQL:
+
+```bash
+cp recorder/.env.example recorder/.env
+vim recorder/.env
+```
+
+Now, we can start the required containers:
+
+```bash
+docker-compose up -d
+```
+
+**3.2 - Configure the `recorder` service:**
+
+```bash
+cp recorder/configs/config.example.yaml recorder/configs/config.yaml
+vim recorder/configs/config.yaml
+```
 
 > WORK IN PROGRESS
 
