@@ -128,8 +128,7 @@ vim decoder/.env
 Start the required containers (ElasticSearch + Kibana + MongoDB):
 
 ```bash
-cd decoder
-docker-compose up -d
+(cd decoder && docker-compose up -d)
 ```
 
 Before starting the decoder service, both ElasticSearch and Kibana must be up and running. Kibana provides a graphical interface to explore data in ElasticSearch. During Kibana's first start, a setup link will appear in the logs to guide us through the setup process. Once Kibana is set up, we can configure the decoder service to use it. Example of unconfigured Kibana logs:
@@ -150,13 +149,21 @@ kibana           |
 docker exec -it elasticsearch /bin/bash
 ./bin/elasticsearch-create-enrollment-token -s kibana
 ```
+
 Paste this token in the configuration page.
+
+Note: If Kibana requires a verification code, you can access it by running the following command:
+
+```bash
+docker exec -it kibana /bin/bash
+./bin/kibana-verification-code
+```
 
 **2.2 - Reset `elastic` user password:**
 
 ```bash
 docker exec -it elasticsearch /bin/bash
-bin/elasticsearch-reset-password --auto --silent --batch -u elastic
+./bin/elasticsearch-reset-password --auto --silent --batch -u elastic
 ```
 
 Use the new password to log in to Kibana (**default username is `elastic`**).
@@ -171,7 +178,13 @@ Use the new password to log in to Kibana (**default username is `elastic`**).
 
 This command will download all the required dependencies and generate the GraphQL schema.
 
-**2.4 - Configure the `decoder` service:**
+**2.4 - Generate JWT RSA key pair:**
+
+```bash
+(cd decoder && make generate-jwt-keypair)
+```
+
+**2.5 - Configure the `decoder` service:**
 
 Now, we need to configure the settings for the `decoder` service. Copy the `decoder/configs/config.example.yaml` file to `decoder/configs/config.yaml` and set the required fields:
 
@@ -180,7 +193,7 @@ cp decoder/configs/config.example.yaml decoder/configs/config.yaml
 vim decoder/configs/config.yaml
 ```
 
-**2.5 - Start the `decoder` service:**
+**2.6 - Start the `decoder` service:**
 
 The `decoder` service is now ready to be started:
 
