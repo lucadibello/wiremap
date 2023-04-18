@@ -1,4 +1,4 @@
-import { NavbarLinkItem } from '@/components/Navbar'
+import { NavbarLinkItem } from '@/components/layouts/Navbar'
 
 const navbarItems: NavbarLinkItem[] = [
   { label: 'Home', href: '/homepage' },

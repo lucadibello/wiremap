@@ -102,10 +102,16 @@ cd Wiremap
 
 **2 - Generate a self-signed certificate for gRPC communication:**
 
-First, edit the `certificate.conf` file by setting the `IP.4` to the IP address of the machine **where the recorder service will be running**. Then, run the following command:
+> If you are deploying to production, edit the `certificate.conf` file by setting the `IP.4` to the IP address of the machine **where the recorder service will be running**. Then, run the following command:
 
 ```bash
 make generate-cert
+mkdir -p recorder/certs
+mkdir -p decoder/certs
+# Move the generated files to the recorder and decoder services
+mv certs/ca.cert decoder/certs/ca.cert
+mv certs/service.key recorder/certs/service.key
+mv certs/service.pem recorder/certs/service.pem
 ```
 
 This command will generate a self-signed certificate (extension `.pem`), a `.cert` file and a `.key` file. The `.cert` and `.key` files will be used by the `decoder` service to enable TLS communication with the `recorder` service. The `.pem` file will be used by the `recorder` service to enable TLS communication with the `decoder` service`.
