@@ -213,7 +213,7 @@ vim recorder/.env
 Now, we can start the required containers:
 
 ```bash
-docker-compose up -d
+cd recorder && docker-compose up -d && cd ..
 ```
 
 **3.2 - Configure the `recorder` service:**
@@ -221,6 +221,32 @@ docker-compose up -d
 ```bash
 cp recorder/configs/config.example.yaml recorder/configs/config.yaml
 vim recorder/configs/config.yaml
+```
+
+**4 - Start the application:**
+
+**4.1 - Start the `recorder` microservice**
+
+```bash
+cd recorder && make start && cd ..
+```
+
+**4.2 - Start the `decoder` microservice**
+
+```bash
+cd decoder && make start && cd ..
+```
+
+**4.3 - Build & Start `router` API gateway**
+
+```bash
+cd router && make build && make dev && cd ..
+```
+
+**4.4 - Start the `client` web application**
+
+```bash
+yarn install && yarn dev
 ```
 
 > WORK IN PROGRESS
