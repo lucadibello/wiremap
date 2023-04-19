@@ -115,7 +115,19 @@ type PacketEdge implements Edge {
 The connection type for Packet. Contains a list of edges and the pageInfo.
 """
 type PacketConnection implements Connection {
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+
+  """
+  Information to aid in pagination.
+  """
   pageInfo: PageInfo!
+
+  """
+  The edges for the connection.
+  """
   edges: [PacketEdge]!
 }
 

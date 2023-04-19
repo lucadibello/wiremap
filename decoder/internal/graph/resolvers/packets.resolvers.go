@@ -14,6 +14,7 @@ import (
 	"github.com/lucadibello/Wiremap/decoder/internal/converter"
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
@@ -154,9 +155,9 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 }
 
 // Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error) {
+func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) (*generated.PacketConnection, error) {
 	// Search for all packets in the databas
-	packets, err := extensions.SearchPackets(r.ElasticClient)
+	packets, err := extensions.PaginatedSearchPackets(r.ElasticClient, &input, order, pagination)
 
 	// Check if there was an error
 	if err != nil {
@@ -165,8 +166,34 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error
 		return nil, err
 	}
 
+	// Create the edges
+	edges := make([]*generated.PacketEdge, 0)
+	for _, packet := range packets {
+		// Create the edge
+		edge := generated.PacketEdge{
+			Cursor: cursor.NewCursor(packet.ID),
+			Node:   packet,
+		}
+
+		// Append the edge to the slice
+		edges = append(edges, &edge)
+	}
+
+	endCursor := cursor.NewCursor(packets[len(packets)-1].ID) // Cursor of the last packet
+
+	// Build the connection
+	connection := generated.PacketConnection{
+		TotalCount: int(len(packets)),
+		Edges:      edges,
+		PageInfo: &generated.PageInfo{
+			HasNextPage:     pagination.First != nil,
+			HasPreviousPage: false,
+			EndCursor:       &endCursor,
+		},
+	}
+
 	// Return packets
-	return packets, nil
+	return &connection, nil
 }
 
 // Mutation returns generated.MutationResolver implementation.
