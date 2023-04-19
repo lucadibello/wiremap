@@ -6,7 +6,7 @@ import (
 	"errors"
 )
 
-type searchResponse struct {
+type ElasticSearchResponse struct {
 	Took     int64 `json:"took"`
 	TimedOut bool  `json:"timed_out"`
 	Shards   struct {
@@ -31,7 +31,7 @@ type searchResponse struct {
 	} `json:"hits"`
 }
 
-func (e *Elastic) SearchDocuments(index string, query interface{}) (*searchResponse, error) {
+func (e *Elastic) SearchDocuments(index string, query interface{}) (*ElasticSearchResponse, error) {
 	// Marshal the query to JSON
 	jsonQuery, err := json.Marshal(query)
 
@@ -56,7 +56,7 @@ func (e *Elastic) SearchDocuments(index string, query interface{}) (*searchRespo
 	}
 
 	// Create a new search response
-	var searchResponse searchResponse
+	var searchResponse ElasticSearchResponse
 
 	// Unmarshal the response
 	err = json.NewDecoder(res.Body).Decode(&searchResponse)
