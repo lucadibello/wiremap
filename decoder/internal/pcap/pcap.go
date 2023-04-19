@@ -19,22 +19,23 @@ type NetworkLayer struct {
 }
 
 type TransportLayer struct {
+	ProtocolName    string // TCP, UDP, etc.
 	SourcePort      int
 	DestinationPort int
 }
 
 type ApplicationLayer struct {
-	Payload      []byte
-	ProtocolName string
+	Payload []byte
 }
 
 type SimplePacket struct {
-	Layer2       DataLinkLayer
-	Layer3       NetworkLayer
-	Layer4       TransportLayer
-	Layer7       ApplicationLayer
-	Timestamp    string
-	PacketLength int
+	Layer2         DataLinkLayer
+	Layer3         NetworkLayer
+	Layer4         TransportLayer
+	Layer7         ApplicationLayer
+	Timestamp      string
+	PacketLength   int
+	OriginalPacket *gopacket.Packet
 }
 
 type Host struct {
@@ -64,32 +65,24 @@ func extractUniqueHosts(file string) ([]Host, error) {
 
 	// Find all unique hosts in the PCAP file and store them in a map
 	for packet := range packetSource.Packets() {
-
 		// Ensure that the packet is a valid Layer 3 packet
 		if packet.NetworkLayer() == nil {
 			continue
 		}
-
 		// Create a new simple packet
-		simplePacket := SimplePacket{}
-
+		simplePacket := SimplePacket{
+			OriginalPacket: &packet,
+		}
 		// Save Timestamp + Packet size
-		timestamp := packet.Metadata().Timestamp.String() // FORMAT: 2013-02-26 23:07:35.952999 +0100 CET
-
-		// Convert timestamp to format "2015-01-01T12:10:30Z"
-		simplePacket.Timestamp = timestamp[:10] + "T" + timestamp[11:19] + "Z"
-
-		// Convert timestamp to ISO 8601 format
-		simplePacket.PacketLength = packet.Metadata().CaptureLength
-
+		timestamp := packet.Metadata().Timestamp.String()                      // FORMAT: 2013-02-26 23:07:35.952999 +0100 CET
+		simplePacket.Timestamp = timestamp[:10] + "T" + timestamp[11:19] + "Z" // Convert timestamp to format "2015-01-01T12:10:30Z"
+		simplePacket.PacketLength = packet.Metadata().CaptureLength            // Convert timestamp to ISO 8601 format
 		// Extract Link Layer information (Layer 2)
 		simplePacket.Layer2.SourceMacAddress = packet.LinkLayer().LinkFlow().Src().String()
 		simplePacket.Layer2.DestinationMacAddress = packet.LinkLayer().LinkFlow().Dst().String()
-
 		// Extract network layer information (Layer 3)
 		simplePacket.Layer3.SourceIpAddress = packet.NetworkLayer().NetworkFlow().Src().String()
 		simplePacket.Layer3.DestinationIpAddress = packet.NetworkLayer().NetworkFlow().Dst().String()
-
 		switch packet.NetworkLayer().(type) {
 		case *layers.IPv4:
 			simplePacket.Layer3.Version = 4
@@ -101,17 +94,15 @@ func extractUniqueHosts(file string) ([]Host, error) {
 			simplePacket.Layer3.Version = 0
 			simplePacket.Layer3.CommonName = "Unknown"
 		}
-
-		// (OPTIONAL) Extract transport layer information (Layer 4)
+		// Extract transport layer information (Layer 4)
 		if transport := packet.TransportLayer(); transport != nil {
 			// Convert the port number to an integer
 			simplePacket.Layer4.SourcePort = decodeRawPort(transport.TransportFlow().Src().Raw())
 			simplePacket.Layer4.DestinationPort = decodeRawPort(transport.TransportFlow().Dst().Raw())
-
-			// Extract application layer information (Layer 7)
-			simplePacket.Layer7.ProtocolName = packet.TransportLayer().LayerType().String()
+			simplePacket.Layer4.ProtocolName = packet.TransportLayer().LayerType().String()
 		}
-		// (OPTIONAL) Extract application layer information (Layer 7)
+
+		// Extract application layer information (Layer 7)
 		if app := packet.ApplicationLayer(); app != nil {
 			simplePacket.Layer7.Payload = app.Payload()
 		}

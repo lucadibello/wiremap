@@ -20,7 +20,7 @@ func ConvertPacket(scanId int64, packet pcap.SimplePacket) graph.Packet {
 		DestinationIP:         packet.Layer3.DestinationIpAddress,
 		SourcePort:            packet.Layer4.SourcePort,
 		DestinationPort:       packet.Layer4.DestinationPort,
-		ProtocolName:          packet.Layer7.ProtocolName,
+		ProtocolName:          packet.Layer4.ProtocolName,
 	}
 }
 
