@@ -55,3 +55,6 @@ models:
   Int64:
     model:
       - github.com/99designs/gqlgen/graphql.Int64
+  Cursor:
+    model:
+      - github.com/99designs/gqlgen/graphql.String
