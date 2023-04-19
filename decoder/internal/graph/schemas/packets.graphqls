@@ -1,19 +1,45 @@
 # Define custom scalars
 scalar Int64
+scalar Cursor
 
 """
-The page info type for Packet.
+Information about pagination in a connection.
+https://relay.dev/graphql/connections.htm#sec-undefined.PageInfo
 """
 type PageInfo {
-  endCursor: String!
+  """
+  When paginating backwards, the cursor to continue.
+  """
+  startCursor: Cursor
+
+  """
+  When paginating forwards, the cursor to continue.
+  """
+  endCursor: Cursor
+
+  """
+  When paginating forwards, are there more items?
+  """
   hasNextPage: Boolean!
+
+  """
+  When paginating backwards, are there more items?
+  """
+  hasPreviousPage: Boolean!
 }
 
 """
 The connection type for Packet.
 """
 interface Connection {
+  """
+  Information to aid in pagination.
+  """
   pageInfo: PageInfo!
+
+  """
+  The edges for the connection.
+  """
   edges: [Edge]!
 }
 
@@ -21,14 +47,25 @@ interface Connection {
 The edge type for Packet.
 """
 interface Edge {
-  cursor: String!
+  """
+  The cursor for the edge.
+  """
+  cursor: Cursor!
+
+  """
+  The node for the edge.
+  """
   node: Node!
 }
 
 """
-The node type for Packet.
+An object with an ID.
+Follows the [Relay Global Object Identification Specification](https://relay.dev/graphql/objectidentification.htm)
 """
 interface Node {
+  """
+  The id of the object.
+  """
   id: ID!
 }
 
@@ -36,8 +73,15 @@ interface Node {
 Input type for pagination
 """
 input PaginationInput {
+  """
+  The number of items to return.
+  """
   first: Int
-  after: String
+
+  """
+  The cursor after which to return the results.
+  """
+  after: Cursor
 }
 
 """
@@ -63,7 +107,7 @@ type Packet implements Node {
 The edge type for Packet. Defines the cursor and the node.
 """
 type PacketEdge implements Edge {
-  cursor: String!
+  cursor: Cursor!
   node: Packet!
 }
 
