@@ -10,3 +10,10 @@ subgraphs:
     routing_url: http://localhost:49152/query
     schema:
       file: ../decoder/internal/graph/schemas/packets.graphqls
+
+supergraph:
+  # Query plan in-memory cache: https://www.apollographql.com/docs/router/configuration/in-memory-caching
+  query_planning:
+    experimental_cache:
+      in_memory:
+        limit: 512 # Maximum number of query plans to cache (default: 512)
