@@ -19,6 +19,9 @@
       "scan_id": {
         "type": "keyword"
       },
+      "host_id": {
+        "type": "keyword"
+      },
       "is_ipv4": {
         "type": "boolean"
       },
