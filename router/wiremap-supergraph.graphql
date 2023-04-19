@@ -234,7 +234,13 @@ type PacketConnection implements Connection
   @join__implements(graph: DECODER, interface: "Connection")
   @join__type(graph: DECODER)
 {
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+
+  """Information to aid in pagination."""
   pageInfo: PageInfo!
+
+  """The edges for the connection."""
   edges: [PacketEdge]!
 }
 
