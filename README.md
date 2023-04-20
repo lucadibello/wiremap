@@ -106,12 +106,6 @@ cd Wiremap
 
 ```bash
 make generate-cert
-mkdir -p recorder/certs
-mkdir -p decoder/certs
-# Move the generated files to the recorder and decoder services
-mv certs/ca.cert decoder/certs/ca.cert
-mv certs/service.key recorder/certs/service.key
-mv certs/service.pem recorder/certs/service.pem
 ```
 
 This command will generate a self-signed certificate (extension `.pem`), a `.cert` file and a `.key` file. The `.cert` and `.key` files will be used by the `decoder` service to enable TLS communication with the `recorder` service. The `.pem` file will be used by the `recorder` service to enable TLS communication with the `decoder` service`.
@@ -128,7 +122,7 @@ vim decoder/.env
 Start the required containers (ElasticSearch + Kibana + MongoDB):
 
 ```bash
-(cd decoder && docker-compose up -d)
+cd decoder && docker-compose up -d && cd ..
 ```
 
 Before starting the decoder service, both ElasticSearch and Kibana must be up and running. Kibana provides a graphical interface to explore data in ElasticSearch. During Kibana's first start, a setup link will appear in the logs to guide us through the setup process. Once Kibana is set up, we can configure the decoder service to use it. Example of unconfigured Kibana logs:
@@ -173,7 +167,7 @@ Use the new password to log in to Kibana (**default username is `elastic`**).
 **2.3 - Generate the GraphQL schema and start the service:**
 
 ```bash
-(cd decoder && make generate)
+cd decoder && make generate && cd ..
 ```
 
 This command will download all the required dependencies and generate the GraphQL schema.
@@ -181,8 +175,10 @@ This command will download all the required dependencies and generate the GraphQ
 **2.4 - Generate JWT RSA key pair:**
 
 ```bash
-(cd decoder && make generate-jwt-keypair)
+cd decoder && make generate-jwt-keypair && cd ..
 ```
+
+This command generates the required RSA-256 key pair for JWT token generation.
 
 **2.5 - Configure the `decoder` service:**
 
