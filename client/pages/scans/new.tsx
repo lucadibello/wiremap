@@ -1,12 +1,14 @@
-import PcapDropzone from "@/components/PcapDropzone"
-import { startScan, uploadPCAP } from "@/service/scan/scan-service"
-import { Box, Button, Flex, HStack, Text, useToast } from "@chakra-ui/react"
-import { useState } from "react"
+import PcapDropzone from '@/components/PcapDropzone'
+import { startScan, uploadPCAP } from '@/service/scan/scan-service'
+import { Box, Button, Flex, HStack, Text, useToast } from '@chakra-ui/react'
+import { useState } from 'react'
+import { NextPageWithLayout } from '../_app'
+import Layout from '@/components/layouts/Layout'
 
 /**
  * This page allows the user to upload a PCAP file and start a new scan
  */
-const NewScanPage = () => {
+const NewScanPage: NextPageWithLayout = () => {
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
@@ -18,55 +20,60 @@ const NewScanPage = () => {
   const commitFile = async () => {
     // Start challenge
     if (!file) {
-      throw new Error("No file selected")
+      throw new Error('No file selected')
     }
-    console.log("File selected", file)
+    console.log('File selected', file)
 
     setLoading(true)
     setErrors([])
     setFileId(null)
 
     // Upload file to server
-    uploadPCAP(file, (p) => {
+    uploadPCAP(file, p => {
       // Update progress
-      console.log("Progress", p)
-    }).then((fileId) => {
-      // Set file id
-      setFileId(fileId)
-    }).catch((errors: string[]) => {
-      setErrors(errors)
-    }).finally(() => {
-      setLoading(false)
+      console.log('Progress', p)
     })
+      .then(fileId => {
+        // Set file id
+        setFileId(fileId)
+      })
+      .catch((errors: string[]) => {
+        setErrors(errors)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
   }
 
   const commitScan = async () => {
     if (!fileId) {
-      throw new Error("No file selected")
+      throw new Error('No file selected')
     }
 
     // Start scan
-    startScan(fileId).then((scanId) => {
-      console.log("Scan done", scanId)
-    }).catch((errors: string[]) => {
-      console.warn("Scan failed", errors)
-    })
+    startScan(fileId)
+      .then(scanId => {
+        console.log('Scan done', scanId)
+      })
+      .catch((errors: string[]) => {
+        console.warn('Scan failed', errors)
+      })
   }
 
   return (
     <Flex direction="column" align="center" justify="center" h="100vh">
-      <Box textAlign={"center"}>
+      <Box textAlign={'center'}>
         <Text fontSize="4xl">Drop your PCAP file here!</Text>
         <Text fontSize="2xl">We will analyze it and show you the results</Text>
         <br />
         <PcapDropzone
           file={file}
           onDrop={setFile}
-          onError={(error) => {
+          onError={error => {
             toast({
-              title: "Dropzone error",
+              title: 'Dropzone error',
               description: error.message,
-              status: "error",
+              status: 'error',
               duration: 5000,
               isClosable: true,
             })
@@ -75,7 +82,7 @@ const NewScanPage = () => {
 
         <br />
         {file && (
-          <HStack justifyContent={"center"}>
+          <HStack justifyContent={'center'}>
             <Button isLoading={loading} colorScheme="blue" onClick={commitFile}>
               Start scan
             </Button>
@@ -120,5 +127,7 @@ const NewScanPage = () => {
     </Flex>
   )
 }
+
+NewScanPage.getLayout = page => <Layout>{page}</Layout>
 
 export default NewScanPage

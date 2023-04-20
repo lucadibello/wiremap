@@ -12,8 +12,8 @@ var (
 	HostsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "is_ipv4", Type: field.TypeBool, Default: true},
-		{Name: "ip", Type: field.TypeString, Unique: true, Size: 39},
-		{Name: "mac", Type: field.TypeString, Unique: true, Size: 17},
+		{Name: "ip", Type: field.TypeString, Size: 39},
+		{Name: "mac", Type: field.TypeString, Size: 17},
 		{Name: "packets_sent", Type: field.TypeInt64, Default: 0},
 		{Name: "scan_id", Type: field.TypeInt64, Nullable: true},
 	}

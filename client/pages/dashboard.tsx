@@ -15,9 +15,11 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
+import InitialHosts from '@/components/nodegraph/initial-hosts'
 import DashboardCharts from '@/components/DashboardCharts'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
+import StarGraph from '@/components/nodegraph/d3graph'
 
 const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
@@ -43,6 +45,24 @@ const HomePage: NextPageWithLayout = () => {
 
   const bgColor = useColorModeValue('white', 'gray.800')
   const textColor = useColorModeValue('black', 'white')
+
+  const uniqueIPs = new Set<string>()
+
+  InitialHosts.forEach(host => {
+    uniqueIPs.add(host.source_ip)
+    uniqueIPs.add(host.destination_ip)
+  })
+
+  const nodes = Array.from(uniqueIPs).map(ip => ({
+    id: ip,
+  }))
+
+  const links = InitialHosts.map(host => ({
+    source: host.source_ip,
+    target: host.destination_ip,
+  }))
+
+  const graphData = { nodes, links }
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
@@ -72,9 +92,10 @@ const HomePage: NextPageWithLayout = () => {
             flex="1"
             textAlign="center"
             fontSize="xl"
-            backgroundColor={'green.100'}
+            backgroundColor={useColorModeValue('green.100', 'black')}
           >
-            <Graph />
+            {/* <Graph /> */}
+            <StarGraph hosts={InitialHosts} />
           </Box>
         </Resizable>
         <Box position="relative" bg={bgColor} minHeight="100%">

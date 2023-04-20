@@ -1,35 +1,82 @@
-import { getScans } from "@/service/scan/scan-service"
-import { Scan } from "@/service/scan/service"
-import { Box } from "@chakra-ui/react"
-import { useEffect, useState } from "react"
-import { NextPageWithLayout } from "../_app"
-import Layout from "@/components/layouts/Layout"
+import React, { useEffect, useState } from 'react'
+import {
+  Box,
+  VStack,
+  Heading,
+  Text,
+  Table,
+  Thead,
+  Tbody,
+  Tr,
+  Th,
+  Td,
+  Badge,
+  IconButton,
+  Tooltip,
+} from '@chakra-ui/react'
+import { ViewIcon } from '@chakra-ui/icons'
+import { NextPageWithLayout } from '../_app'
+import Layout from '@/components/layouts/Layout'
+import { getScans } from '@/service/scan/scan-service'
+import { Scan } from '@/service/scan/service'
 
-/**
- * This page shows all scans that the user has done + the public scans
- */
 const ScansPage: NextPageWithLayout = () => {
   const [scans, setScans] = useState<Scan[]>([])
 
   useEffect(() => {
     getScans()
-      .then((scans) => setScans(scans))
-      .catch((error) => console.error(error))
+      .then(scans => setScans(scans))
+      .catch(error => console.error(error))
   }, [])
 
   return (
-    <Box>
-      <h1>Scans</h1>
-      <p>Here you can see all your scans</p>
+    <VStack spacing={6} align="stretch">
+      <Heading as="h1" size="lg">
+        Scans
+      </Heading>
+      <Text>Here you can see all your scans</Text>
 
-      <ul>
-        {scans.map((scan) => (
-          <li key={scan.id}>
-            <h2>{JSON.stringify(scan)}</h2>
-          </li>
-        ))}
-      </ul>
-    </Box>
+      <Table variant="simple" size="md">
+        <Thead>
+          <Tr>
+            <Th fontWeight="bold">N° Scan</Th>
+            <Th fontWeight="bold">Filename</Th>
+            <Th fontWeight="bold">File Size</Th>
+            <Th fontWeight="bold">Total Hosts</Th>
+            <Th fontWeight="bold">Total Packets</Th>
+            <Th fontWeight="bold">Created At</Th>
+            <Th fontWeight="bold">Updated At</Th>
+            <Th fontWeight="bold">Actions</Th>
+          </Tr>
+        </Thead>
+        <Tbody>
+          {scans.map(scan => (
+            <Tr key={scan.id}>
+              <Td>
+                <Badge colorScheme="teal" fontSize="md">
+                  {scan.id}
+                </Badge>
+              </Td>
+              <Td>{scan.filename}</Td>
+              <Td>{scan.fileSize} bytes</Td>
+              <Td>{scan.totalHosts}</Td>
+              <Td>{scan.totalPackets}</Td>
+              <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
+              <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
+              <Td>
+                <Tooltip label="View Scan" aria-label="View Scan">
+                  <IconButton
+                    colorScheme="teal"
+                    aria-label="View Scan"
+                    icon={<ViewIcon />}
+                  />
+                </Tooltip>
+              </Td>
+            </Tr>
+          ))}
+        </Tbody>
+      </Table>
+    </VStack>
   )
 }
 

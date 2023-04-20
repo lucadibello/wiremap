@@ -1,5 +1,5 @@
 // Source: https://chakra-templates.dev/navigation/sidebar
-import React, { ReactNode } from 'react';
+import React, { ReactNode } from 'react'
 import { Link } from '@chakra-ui/next-js'
 import {
   IconButton,
@@ -22,7 +22,7 @@ import {
   MenuItem,
   MenuList,
   Divider,
-} from '@chakra-ui/react';
+} from '@chakra-ui/react'
 import {
   FiHome,
   FiMenu,
@@ -34,9 +34,10 @@ import {
   FiAlertTriangle,
   FiMessageCircle,
   FiHelpCircle,
-} from 'react-icons/fi';
-import { IconType } from 'react-icons';
-import Footer from './Footer';
+  FiPlus,
+} from 'react-icons/fi'
+import { IconType } from 'react-icons'
+import Footer from './Footer'
 
 interface LinkItemProps {
   name: string
@@ -46,14 +47,15 @@ interface LinkItemProps {
 const linkItems: Array<LinkItemProps> = [
   { name: 'Dashboard', href: '/dashboard', icon: FiHome },
   { name: 'Scans', href: '/scans', icon: FiRadio },
-  { name: 'Device Details', href: '/details', icon: FiInfo },
+  { name: 'New scan', href: '/scans/new', icon: FiPlus },
+  { name: 'Hosts Details', href: '/details', icon: FiInfo },
   { name: 'Network Health', href: '/health', icon: FiActivity },
   { name: 'Alerts', href: '/alerts', icon: FiAlertTriangle },
   { name: 'Reporting', href: '/reporting', icon: FiMessageCircle },
   { name: 'Help', href: '/help', icon: FiHelpCircle },
-];
+]
 
-const profileItems: Array<Omit<LinkItemProps, "icon">> = [
+const profileItems: Array<Omit<LinkItemProps, 'icon'>> = [
   { name: 'Profile', href: '/profile' },
   { name: 'Settings', href: '/settings' },
 ]
@@ -61,9 +63,9 @@ const profileItems: Array<Omit<LinkItemProps, "icon">> = [
 export default function SidebarWithHeader({
   children,
 }: {
-  children: ReactNode;
+  children: ReactNode
 }) {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const { isOpen, onOpen, onClose } = useDisclosure()
   return (
     <Box minH="100vh" bg={useColorModeValue('gray.100', 'gray.900')}>
       <SidebarContent
@@ -77,7 +79,8 @@ export default function SidebarWithHeader({
         onClose={onClose}
         returnFocusOnClose={false}
         onOverlayClick={onClose}
-        size="full">
+        size="full"
+      >
         <DrawerContent>
           <SidebarContent onClose={onClose} />
         </DrawerContent>
@@ -100,12 +103,12 @@ export default function SidebarWithHeader({
       >
         <Footer />
       </Box>
-    </Box >
-  );
+    </Box>
+  )
 }
 
 interface SidebarProps extends BoxProps {
-  onClose: () => void;
+  onClose: () => void
 }
 
 const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
@@ -119,30 +122,35 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       w={{ base: 'full', md: 60 }}
       pos="fixed"
       h="full"
-      {...rest}>
+      {...rest}
+    >
       <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
         <Text fontSize="2xl" fontWeight="bold">
           Wiremap
         </Text>
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
-      {linkItems.map((link) => (
+      {linkItems.map(link => (
         <NavItem key={link.name} icon={link.icon} href={link.href}>
           {link.name}
         </NavItem>
       ))}
-    </Box >
-  );
-};
+    </Box>
+  )
+}
 
 interface NavItemProps extends FlexProps {
-  icon: IconType;
-  children: ReactNode;
-  href: string;
+  icon: IconType
+  children: ReactNode
+  href: string
 }
 const NavItem = ({ icon, children, href, ...rest }: NavItemProps) => {
   return (
-    <Link href={href} style={{ textDecoration: 'none' }} _focus={{ boxShadow: 'none' }}>
+    <Link
+      href={href}
+      style={{ textDecoration: 'none' }}
+      _focus={{ boxShadow: 'none' }}
+    >
       <Flex
         align="center"
         p="4"
@@ -154,7 +162,8 @@ const NavItem = ({ icon, children, href, ...rest }: NavItemProps) => {
           bg: 'cyan.400',
           color: 'white',
         }}
-        {...rest}>
+        {...rest}
+      >
         {icon && (
           <Icon
             mr="4"
@@ -168,11 +177,11 @@ const NavItem = ({ icon, children, href, ...rest }: NavItemProps) => {
         {children}
       </Flex>
     </Link>
-  );
-};
+  )
+}
 
 interface MobileProps extends FlexProps {
-  onOpen: () => void;
+  onOpen: () => void
 }
 const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
   return (
@@ -185,7 +194,8 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
       borderBottomWidth="1px"
       borderBottomColor={useColorModeValue('gray.200', 'gray.700')}
       justifyContent={{ base: 'space-between', md: 'flex-end' }}
-      {...rest}>
+      {...rest}
+    >
       <IconButton
         display={{ base: 'flex', md: 'none' }}
         onClick={onOpen}
@@ -197,7 +207,8 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
       <Text
         display={{ base: 'flex', md: 'none' }}
         fontSize="2xl"
-        fontWeight="bold">
+        fontWeight="bold"
+      >
         Wiremap
       </Text>
 
@@ -213,7 +224,8 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
             <MenuButton
               py={2}
               transition="all 0.3s"
-              _focus={{ boxShadow: 'none' }}>
+              _focus={{ boxShadow: 'none' }}
+            >
               <HStack>
                 <Avatar
                   size={'sm'}
@@ -225,7 +237,8 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
                   display={{ base: 'none', md: 'flex' }}
                   alignItems="flex-start"
                   spacing="1px"
-                  ml="2">
+                  ml="2"
+                >
                   <Text fontSize="sm">Justina Clark</Text>
                   <Text fontSize="xs" color="gray.600">
                     Admin
@@ -240,17 +253,23 @@ const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
               bg={useColorModeValue('white', 'gray.900')}
               borderColor={useColorModeValue('gray.200', 'gray.700')}
             >
-              {profileItems.map((link) => (
-                <Link key={link.name} href={link.href} _hover={{ textDecoration: 'none' }}>
+              {profileItems.map(link => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  _hover={{ textDecoration: 'none' }}
+                >
                   <MenuItem>{link.name}</MenuItem>
                 </Link>
               ))}
               <Divider />
-              <MenuItem onClick={() => alert('Work in progress')}>Logout</MenuItem>
+              <MenuItem onClick={() => alert('Work in progress')}>
+                Logout
+              </MenuItem>
             </MenuList>
           </Menu>
         </Flex>
       </HStack>
     </Flex>
-  );
-};
+  )
+}

@@ -1,9 +1,5 @@
 import React, { useState } from 'react'
-import ReactFlow, {
-  ReactFlowProvider,
-  addEdge,
-  Edge,
-} from 'reactflow'
+import ReactFlow, { ReactFlowProvider, addEdge, Edge } from 'reactflow'
 import 'reactflow/dist/style.css'
 import './Graph.module.css'
 import { useDisclosure } from '@chakra-ui/react'
@@ -44,7 +40,6 @@ const ProviderFlow = () => {
   // Modal controls
   const { isOpen, onOpen, onClose } = useDisclosure()
 
-
   const updateNode = (nodeId: string, newModel: string) => {
     const newNodes = nodes.map(node => {
       if (node.id === nodeId) {
@@ -69,7 +64,7 @@ const ProviderFlow = () => {
           <ReactFlow
             nodes={nodes}
             edges={edges}
-            onConnect={(params) => setEdges(els => addEdge(params, els))}
+            onConnect={params => setEdges(els => addEdge(params, els))}
             onNodeClick={(_, node) => {
               setSelectedNode(node)
               onOpen()
