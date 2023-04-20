@@ -37,7 +37,7 @@ To ensure secure authentication and authorization of our users, we use [Keycloak
 
 By using these technologies, we have created a scalable, secure and maintainable architecture for our project. We hope that this documentation will help you understand our project better.
 
-In addition, to easily manage the services containers, we use [Docker Compose](https://docs.docker.com/compose/).
+In addition, all the GraphQL queries follows [relay.dev Cursor Connections Specification](https://relay.dev/graphql/connections.htm) to provide a standardized way to paginate through the data.
 
 #### Decoder Microservice
 
