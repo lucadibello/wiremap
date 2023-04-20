@@ -1,6 +1,94 @@
+# Define custom scalars
 scalar Int64
+scalar Cursor
 
-type Packet {
+"""
+Information about pagination in a connection.
+https://relay.dev/graphql/connections.htm#sec-undefined.PageInfo
+"""
+type PageInfo {
+  """
+  When paginating backwards, the cursor to continue.
+  """
+  startCursor: Cursor
+
+  """
+  When paginating forwards, the cursor to continue.
+  """
+  endCursor: Cursor
+
+  """
+  When paginating forwards, are there more items?
+  """
+  hasNextPage: Boolean!
+
+  """
+  When paginating backwards, are there more items?
+  """
+  hasPreviousPage: Boolean!
+}
+
+"""
+The connection type for Packet.
+"""
+interface Connection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+
+  """
+  The edges for the connection.
+  """
+  edges: [Edge]!
+}
+
+"""
+The edge type for Packet.
+"""
+interface Edge {
+  """
+  The cursor for the edge.
+  """
+  cursor: Cursor!
+
+  """
+  The node for the edge.
+  """
+  node: Node!
+}
+
+"""
+An object with an ID.
+Follows the [Relay Global Object Identification Specification](https://relay.dev/graphql/objectidentification.htm)
+"""
+interface Node {
+  """
+  The id of the object.
+  """
+  id: ID!
+}
+
+"""
+Input type for pagination
+"""
+input PaginationInput {
+  """
+  The number of items to return.
+  """
+  first: Int
+
+  """
+  The cursor after which to return the results.
+  """
+  after: Cursor
+}
+
+"""
+The node type for Packet.
+"""
+type Packet implements Node {
+  id: ID!
   scan_id: Int64!
   created_at: String!
   packet_size_bytes: Int!
@@ -13,13 +101,79 @@ type Packet {
   source_port: Int!
   destination_port: Int!
   protocol_name: String!
+  flow_id: Int64!
+  host_id: Int64!
 }
 
+"""
+The edge type for Packet. Defines the cursor and the node.
+"""
+type PacketEdge implements Edge {
+  cursor: Cursor!
+  node: Packet!
+}
+
+"""
+The connection type for Packet. Contains a list of edges and the pageInfo.
+"""
+type PacketConnection implements Connection {
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int64!
+
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+
+  """
+  The edges for the connection.
+  """
+  edges: [PacketEdge]!
+}
+
+"""
+The order in which to sort the packets.
+"""
+enum PacketOrder {
+  ASC
+  DESC
+}
+
+"""
+Input type for the packets query.
+"""
+input PacketsInput {
+  scanId: Int64!
+  hostId: Int64
+}
+
+"""
+The root query type which gives access points into the data universe.
+"""
 type Query {
-  packets: [Packet]
+  """
+  Query to get a list of packets for a given scan ID and host ID (optional).
+  """
+  packets(
+    input: PacketsInput!
+    order: PacketOrder
+    pagination: PaginationInput
+  ): PacketConnection!
 }
 
+"""
+The root mutation type which gives access points into the data universe.
+"""
 type Mutation {
+  """
+  Mutation to start a new upload challenge and return a signed URL.
+  """
   startUploadChallenge: String!
+
+  """
+  Mutation to start a new scan on an uploaded file (identified by its ID) and return the scan ID.
+  """
   startScan(fileId: String!): Int64!
 }

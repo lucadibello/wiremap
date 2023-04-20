@@ -36,3 +36,6 @@ internal/graph/generated
 
 # Avoid pushing certs
 certs/
+
+# Avoid pushing .env file
+.env

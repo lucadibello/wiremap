@@ -14,6 +14,7 @@ import (
 	"github.com/lucadibello/Wiremap/decoder/internal/converter"
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
@@ -131,18 +132,25 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 		// Notify record host to the recorder service
 		timeoutContext, cancel = context.WithTimeout(context.Background(), timeout)
 		defer cancel()
-		if _, err = r.GrpcRecorderClient.Client.RecordHost(timeoutContext, &pb.CreateHostRequest{
+		hostResponse, err := r.GrpcRecorderClient.Client.RecordHost(timeoutContext, &pb.CreateHostRequest{
 			ScanId:      scanId,
 			Mac:         host.MacAddress,
 			PacketsSent: hostsPacketCount[host.MacAddress],
 			Ip:          host.IpAddress,
 			IsIpv4:      host.IsIpv4,
-		}); err != nil {
+		})
+
+		if err != nil {
 			r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
 		}
 
+		// Set the host ID
+		for _, packet := range host.Packets {
+			packet.HostID = hostResponse.HostId
+		}
+
 		// Remove the packet array from the host
-		err := r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
+		err = r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
 		if err != nil {
 			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
 		}
@@ -154,9 +162,17 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 }
 
 // Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error) {
+func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) (*generated.PacketConnection, error) {
+	// Count the total number of packets in the database with the given input
+	totalCount, err := extensions.CountPackets(r.ElasticClient, &input)
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error counting packets: ", err)
+		return nil, err
+	}
+
 	// Search for all packets in the databas
-	packets, err := extensions.SearchPackets(r.ElasticClient)
+	packets, err := extensions.PaginatedSearchPackets(r.ElasticClient, &input, order, pagination)
 
 	// Check if there was an error
 	if err != nil {
@@ -165,8 +181,51 @@ func (r *queryResolver) Packets(ctx context.Context) ([]*generated.Packet, error
 		return nil, err
 	}
 
+	// Create the edges
+	edges := make([]*generated.PacketEdge, 0)
+	endCursor := ""
+	startCursor := ""
+	hasPreviousPage := false
+	hasNextPage := false
+	if len(packets) > 0 {
+		for _, packet := range packets {
+			// Create the edge
+			edge := generated.PacketEdge{
+				Cursor: cursor.NewCursor(packet.ID, fmt.Sprintf("%d", packet.FlowID)),
+				Node:   packet,
+			}
+
+			// Append the edge to the slice
+			edges = append(edges, &edge)
+		}
+
+		startCursor = cursor.NewCursor(packets[0].ID, fmt.Sprintf("%d", packets[0].FlowID)) // Cursor of the first packet
+		lastPacket := packets[len(packets)-1]
+		endCursor = cursor.NewCursor(lastPacket.ID, fmt.Sprintf("%d", lastPacket.FlowID)) // Cursor of the last packet
+
+		if packets[0].FlowID > 0 {
+			hasPreviousPage = true
+		}
+
+		if lastPacket.FlowID < totalCount {
+			hasNextPage = true
+		}
+	}
+
+	// Build the connection
+	connection := generated.PacketConnection{
+		TotalCount: totalCount,
+		Edges:      edges,
+		PageInfo: &generated.PageInfo{
+			HasNextPage:     hasNextPage,
+			HasPreviousPage: hasPreviousPage,
+			EndCursor:       &endCursor,
+			StartCursor:     &startCursor,
+		},
+	}
+
 	// Return packets
-	return packets, nil
+	return &connection, nil
 }
 
 // Mutation returns generated.MutationResolver implementation.

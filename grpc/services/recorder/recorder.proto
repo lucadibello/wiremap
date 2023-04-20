@@ -46,6 +46,9 @@ message CreateHostRequest {
 
   // Is IPv4?
   bool is_ipv4 = 5;
+
+  // Flow ID
+  int64 flow_id = 6;
 }
 
 message CreateHostResponse {
