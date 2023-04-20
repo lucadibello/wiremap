@@ -53,17 +53,29 @@ func SearchPackets(client *elastic.Elastic) ([]*generated.Packet, error) {
 }
 
 func PaginatedSearchPackets(client *elastic.Elastic, input *generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) ([]*generated.Packet, error) {
-	// Create the query terms
-	terms := map[string]interface{}{
-		"scan_id": input.ScanID,
-	}
+	// ADd scan ID
+	musts := make([]map[string]interface{}, 0)
+	musts = append(musts, map[string]interface{}{
+		"term": map[string]interface{}{
+			"scan_id": input.ScanID,
+		},
+	})
+
+	// Add host ID
 	if input.HostID != nil {
-		terms["host_id"] = input.HostID
+		musts = append(musts, map[string]interface{}{
+			"term": map[string]interface{}{
+				"host_id": input.HostID,
+			},
+		})
 	}
+
 	// Create the basic query
 	query := map[string]interface{}{
 		"query": map[string]interface{}{
-			"term": terms,
+			"bool": map[string]interface{}{
+				"must": musts,
+			},
 		},
 	}
 
@@ -127,18 +139,29 @@ func PaginatedSearchPackets(client *elastic.Elastic, input *generated.PacketsInp
 }
 
 func CountPackets(client *elastic.Elastic, input *generated.PacketsInput) (int64, error) {
-	// Build terms
-	terms := map[string]interface{}{
-		"scan_id": input.ScanID,
-	}
+	// ADd scan ID
+	musts := make([]map[string]interface{}, 0)
+	musts = append(musts, map[string]interface{}{
+		"term": map[string]interface{}{
+			"scan_id": input.ScanID,
+		},
+	})
+
+	// Add host ID
 	if input.HostID != nil {
-		terms["host_id"] = input.HostID
+		musts = append(musts, map[string]interface{}{
+			"term": map[string]interface{}{
+				"host_id": input.HostID,
+			},
+		})
 	}
 
-	// Build query
+	// Create the basic query
 	query := map[string]interface{}{
 		"query": map[string]interface{}{
-			"term": terms,
+			"bool": map[string]interface{}{
+				"must": musts,
+			},
 		},
 	}
 
