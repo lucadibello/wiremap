@@ -35,12 +35,14 @@ type SimplePacket struct {
 	Layer7       ApplicationLayer
 	Timestamp    string
 	PacketLength int
+	FlowID       int64
+	HostID       int64
 }
 
 type Host struct {
 	MacAddress string
 	IpAddress  string
-	Packets    []SimplePacket
+	Packets    []*SimplePacket
 	IsIpv4     bool
 }
 
@@ -63,15 +65,18 @@ func extractUniqueHosts(file string) ([]Host, error) {
 	networkLayerHosts := make(map[string]*Host)
 
 	// Find all unique hosts in the PCAP file and store them in a map
+	var flowCount int64 = 0
 	for packet := range packetSource.Packets() {
-
 		// Ensure that the packet is a valid Layer 3 packet
 		if packet.NetworkLayer() == nil {
 			continue
 		}
+		flowCount++
 
 		// Create a new simple packet
-		simplePacket := SimplePacket{}
+		simplePacket := SimplePacket{
+			FlowID: flowCount,
+		}
 
 		// Save Timestamp + Packet size
 		timestamp := packet.Metadata().Timestamp.String() // FORMAT: 2013-02-26 23:07:35.952999 +0100 CET
@@ -123,11 +128,11 @@ func extractUniqueHosts(file string) ([]Host, error) {
 				MacAddress: simplePacket.Layer2.SourceMacAddress,
 				IpAddress:  simplePacket.Layer3.SourceIpAddress,
 				IsIpv4:     simplePacket.Layer3.Version == 4,
-				Packets:    []SimplePacket{simplePacket},
+				Packets:    []*SimplePacket{&simplePacket},
 			}
 		} else {
 			// Add the packet to the existing host
-			networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets = append(networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets, simplePacket)
+			networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets = append(networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets, &simplePacket)
 		}
 	}
 

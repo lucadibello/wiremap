@@ -70,3 +70,44 @@ func (e *Elastic) SearchDocuments(index string, query interface{}) (*ElasticSear
 	// Return the response
 	return &searchResponse, nil
 }
+
+func (e *Elastic) CountDocuments(index string, query interface{}) (int64, error) {
+	// Marshal the query to JSON
+	jsonQuery, err := json.Marshal(query)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return 0, err
+	}
+
+	// Count the documents
+	res, err := e.Client.Count(
+		e.Client.Count.WithIndex(index),
+		e.Client.Count.WithBody(bytes.NewReader(jsonQuery)),
+		e.Client.Count.WithPretty(),
+	)
+
+	// Check if there was an error
+	if err != nil || res.IsError() {
+		// Return the error
+		return 0, errors.New("error while counting documents. Elastic response: " + res.String())
+	}
+
+	// Create a new count response
+	var countResponse struct {
+		Count int64 `json:"count"`
+	}
+
+	// Unmarshal the response
+	err = json.NewDecoder(res.Body).Decode(&countResponse)
+
+	// Check if there was an error
+	if err != nil {
+		// Return the error
+		return 0, err
+	}
+
+	// Return the response
+	return countResponse.Count, nil
+}

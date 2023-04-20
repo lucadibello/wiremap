@@ -59,11 +59,11 @@ func (Host) Fields() []ent.Field {
 func Indexes() []ent.Index {
 	return []ent.Index{
 		// An IPv4 address is unique in one scan
-		index.Fields("id", "ip").Unique(),
+		index.Fields("scan_id", "ip").Unique(),
 		// A MAC address is unique in one scan
-		index.Fields("id", "mac").Unique(),
+		index.Fields("scan_id", "mac").Unique(),
 		// Index for faster lookups
-		index.Fields("id", "ip", "mac"),
+		index.Fields("scan_id", "ip", "mac"),
 	}
 }
 

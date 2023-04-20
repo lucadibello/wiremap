@@ -225,6 +225,8 @@ type Packet implements Node
   source_port: Int!
   destination_port: Int!
   protocol_name: String!
+  flow_id: Int64!
+  host_id: Int64!
 }
 
 """
@@ -235,7 +237,7 @@ type PacketConnection implements Connection
   @join__type(graph: DECODER)
 {
   """Identifies the total count of items in the connection."""
-  totalCount: Int!
+  totalCount: Int64!
 
   """Information to aid in pagination."""
   pageInfo: PageInfo!

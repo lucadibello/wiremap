@@ -7,6 +7,7 @@ import (
 
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
 )
 
 func convertResponseToPacket(response *elastic.ElasticSearchResponse) ([]*generated.Packet, error) {
@@ -15,14 +16,14 @@ func convertResponseToPacket(response *elastic.ElasticSearchResponse) ([]*genera
 	for _, packet := range response.Hits.Hits {
 		// Create a new packet
 		newPacket := generated.Packet{}
+
 		// Unmarshal the packet to a struct
 		err := json.Unmarshal(packet.Source, &newPacket)
 		if err != nil {
 			return nil, err
 		}
-
-		// Print the packet
-		fmt.Println(newPacket)
+		// Set the ID (not included in the JSON)
+		newPacket.ID = packet.ID
 
 		// Append the packet to the slice
 		packetsSlice = append(packetsSlice, &newPacket)
@@ -52,32 +53,62 @@ func SearchPackets(client *elastic.Elastic) ([]*generated.Packet, error) {
 }
 
 func PaginatedSearchPackets(client *elastic.Elastic, input *generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) ([]*generated.Packet, error) {
-	// Convert the order to a string
-	sortOrder := "asc"
-	if order != nil && order.IsValid() {
-		sortOrder = strings.ToLower(order.String())
+	// Create the query terms
+	terms := map[string]interface{}{
+		"scan_id": input.ScanID,
 	}
-
-	// Create the sort
-	sort := []map[string]interface{}{}
-	if order != nil {
-		// Add the sort
-		sort = append(sort, map[string]interface{}{
-			"timestamp": map[string]interface{}{
-				"order": sortOrder,
-			},
-		})
+	if input.HostID != nil {
+		terms["host_id"] = input.HostID
 	}
-
-	// Create the query
+	// Create the basic query
 	query := map[string]interface{}{
 		"query": map[string]interface{}{
-			"term": map[string]interface{}{
-				"scan_id": input.ScanID,
-			},
+			"term": terms,
 		},
-		"sort": sort,
 	}
+
+	// Create the sort slice if needed
+	if order != nil && order.IsValid() {
+		// Convert the order to a string
+		sortOrder := strings.ToLower(order.String())
+		// Add the sort
+		query["sort"] = map[string]interface{}{
+			"flow_id": map[string]interface{}{
+				"order": sortOrder,
+			},
+		}
+	} else {
+		// Add the sort default sort order
+		query["sort"] = map[string]interface{}{
+			"flow_id": map[string]interface{}{
+				"order": "asc",
+			},
+		}
+	}
+
+	// Convert the pagination to a string
+	if pagination != nil {
+		// Check if user passed the size parameter
+		if pagination.First != nil {
+			// Set the from
+			query["size"] = pagination.First
+		}
+
+		// Check if user passed the after parameter
+		if pagination.After != nil {
+			// Try to decode the cursor (index + timestamp)
+			decodedCursor, err := cursor.DecodeCursor(pagination.After)
+			if err != nil {
+				return nil, fmt.Errorf("cursor %s is not valid", *pagination.After)
+			}
+			// Search after the given ID
+			query["search_after"] = []interface{}{decodedCursor.FlowID}
+		}
+	}
+
+	// Print query JSON
+	queryJSON, _ := json.Marshal(query)
+	println(string(queryJSON))
 
 	// Search for all packets in the database
 	response, err := client.SearchDocuments("packet", query)
@@ -93,4 +124,29 @@ func PaginatedSearchPackets(client *elastic.Elastic, input *generated.PacketsInp
 
 	// Return packets
 	return packets, nil
+}
+
+func CountPackets(client *elastic.Elastic, input *generated.PacketsInput) (int64, error) {
+	// Build terms
+	terms := map[string]interface{}{
+		"scan_id": input.ScanID,
+	}
+	if input.HostID != nil {
+		terms["host_id"] = input.HostID
+	}
+
+	// Build query
+	query := map[string]interface{}{
+		"query": map[string]interface{}{
+			"term": terms,
+		},
+	}
+
+	// Count packets
+	count, err := client.CountDocuments("packet", query)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
 }

@@ -45,6 +45,9 @@
       },
       "protocol_name": {
         "type": "keyword"
+      },
+      "flow_id": {
+        "type": "unsigned_long"
       }
     }
   }
