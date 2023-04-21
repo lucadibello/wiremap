@@ -247,6 +247,7 @@ const PacketGraphs: React.FC<PacketGraphsProps> = ({ packets }) => {
             </VStack>
           </Box>
         </Box>
+
         <Box overflowX="scroll" display="flex" width="100%">
           {/* Example graph 5: Packet Count by Destination Port */}
           <Box>
@@ -382,7 +383,6 @@ const PacketGraphs: React.FC<PacketGraphsProps> = ({ packets }) => {
                 Top 5 Source IPs by Packet Count:
               </Heading>
               <Center flexDirection="column">
-                {' '}
                 <ResponsiveContainer width={500} height={200}>
                   <BarChart data={top5SourceIPs}>
                     <CartesianGrid strokeDasharray="3 3" />
