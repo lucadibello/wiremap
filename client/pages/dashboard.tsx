@@ -24,7 +24,7 @@ import PacketTimeline from '@/components/nodegraph/PacketTimeline'
 import InitialPackets from '@/components/nodegraph/initial-packets'
 
 const HomePage: NextPageWithLayout = () => {
-  const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
+  const [resizableHeight, setResizableHeight] = useState('30%') // change this to set the resizable default height
 
   const handleResizeStop = (
     e: any,
@@ -68,7 +68,7 @@ const HomePage: NextPageWithLayout = () => {
 
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Box flex="1" height="calc(100% - 3rem)">
+      <Box flex="1">
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
@@ -85,7 +85,7 @@ const HomePage: NextPageWithLayout = () => {
             bottomLeft: false,
             topLeft: false,
           }}
-          handleStyles={{ bottom: { height: '10px', background: '#ccc' } }}
+          handleStyles={{ bottom: { height: '20px', background: '#ccc' } }}
           onResizeStop={handleResizeStop}
           onResize={handleResize}
         >
@@ -104,16 +104,16 @@ const HomePage: NextPageWithLayout = () => {
           <Tabs isFitted variant="enclosed" size="md">
             <TabList>
               <Tab color={textColor}>Dashboard</Tab>
-              <Tab color={textColor}>Alerts</Tab>
+              {/* <Tab color={textColor}>Alerts</Tab>
               <Tab color={textColor}>Logs</Tab>
               <Tab color={textColor}>Debug</Tab>
-              <Tab color={textColor}>History</Tab>
+              <Tab color={textColor}>History</Tab> */}
             </TabList>
             <TabPanels>
               <TabPanel>
                 <DashboardCharts packets={InitialPackets} />
               </TabPanel>
-              <TabPanel>
+              {/* <TabPanel>
                 <AlertsTab />
               </TabPanel>
               <TabPanel>
@@ -124,7 +124,7 @@ const HomePage: NextPageWithLayout = () => {
               </TabPanel>
               <TabPanel>
                 <HistoryTab />
-              </TabPanel>
+              </TabPanel> */}
             </TabPanels>
           </Tabs>
         </Box>

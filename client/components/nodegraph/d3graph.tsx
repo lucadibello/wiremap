@@ -217,7 +217,8 @@ const StarGraph: React.FC<{ hosts: Host[] }> = ({ hosts }) => {
 
   return (
     <>
-      <div ref={containerRef} style={{ width: '100%', height: '500px' }}></div>
+      {/* putting 90% height here makes the graph to resize when moving the resizable box */}
+      <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
         host={hoveredHost}
         isOpen={isOpen}
