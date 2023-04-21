@@ -4,5 +4,5 @@ const nextConfig = {
 }
 
 module.exports = {
-  transpilePackages: ['vis-network'],
+  transpilePackages: ['vis-network', 'vis-timeline/standalone'],
 }

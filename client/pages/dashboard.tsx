@@ -15,11 +15,13 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
-import InitialHosts from '@/components/nodegraph/initial-hosts'
+import InitialHosts from '@/components/nodegraph/initial-packets'
 import DashboardCharts from '@/components/DashboardCharts'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
 import StarGraph from '@/components/nodegraph/d3graph'
+import PacketTimeline from '@/components/nodegraph/PacketTimeline'
+import InitialPackets from '@/components/nodegraph/initial-packets'
 
 const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('50%') // change this to set the resizable default height
@@ -109,7 +111,7 @@ const HomePage: NextPageWithLayout = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                <DashboardCharts />
+                <DashboardCharts packets={InitialPackets} />
               </TabPanel>
               <TabPanel>
                 <AlertsTab />

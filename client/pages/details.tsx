@@ -13,7 +13,7 @@ import {
   InputLeftElement,
 } from '@chakra-ui/react'
 import { SearchIcon } from '@chakra-ui/icons'
-import InitialHosts from '@/components/nodegraph/initial-hosts'
+import InitialHosts from '@/components/nodegraph/initial-packets'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
 
