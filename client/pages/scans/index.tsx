@@ -13,7 +13,6 @@ import {
   Badge,
   IconButton,
   Tooltip,
-  Flex,
   useBreakpointValue,
   Button,
 } from '@chakra-ui/react'
@@ -22,7 +21,6 @@ import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
 import { getScans } from '@/service/scan/scan-service'
 import { Scan } from '@/service/scan/service'
-import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
 
 const ScansPage: NextPageWithLayout = () => {
@@ -37,24 +35,6 @@ const ScansPage: NextPageWithLayout = () => {
   const displayTable = useBreakpointValue({ base: false, md: true })
 
   const router = useRouter()
-
-  // const [hostsJSON, setHostsJSON] = useState<string>('')
-
-  // useEffect(() => {
-  //   const fetchHostsJSON = async () => {
-  //     const hostsDataJSON = await getHostsJSON()
-  //     setHostsJSON(hostsDataJSON)
-  //   }
-
-  //   fetchHostsJSON()
-  // }, [])
-
-  // return (
-  //   <div>
-  //     <h1>Hosts JSON</h1>
-  //     <pre>{hostsJSON}</pre>
-  //   </div>
-  // )
 
   return (
     <VStack spacing={6} align="stretch">

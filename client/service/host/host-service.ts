@@ -1,7 +1,6 @@
 import { PaginatedResponse, client } from '@/lib/apollo'
-import { FileUploadApiResponse, Host } from './service'
+import { Host } from './service'
 import { gql } from '@apollo/client'
-import { uploadFile } from '@/lib/uploader'
 
 const getHosts = async (): Promise<Host[]> => {
   const { data } = await client.query<PaginatedResponse<'hosts', Host>>({
