@@ -80,20 +80,6 @@ const SettingsPage: NextPageWithLayout = () => {
           Manage your preferences and settings here
         </Text>
         <Divider my={8} />
-        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={10} w="full">
-          <Stack spacing={4}>
-            <FormControl id="email">
-              <FormLabel>Email address</FormLabel>
-              <Input type="email" />
-            </FormControl>
-            <FormControl id="password">
-              <FormLabel>Password</FormLabel>
-              <Input type="password" />
-            </FormControl>
-            <Button mt={4} colorScheme="teal" type="submit">
-              Update
-            </Button>
-          </Stack>
           <Stack spacing={4}>
             <FormControl id="theme">
               <FormLabel>Theme</FormLabel>
@@ -107,7 +93,6 @@ const SettingsPage: NextPageWithLayout = () => {
               Update
             </Button>
           </Stack>
-        </SimpleGrid>
       </Container>
     </Box>
   )
