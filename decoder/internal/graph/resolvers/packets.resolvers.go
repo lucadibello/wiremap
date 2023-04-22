@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/lucadibello/Wiremap/decoder/internal/converter"
@@ -73,6 +74,17 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 	if err != nil {
 		r.Logger.Println("Error decoding pcap file: ", err)
 		return 0, err
+	}
+
+	// Print scan results
+	for _, host := range hosts {
+		macs := make([]string, 0)
+		for _, contactedHosts := range host.ContactedHosts {
+			macs = append(macs, contactedHosts.MacAddress)
+		}
+
+		// Print host info
+		r.Logger.Printf("Host: %s, Contacted hosts (#%d): %s", host.MacAddress, len(macs), strings.Join(macs, ", "))
 	}
 
 	// Remove the file from the queue
