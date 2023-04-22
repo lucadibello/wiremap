@@ -18,6 +18,9 @@ import {
   Th,
   Td,
   TableCaption,
+  Flex,
+  useBreakpointValue,
+  StackDirection,
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
@@ -39,15 +42,14 @@ const ReportingPage: NextPageWithLayout = () => {
     return []
   }
 
-  const [notes, setNotes] = useState(loadNotes())
+  const [notes, setNotes] = useState<Note[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [tag, setTag] = useState('normal')
 
   useEffect(() => {
-    localStorage.setItem('notes', JSON.stringify(notes))
-  }, [notes])
-
+    setNotes(loadNotes())
+  }, [])
   const addNote = () => {
     const newNote = {
       id: Date.now(),
@@ -76,13 +78,26 @@ const ReportingPage: NextPageWithLayout = () => {
         return 'gray.500'
     }
   }
+  const stackDirection = useBreakpointValue<StackDirection | undefined>({
+    base: 'column',
+    md: 'row',
+  })
 
   return (
-    <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Box padding="20px">
+    <Flex
+      height="100vh"
+      width="100%"
+      flexDirection="column"
+      overflowX={{ base: 'hidden', md: 'scroll' }}
+    >
+      <Flex
+        padding="20px"
+        flexDirection="column"
+        overflowY={{ base: 'auto', md: 'visible' }}
+      >
         <Heading mb="20px">Reporting Page</Heading>
         <Stack
-          direction={{ base: 'column', md: 'row' }}
+          direction={stackDirection}
           spacing={{ base: '20px', md: '40px' }}
         >
           <VStack width="100%" spacing="20px">
@@ -108,7 +123,7 @@ const ReportingPage: NextPageWithLayout = () => {
             </FormControl>
             <Button onClick={addNote}>Add Note</Button>
           </VStack>
-          <VStack width="100%" spacing="20px">
+          <Box overflowX={{ base: 'auto', md: 'initial' }}>
             <Table variant="simple">
               <TableCaption>Notes List</TableCaption>
               <Thead>
@@ -135,10 +150,10 @@ const ReportingPage: NextPageWithLayout = () => {
                 No notes yet.
               </Text>
             )}
-          </VStack>
+          </Box>
         </Stack>
-      </Box>
-    </Box>
+      </Flex>
+    </Flex>
   )
 }
 

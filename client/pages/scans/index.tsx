@@ -13,6 +13,8 @@ import {
   Badge,
   IconButton,
   Tooltip,
+  Flex,
+  useBreakpointValue,
 } from '@chakra-ui/react'
 import { ViewIcon } from '@chakra-ui/icons'
 import { NextPageWithLayout } from '../_app'
@@ -29,6 +31,8 @@ const ScansPage: NextPageWithLayout = () => {
       .catch(error => console.error(error))
   }, [])
 
+  const displayTable = useBreakpointValue({ base: false, md: true })
+
   return (
     <VStack spacing={6} align="stretch">
       <Heading as="h1" size="lg">
@@ -36,46 +40,91 @@ const ScansPage: NextPageWithLayout = () => {
       </Heading>
       <Text>Here you can see all your scans</Text>
 
-      <Table variant="simple" size="md">
-        <Thead>
-          <Tr>
-            <Th fontWeight="bold">N° Scan</Th>
-            <Th fontWeight="bold">Filename</Th>
-            <Th fontWeight="bold">File Size</Th>
-            <Th fontWeight="bold">Total Hosts</Th>
-            <Th fontWeight="bold">Total Packets</Th>
-            <Th fontWeight="bold">Created At</Th>
-            <Th fontWeight="bold">Updated At</Th>
-            <Th fontWeight="bold">Actions</Th>
-          </Tr>
-        </Thead>
-        <Tbody>
-          {scans.map(scan => (
-            <Tr key={scan.id}>
-              <Td>
-                <Badge colorScheme="teal" fontSize="md">
-                  {scan.id}
-                </Badge>
-              </Td>
-              <Td>{scan.filename}</Td>
-              <Td>{scan.fileSize} bytes</Td>
-              <Td>{scan.totalHosts}</Td>
-              <Td>{scan.totalPackets}</Td>
-              <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
-              <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
-              <Td>
-                <Tooltip label="View Scan" aria-label="View Scan">
-                  <IconButton
-                    colorScheme="teal"
-                    aria-label="View Scan"
-                    icon={<ViewIcon />}
-                  />
-                </Tooltip>
-              </Td>
+      {displayTable ? (
+        <Table variant="simple" size="md">
+          <Thead>
+            <Tr>
+              <Th fontWeight="bold">N° Scan</Th>
+              <Th fontWeight="bold">Filename</Th>
+              <Th fontWeight="bold">File Size</Th>
+              <Th fontWeight="bold">Total Hosts</Th>
+              <Th fontWeight="bold">Total Packets</Th>
+              <Th fontWeight="bold">Created At</Th>
+              <Th fontWeight="bold">Updated At</Th>
+              <Th fontWeight="bold">Actions</Th>
             </Tr>
-          ))}
-        </Tbody>
-      </Table>
+          </Thead>
+          <Tbody>
+            {scans.map(scan => (
+              <Tr key={scan.id}>
+                <Td>
+                  <Badge colorScheme="teal" fontSize="md">
+                    {scan.id}
+                  </Badge>
+                </Td>
+                <Td>{scan.filename}</Td>
+                <Td>{scan.fileSize} bytes</Td>
+                <Td>{scan.totalHosts}</Td>
+                <Td>{scan.totalPackets}</Td>
+                <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
+                <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
+                <Td>
+                  <Tooltip label="View Scan" aria-label="View Scan">
+                    <IconButton
+                      colorScheme="teal"
+                      aria-label="View Scan"
+                      icon={<ViewIcon />}
+                    />
+                  </Tooltip>
+                </Td>
+              </Tr>
+            ))}
+          </Tbody>
+        </Table>
+      ) : (
+        <Box w="100%" overflowX="scroll">
+          <Table variant="simple" size="md">
+            <Thead>
+              <Tr>
+                <Th fontWeight="bold">N° Scan</Th>
+                <Th fontWeight="bold">Filename</Th>
+                <Th fontWeight="bold">File Size</Th>
+                <Th fontWeight="bold">Total Hosts</Th>
+                <Th fontWeight="bold">Total Packets</Th>
+                <Th fontWeight="bold">Created At</Th>
+                <Th fontWeight="bold">Updated At</Th>
+                <Th fontWeight="bold">Actions</Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {scans.map(scan => (
+                <Tr key={scan.id}>
+                  <Td>
+                    <Badge colorScheme="teal" fontSize="md">
+                      {scan.id}
+                    </Badge>
+                  </Td>
+                  <Td>{scan.filename}</Td>
+                  <Td>{scan.fileSize} bytes</Td>
+                  <Td>{scan.totalHosts}</Td>
+                  <Td>{scan.totalPackets}</Td>
+                  <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
+                  <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
+                  <Td>
+                    <Tooltip label="View Scan" aria-label="View Scan">
+                      <IconButton
+                        colorScheme="teal"
+                        aria-label="View Scan"
+                        icon={<ViewIcon />}
+                      />
+                    </Tooltip>
+                  </Td>
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        </Box>
+      )}
     </VStack>
   )
 }

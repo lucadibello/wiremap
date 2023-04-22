@@ -1,5 +1,15 @@
 import React from 'react'
-import { Box, Heading, VStack, Grid, Center, GridItem } from '@chakra-ui/react'
+import {
+  Box,
+  Heading,
+  VStack,
+  Grid,
+  Center,
+  GridItem,
+  useBreakpointValue,
+  useColorModeValue,
+  Flex,
+} from '@chakra-ui/react'
 import {
   LineChart,
   Line,
@@ -147,21 +157,46 @@ const HealthPage: NextPageWithLayout = () => {
   const exampleData2 = packetsBySourceIP
 
   return (
-    <Box height="100vh" width="100%" display="flex" flexDirection="column">
-      <Box padding="20px">
+    <Box
+      height="100vh"
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      overflowX="scroll"
+    >
+      <Box>
         <Heading mb="20px">Network Health Dashboard</Heading>
-        <Grid
-          templateColumns={{ base: 'repeat(1, 1fr)', md: 'repeat(2, 1fr)' }}
-          gap={4}
+        <Flex
+          flexDirection={{
+            base: 'column',
+            md: 'row',
+            lg: 'row',
+            xl: 'row',
+          }}
+          flexWrap="wrap"
+          justifyContent="center"
+          alignItems="center"
         >
           {/* First chart */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packets by Protocol:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={exampleData1}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="protocol" />
@@ -173,16 +208,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Secondo grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Size by Source IP:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <LineChart data={exampleData2}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="source_ip" />
@@ -198,16 +245,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Terzo grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Size Distribution:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={InitialPackets}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="_id" hide />
@@ -219,16 +278,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Quarto grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Source Port:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={groupBy(InitialPackets, 'source_port')}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="source_port" />
@@ -240,16 +311,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Quinto grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Destination Port:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={packetsByDestinationPort}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="destination_port" />
@@ -261,16 +344,27 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
-
+          </Flex>
           {/* Sesto grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Destination IP:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={packetsByDestinationIP}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="destination_ip" />
@@ -282,16 +376,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Settimo grafico */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Source MAC Address:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={packetsBySourceMAC}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="source_mac" />
@@ -303,16 +409,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* Eighth chart */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Destination MAC Address:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={packetsByDestinationMAC}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="destination_mac" />
@@ -324,16 +442,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* New ninth chart */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Protocol and IP version:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={packetsByProtocolAndIPVersionData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="key" />
@@ -345,16 +475,28 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
           {/* New tenth chart */}
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Packet Count by Transmission Timestamp:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <LineChart data={packetsByTimestampData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="timestamp" />
@@ -366,15 +508,27 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Top 5 Source IPs by Packet Count:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={top5SourceIPs}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="source_ip" />
@@ -386,15 +540,27 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
+          </Flex>
 
-          <GridItem>
+          <Flex
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            m={4}
+            minWidth={{
+              base: '100%',
+              sm: '100%',
+              md: '48%',
+              lg: '32%',
+              xl: '24%',
+            }}
+          >
             <VStack>
               <Heading as="h3" size="md">
                 Top 5 Destination IPs by Packet Count:
               </Heading>
               <Center flexDirection="column">
-                <ResponsiveContainer width={500} height={200}>
+                <ResponsiveContainer width={400} height={200}>
                   <BarChart data={top5DestinationIPs}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="destination_ip" />
@@ -406,8 +572,8 @@ const HealthPage: NextPageWithLayout = () => {
                 </ResponsiveContainer>
               </Center>
             </VStack>
-          </GridItem>
-        </Grid>
+          </Flex>
+        </Flex>
       </Box>
     </Box>
   )

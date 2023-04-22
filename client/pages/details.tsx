@@ -11,6 +11,7 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
+  useBreakpointValue,
 } from '@chakra-ui/react'
 import { SearchIcon } from '@chakra-ui/icons'
 import InitialHosts from '@/components/nodegraph/initial-packets'
@@ -30,6 +31,8 @@ const DetailsPage: NextPageWithLayout = () => {
     setSearchTerm(event.target.value)
   }
 
+  const isResponsive = useBreakpointValue({ base: true, md: false })
+
   return (
     <Box height="100vh" width="100%" display="flex" flexDirection="column">
       <Box padding="20px">
@@ -44,34 +47,67 @@ const DetailsPage: NextPageWithLayout = () => {
             onChange={handleSearchChange}
           />
         </InputGroup>
-        <Table variant="simple">
-          <Thead>
-            <Tr>
-              <Th>Host</Th>
-              <Th>Source IP</Th>
-              <Th>Source MAC</Th>
-              <Th>Destination IP</Th>
-              <Th>Destination MAC</Th>
-              <Th>Protocol</Th>
-              <Th>Packet Size (bytes)</Th>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {filteredHosts.map(host => (
-              <Tr
-                key={`${host.scan_id}-${host.source_ip}-${host.destination_ip}`}
-              >
-                <Td>{host.scan_id}</Td>
-                <Td>{host.source_ip}</Td>
-                <Td>{host.source_mac}</Td>
-                <Td>{host.destination_ip}</Td>
-                <Td>{host.destination_mac}</Td>
-                <Td>{host.protocol_name}</Td>
-                <Td>{host.packet_size_bytes}</Td>
+        {isResponsive ? (
+          <Box overflowX="scroll">
+            <Table variant="simple">
+              <Thead>
+                <Tr>
+                  <Th>Host</Th>
+                  <Th>Source IP</Th>
+                  <Th>Source MAC</Th>
+                  <Th>Destination IP</Th>
+                  <Th>Destination MAC</Th>
+                  <Th>Protocol</Th>
+                  <Th>Packet Size (bytes)</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {filteredHosts.map(host => (
+                  <Tr
+                    key={`${host.scan_id}-${host.source_ip}-${host.destination_ip}`}
+                  >
+                    <Td>{host.scan_id}</Td>
+                    <Td>{host.source_ip}</Td>
+                    <Td>{host.source_mac}</Td>
+                    <Td>{host.destination_ip}</Td>
+                    <Td>{host.destination_mac}</Td>
+                    <Td>{host.protocol_name}</Td>
+                    <Td>{host.packet_size_bytes}</Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </Box>
+        ) : (
+          <Table variant="simple">
+            <Thead>
+              <Tr>
+                <Th>Host</Th>
+                <Th>Source IP</Th>
+                <Th>Source MAC</Th>
+                <Th>Destination IP</Th>
+                <Th>Destination MAC</Th>
+                <Th>Protocol</Th>
+                <Th>Packet Size (bytes)</Th>
               </Tr>
-            ))}
-          </Tbody>
-        </Table>
+            </Thead>
+            <Tbody>
+              {filteredHosts.map(host => (
+                <Tr
+                  key={`${host.scan_id}-${host.source_ip}-${host.destination_ip}`}
+                >
+                  <Td>{host.scan_id}</Td>
+                  <Td>{host.source_ip}</Td>
+                  <Td>{host.source_mac}</Td>
+                  <Td>{host.destination_ip}</Td>
+                  <Td>{host.destination_mac}</Td>
+                  <Td>{host.protocol_name}</Td>
+                  <Td>{host.packet_size_bytes}</Td>
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        )}
       </Box>
     </Box>
   )
