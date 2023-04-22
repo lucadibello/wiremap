@@ -21,6 +21,7 @@ mongo:
   collections:
     queue: "queue"
     challenges: "challenges"
+    networkMaps: "networkMaps"
 logger:
   level: "info"
   prefix: "[Decoder]"

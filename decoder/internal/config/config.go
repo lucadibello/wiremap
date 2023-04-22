@@ -28,8 +28,9 @@ type Config struct {
 		Password    string `yaml:"password"` // Password of the MongoDB instance (e.g. "changeme")
 		Database    string `yaml:"database"` // Database of the MongoDB instance (e.g. "decoder")
 		Collections struct {
-			Queue      string `yaml:"queue"`      // Queue collection for file uploading (e.g. "queue")
-			Challenges string `yaml:"challenges"` // Challenges collection (e.g. "challenges")
+			Queue       string `yaml:"queue"`       // Queue collection for file uploading (e.g. "queue")
+			Challenges  string `yaml:"challenges"`  // Challenges collection (e.g. "challenges")
+			NetworkMaps string `yaml:"networkMaps"` // Network maps collection (e.g. "networkMaps")
 		}
 	}
 	Logger struct {

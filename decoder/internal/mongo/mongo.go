@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 
 	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap/mapper"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -34,6 +35,11 @@ type QueuedFile struct {
 	OriginalName string `bson:"originalname"`
 	FileSize     int64  `bson:"filesize"`
 	ContentType  string `bson:"contenttype"`
+}
+
+type ScanNetworkMap struct {
+	ID         primitive.ObjectID `bson:"_id"`
+	NetworkMap mapper.NetworkMap  `bson:"networkmap"`
 }
 
 func NewDriver(config *config.Config) (*MongoDriver, error) {
@@ -201,4 +207,50 @@ func (driver *MongoDriver) DeleteQueuedFile(fileID string) error {
 
 	// Return nil
 	return nil
+}
+
+func (driver *MongoDriver) SaveNetworkGraph(scanId int64, networkMap *mapper.NetworkMap) (*mongo.InsertOneResult, error) {
+	// Insert the token into the database
+	result, err := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.NetworkMaps).
+		InsertOne(context.Background(), map[string]interface{}{
+			"scanId":     scanId,
+			"networkMap": networkMap,
+		})
+
+	// Check if there was an error
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the object ID
+	return result, nil
+}
+
+func (driver *MongoDriver) GetNetworkGraph(scanId int64) (*ScanNetworkMap, error) {
+	// Look for the token in the database
+	result := driver.Client.
+		Database(driver.Database).
+		Collection(driver.Config.Mongo.Collections.NetworkMaps).
+		FindOne(context.Background(), map[string]interface{}{"scanId": scanId})
+
+	// Check if the token was found
+	if result.Err() == mongo.ErrNoDocuments {
+		return nil, nil
+	} else if result.Err() != nil {
+		return nil, result.Err()
+	}
+
+	// Create a new QueuedFile
+	file := &ScanNetworkMap{}
+
+	// Decode the result
+	err := result.Decode(file)
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the file
+	return file, nil
 }

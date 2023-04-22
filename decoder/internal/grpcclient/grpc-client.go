@@ -1,9 +1,12 @@
 package grpcclient
 
 import (
+	"context"
 	"fmt"
+	"time"
 
 	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -63,4 +66,26 @@ func CreateRecorderGrpcClient(config *config.Config) (*GrpcRecorderClient, error
 
 func (c *grpcClientInterface) Close() {
 	c.conn.Close()
+}
+
+func (c *GrpcRecorderClient) RegisterNewHost(ctx context.Context, scanId int64, totalPackets int64, host *pcap.Host, timeout time.Duration) (*pb.CreateHostResponse, error) {
+	// Create timeout context
+	timeoutContext, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	// Create create host	 request
+	createHostRequest := &pb.CreateHostRequest{
+		ScanId:      scanId,
+		Mac:         host.MacAddress,
+		PacketsSent: totalPackets,
+		Ip:          host.IpAddress,
+		IsIpv4:      host.IsIpv4,
+	}
+
+	// Send request
+	hostResponse, err := c.Client.RecordHost(timeoutContext, createHostRequest)
+	if err != nil {
+		return nil, err
+	}
+	return hostResponse, nil
 }

@@ -5,7 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/converter"
 )
+
+type IndexableDocument struct{}
 
 type bulkResponse struct {
 	Errors bool `json:"errors"`
@@ -49,7 +53,7 @@ func (e *Elastic) IndexDocument(index string, document interface{}) error {
 	return nil
 }
 
-func (e *Elastic) BulkIndexDocuments(index string, documents []interface{}) error {
+func (e *Elastic) BulkIndexDocuments(index string, documents []*converter.IndexablePacket) error {
 
 	// Create empty buffer
 	buf := bytes.Buffer{}
