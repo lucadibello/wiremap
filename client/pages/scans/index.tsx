@@ -82,12 +82,14 @@ const ScansPage: NextPageWithLayout = () => {
                 <Td>{scan.filename}</Td>
                 <Td>{scan.fileSize} bytes</Td>
                 <Td>
-                  <NextLink
-                    href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
-                    passHref
-                  >
-                    <Link>{scan.totalHosts}</Link>
-                  </NextLink>
+                  <Button colorScheme="teal" variant="outline">
+                    <NextLink
+                      href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
+                      passHref
+                    >
+                      <Link>{scan.totalHosts}</Link>
+                    </NextLink>
+                  </Button>
                 </Td>
                 <Td>{scan.totalPackets}</Td>
                 <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
@@ -131,12 +133,14 @@ const ScansPage: NextPageWithLayout = () => {
                   <Td>{scan.filename}</Td>
                   <Td>{scan.fileSize} bytes</Td>
                   <Td>
-                    <NextLink
-                      href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
-                      passHref
-                    >
-                      <Link>{scan.totalHosts}</Link>
-                    </NextLink>
+                    <Button colorScheme="teal" variant="outline">
+                      <NextLink
+                        href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
+                        passHref
+                      >
+                        <Link>{scan.totalHosts}</Link>
+                      </NextLink>
+                    </Button>
                   </Td>
                   <Td>{scan.totalPackets}</Td>
                   <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
