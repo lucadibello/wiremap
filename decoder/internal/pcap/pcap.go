@@ -123,44 +123,44 @@ func extractUniqueHosts(file string) ([]*Host, error) {
 		}
 
 		// Determine if the destination host has been added to the host map
-		if _, ok := networkLayerHosts[simplePacket.Layer2.DestinationMacAddress]; !ok {
-			networkLayerHosts[simplePacket.Layer2.DestinationMacAddress] = &Host{
+		dst, isDstIndexed := networkLayerHosts[simplePacket.Layer2.DestinationMacAddress]
+		src, isSrcIndexed := networkLayerHosts[simplePacket.Layer2.SourceMacAddress]
+
+		if !isDstIndexed {
+			// Create a new host object and add it to the map
+			dst = &Host{
 				MacAddress:     simplePacket.Layer2.DestinationMacAddress,
 				IpAddress:      simplePacket.Layer3.DestinationIpAddress,
+				Packets:        make([]*SimplePacket, 0),
 				IsIpv4:         simplePacket.Layer3.Version == 4,
-				Packets:        []*SimplePacket{}, // Empty slice
 				ContactedHosts: make(map[string]*Host),
 			}
+			networkLayerHosts[simplePacket.Layer2.DestinationMacAddress] = dst
+		}
+		if !isSrcIndexed {
+			// Create a new host object and add it to the map + add the destination host to the contacted hosts map
+			src = &Host{
+				MacAddress:     simplePacket.Layer2.SourceMacAddress,
+				IpAddress:      simplePacket.Layer3.SourceIpAddress,
+				Packets:        make([]*SimplePacket, 0),
+				IsIpv4:         simplePacket.Layer3.Version == 4,
+				ContactedHosts: make(map[string]*Host),
+			}
+			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = src
 		}
 
-		// Determine the protocol of the packet
-		// Add the packet to the hosts map if it doesn't exist
-		if _, ok := networkLayerHosts[simplePacket.Layer2.SourceMacAddress]; !ok {
-			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = &Host{
-				MacAddress: simplePacket.Layer2.SourceMacAddress,
-				IpAddress:  simplePacket.Layer3.SourceIpAddress,
-				IsIpv4:     simplePacket.Layer3.Version == 4,
-				Packets:    []*SimplePacket{&simplePacket},
-				ContactedHosts: map[string]*Host{
-					simplePacket.Layer2.DestinationMacAddress: networkLayerHosts[simplePacket.Layer2.DestinationMacAddress],
-				},
-			}
-		} else {
-			// Check if host as already contacted the destination host
-			src := networkLayerHosts[simplePacket.Layer2.SourceMacAddress]
-			dst := networkLayerHosts[simplePacket.Layer2.DestinationMacAddress]
+		// Add the packet to the src host's packet list
+		src.Packets = append(src.Packets, &simplePacket)
 
-			// Check if the destination host has already an edge to the source host
-			if _, ok := dst.ContactedHosts[simplePacket.Layer2.SourceMacAddress]; !ok {
-				dst.ContactedHosts[simplePacket.Layer2.SourceMacAddress] = src
-			}
-			// Check if the source host has already an edge to the destination host
-			if _, ok := src.ContactedHosts[simplePacket.Layer2.DestinationMacAddress]; !ok {
-				src.ContactedHosts[simplePacket.Layer2.DestinationMacAddress] = dst
-			}
+		_, isDstContacted := src.ContactedHosts[simplePacket.Layer2.DestinationMacAddress]
+		_, isSrcContacted := dst.ContactedHosts[simplePacket.Layer2.SourceMacAddress]
 
-			// Add the packet to the existing host
-			src.Packets = append(dst.Packets, &simplePacket)
+		// Add the edges between the src and dst hosts
+		if !isDstContacted {
+			src.ContactedHosts[dst.MacAddress] = dst
+		}
+		if !isSrcContacted {
+			dst.ContactedHosts[src.MacAddress] = src
 		}
 	}
 
