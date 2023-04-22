@@ -4,6 +4,7 @@ import { Box, Button, Flex, HStack, Text, useToast } from '@chakra-ui/react'
 import { useState } from 'react'
 import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
+import { useRouter } from 'next/router'
 
 /**
  * This page allows the user to upload a PCAP file and start a new scan
@@ -16,6 +17,8 @@ const NewScanPage: NextPageWithLayout = () => {
 
   // Load toasts
   const toast = useToast()
+
+  const router = useRouter()
 
   const commitFile = async () => {
     // Start challenge
@@ -54,6 +57,9 @@ const NewScanPage: NextPageWithLayout = () => {
     startScan(fileId)
       .then(scanId => {
         console.log('Scan done', scanId)
+
+        // Navigate back to scans page after the scan is completed
+        router.push('/scans')
       })
       .catch((errors: string[]) => {
         console.warn('Scan failed', errors)
