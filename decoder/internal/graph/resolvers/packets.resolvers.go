@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/lucadibello/Wiremap/decoder/internal/converter"
@@ -17,6 +16,7 @@ import (
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
 	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap/mapper"
 	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 )
@@ -76,17 +76,6 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 		return 0, err
 	}
 
-	// Print scan results
-	for _, host := range hosts {
-		macs := make([]string, 0)
-		for _, contactedHosts := range host.ContactedHosts {
-			macs = append(macs, contactedHosts.MacAddress)
-		}
-
-		// Print host info
-		r.Logger.Printf("Host: %s, Contacted hosts (#%d): %s", host.MacAddress, len(macs), strings.Join(macs, ", "))
-	}
-
 	// Remove the file from the queue
 	err = r.MongoDriver.DeleteQueuedFile(fileID)
 	if err != nil {
@@ -136,29 +125,60 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 	// Convert id to int64
 	scanId := int64(resp.ScanId)
 
+	r.Logger.Printf("Registered scan with ID %d", scanId)
+
+	// Map to link mac addresses to host IDs
+	macToHostId := make(map[string]*int64)
+
 	// Now, index the packets
 	startTime := time.Now()
 	for _, host := range hosts {
-		r.Logger.Printf("Indexing host '%s', total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+		r.Logger.Printf("Checking host '%s', total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
 
-		// Notify record host to the recorder service
-		timeoutContext, cancel = context.WithTimeout(context.Background(), timeout)
-		defer cancel()
-		hostResponse, err := r.GrpcRecorderClient.Client.RecordHost(timeoutContext, &pb.CreateHostRequest{
-			ScanId:      scanId,
-			Mac:         host.MacAddress,
-			PacketsSent: hostsPacketCount[host.MacAddress],
-			Ip:          host.IpAddress,
-			IsIpv4:      host.IsIpv4,
-		})
+		// Check if host has already been indexed (if so, skip it)
+		_, isParentIndexed := macToHostId[host.MacAddress]
 
-		if err != nil {
-			r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
+		if isParentIndexed {
+			r.Logger.Printf("Host '%s' has already been indexed, skip gRPC request", host.MacAddress)
+
+			// Set the host ID to all host packets
+			for _, packet := range host.Packets {
+				packet.HostID = *macToHostId[host.MacAddress]
+			}
+		} else {
+			// Register host with grpc
+			hostResponse, err := r.GrpcRecorderClient.RegisterNewHost(context.Background(), scanId, hostsPacketCount[host.MacAddress], host, 5*time.Second)
+			if err != nil {
+				r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
+				// Print host total packets
+				r.Logger.Printf("Host '%s' total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+				return 0, err
+			}
+
+			// Add mapping from mac address to host ID
+			macToHostId[host.MacAddress] = &hostResponse.HostId
+
+			// Set the host ID to all host packets
+			for _, packet := range host.Packets {
+				packet.HostID = hostResponse.HostId
+			}
 		}
 
-		// Set the host ID
-		for _, packet := range host.Packets {
-			packet.HostID = hostResponse.HostId
+		// Now, index also all the contacted hosts to be able to create the network map
+		for _, contactedHost := range host.ContactedHosts {
+			if _, isIndexed := macToHostId[contactedHost.MacAddress]; !isIndexed {
+				r.Logger.Printf("Indexing contacted host '%s'...", contactedHost.MacAddress)
+
+				// Register host with grpc
+				hostResponse, err := r.GrpcRecorderClient.RegisterNewHost(context.Background(), scanId, hostsPacketCount[contactedHost.MacAddress], contactedHost, 5*time.Second)
+				if err != nil {
+					r.Logger.Printf("Error while notifying recorder service of new host %s: %s", contactedHost.MacAddress, err)
+					continue // Skip this host
+				}
+
+				// Add mapping from mac address to host ID
+				macToHostId[contactedHost.MacAddress] = &hostResponse.HostId
+			}
 		}
 
 		// Remove the packet array from the host
@@ -168,6 +188,19 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 		}
 	}
 	r.Logger.Printf("Indexed %d hosts of scan %d in %s", len(hosts), scanId, time.Since(startTime))
+
+	// Create empty network map
+	netMapUtility, err := mapper.NewNetworkMap(hosts, macToHostId)
+	if err != nil {
+		r.Logger.Printf("Error while creating network map: %s", err)
+		return 0, err
+	}
+	// Print the network map
+	_, err = r.MongoDriver.SaveNetworkGraph(scanId, netMapUtility.GetNetworkMap())
+	if err != nil {
+		r.Logger.Printf("Error while saving network map: %s", err)
+		return 0, err
+	}
 
 	// Return the ID of the scan
 	return scanId, nil
@@ -238,6 +271,40 @@ func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInpu
 
 	// Return packets
 	return &connection, nil
+}
+
+// NetworkGraph is the resolver for the networkGraph field.
+func (r *queryResolver) NetworkGraph(ctx context.Context, input generated.NetworkGraphInput) (*generated.NetworkGraph, error) {
+	// Get the network map from mongo
+	fetchedGraph, err := r.MongoDriver.GetNetworkGraph(input.ScanID)
+	if err != nil {
+		r.Logger.Printf("Error while getting network map: %s", err)
+		return nil, err
+	}
+
+	// Empty graphql network map
+	newGraph := generated.NetworkGraph{
+		Nodes: make([]*generated.NetworkGraphNode, 0),
+	}
+
+	// Convert the network map to a graphql network map
+	for _, node := range fetchedGraph.NetworkMap.Nodes {
+		// Create links slice
+		links := make([]*generated.NetworkGraphLink, 0)
+		for _, contactedHostId := range node.Edges {
+			links = append(links, &generated.NetworkGraphLink{
+				HostID: *contactedHostId,
+			})
+		}
+
+		newGraph.Nodes = append(newGraph.Nodes, &generated.NetworkGraphNode{
+			HostID: node.HostID,
+			Links:  links,
+		})
+	}
+
+	// Return the network map
+	return &newGraph, nil
 }
 
 // Mutation returns generated.MutationResolver implementation.

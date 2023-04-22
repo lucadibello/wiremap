@@ -114,6 +114,28 @@ type PacketEdge implements Edge {
 }
 
 """
+The link type for the network scan graph.
+"""
+type NetworkGraphLink {
+  hostId: Int64!
+}
+
+"""
+The node type for the network scan graph.
+"""
+type NetworkGraphNode {
+  """
+  The ID of the node.
+  """
+  hostId: Int64!
+
+  """
+  The links for the node.
+  """
+  links: [NetworkGraphLink]!
+}
+
+"""
 The connection type for Packet. Contains a list of edges and the pageInfo.
 """
 type PacketConnection implements Connection {
@@ -134,6 +156,16 @@ type PacketConnection implements Connection {
 }
 
 """
+The type for the network scan graph.
+"""
+type NetworkGraph {
+  """
+  The nodes of the graph.
+  """
+  nodes: [NetworkGraphNode]!
+}
+
+"""
 The order in which to sort the packets.
 """
 enum PacketOrder {
@@ -150,6 +182,13 @@ input PacketsInput {
 }
 
 """
+Input type for the networkGraph query.
+"""
+input NetworkGraphInput {
+  scanId: Int64!
+}
+
+"""
 The root query type which gives access points into the data universe.
 """
 type Query {
@@ -161,6 +200,11 @@ type Query {
     order: PacketOrder
     pagination: PaginationInput
   ): PacketConnection!
+
+  """
+  Query to fetch a network graph for a given scan ID.
+  """
+  networkGraph(input: NetworkGraphInput!): NetworkGraph!
 }
 
 """

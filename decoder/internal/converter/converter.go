@@ -43,14 +43,14 @@ func ConvertPacket(scanId int64, packet *pcap.SimplePacket) IndexablePacket {
 	}
 }
 
-func ConvertPackets(scanId int64, packets []*pcap.SimplePacket) []interface{} {
+func ConvertPackets(scanId int64, packets []*pcap.SimplePacket) []*IndexablePacket {
 	// Convert the packets to an ElasticSearch indexable packet
 	timestamp := time.Now().Format(time.RFC3339)
-	indexablePackets := make([]interface{}, 0, len(packets))
+	indexablePackets := make([]*IndexablePacket, 0, len(packets))
 	for _, packet := range packets {
 		converted := ConvertPacket(scanId, packet)
 		converted.CreatedAt = timestamp
-		indexablePackets = append(indexablePackets, converted)
+		indexablePackets = append(indexablePackets, &converted)
 	}
 	return indexablePackets
 }

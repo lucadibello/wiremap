@@ -52,7 +52,7 @@ func decodeRawPort(rawPort []byte) int {
 }
 
 // Extract unique hosts from a PCAP file
-func extractUniqueHosts(file string) ([]Host, error) {
+func extractUniqueHosts(file string) ([]*Host, error) {
 	// Ensure that the pcap file is readable
 	handle, err := pcap.OpenOffline(file)
 	if err != nil {
@@ -165,14 +165,14 @@ func extractUniqueHosts(file string) ([]Host, error) {
 	}
 
 	// Return a splice of unique hosts
-	hostArray := make([]Host, 0, len(networkLayerHosts))
+	hostArray := make([]*Host, 0, len(networkLayerHosts))
 	for _, host := range networkLayerHosts {
-		hostArray = append(hostArray, *host)
+		hostArray = append(hostArray, host)
 	}
 	return hostArray, nil
 }
 
-func DecodePcap(pcapFile string) ([]Host, error) {
+func DecodePcap(pcapFile string) ([]*Host, error) {
 	// Extract unique hosts from the PCAP file
 	return extractUniqueHosts(pcapFile)
 }
