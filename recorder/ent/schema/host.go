@@ -48,8 +48,8 @@ func (Host) Fields() []ent.Field {
 			),
 		// Amount of packets sent
 		field.Int64("packets_sent").
-			Positive().
 			Default(0).
+			Min(0).
 			Annotations(
 				entgql.OrderField("PACKETS_SENT"),
 			),
