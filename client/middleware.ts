@@ -7,7 +7,6 @@ export const config = {
     '/details',
     '/health',
     '/help',
-    '/',
     '/profile',
     '/reporting',
     '/settings',

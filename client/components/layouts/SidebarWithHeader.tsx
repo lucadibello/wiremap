@@ -22,6 +22,7 @@ import {
   MenuItem,
   MenuList,
   Divider,
+  Button,
 } from '@chakra-ui/react'
 import {
   FiHome,
@@ -39,6 +40,7 @@ import { IconType } from 'react-icons'
 import Footer from './Footer'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
+import { signOut, signIn } from "next-auth/react"
 
 interface LinkItemProps {
   name: string
@@ -242,7 +244,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
           icon={<FiBell />}
         />
         <Flex alignItems={'center'}>
-          {status == 'authenticated' && session && (
+          {status == 'authenticated' && session ? (
             <Menu>
               <MenuButton
                 py={2}
@@ -264,7 +266,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   >
                     <Text fontSize="sm">{session?.user?.name}</Text>
                     <Text fontSize="xs" color="gray.600">
-                      Admin
+                      User
                     </Text>
                   </VStack>
                   <Box display={{ base: 'none', md: 'flex' }}>
@@ -286,11 +288,24 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   </Link>
                 ))}
                 <Divider />
-                <MenuItem onClick={() => alert('Work in progress')}>
+                <MenuItem onClick={() => signOut({
+                  redirect: true,
+                  callbackUrl: "/"
+                })}>
                   Logout
                 </MenuItem>
               </MenuList>
             </Menu>
+          ) : (
+            <Button
+              size="sm"
+              rounded="md"
+              colorScheme="teal"
+              variant="outline"
+              onClick={() => signIn('keycloak')}
+            >
+              Login
+            </Button>
           )}
         </Flex>
       </HStack>
