@@ -26,4 +26,30 @@ const getHosts = async (): Promise<Host[]> => {
   return data.hosts.edges.map(edge => edge.node)
 }
 
-export { getHosts }
+const getHostsScan = async (scanId: string): Promise<Host[]> => {
+  const { data } = await client.query<PaginatedResponse<'hosts', Host>>({
+    query: gql`
+      query GetHostsByScanId($scanId: ID!) {
+        hosts(scanId: $scanId) {
+          totalCount
+          edges {
+            node {
+              id
+              isIpv4
+              ip
+              mac
+              packetsSent
+            }
+          }
+        }
+      }
+    `,
+    variables: {
+      scanId,
+    },
+  })
+
+  return data.hosts.edges.map(edge => edge.node)
+}
+
+export { getHosts, getHostsScan }

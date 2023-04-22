@@ -16,20 +16,24 @@ import {
   Flex,
   useBreakpointValue,
   Button,
+  Link,
 } from '@chakra-ui/react'
 import { ViewIcon } from '@chakra-ui/icons'
 import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
-import { getScans } from '@/service/scan/scan-service'
+import { getScans, getScansWithHosts } from '@/service/scan/scan-service'
 import { Scan } from '@/service/scan/service'
 import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
+import { Host } from '@/service/host/service'
+import { getHosts } from '@/service/host/host-service'
+import NextLink from 'next/link'
 
 const ScansPage: NextPageWithLayout = () => {
   const [scans, setScans] = useState<Scan[]>([])
 
   useEffect(() => {
-    getScans()
+    getScansWithHosts()
       .then(scans => setScans(scans))
       .catch(error => console.error(error))
   }, [])
@@ -37,24 +41,6 @@ const ScansPage: NextPageWithLayout = () => {
   const displayTable = useBreakpointValue({ base: false, md: true })
 
   const router = useRouter()
-
-  // const [hostsJSON, setHostsJSON] = useState<string>('')
-
-  // useEffect(() => {
-  //   const fetchHostsJSON = async () => {
-  //     const hostsDataJSON = await getHostsJSON()
-  //     setHostsJSON(hostsDataJSON)
-  //   }
-
-  //   fetchHostsJSON()
-  // }, [])
-
-  // return (
-  //   <div>
-  //     <h1>Hosts JSON</h1>
-  //     <pre>{hostsJSON}</pre>
-  //   </div>
-  // )
 
   return (
     <VStack spacing={6} align="stretch">
@@ -95,7 +81,14 @@ const ScansPage: NextPageWithLayout = () => {
                 </Td>
                 <Td>{scan.filename}</Td>
                 <Td>{scan.fileSize} bytes</Td>
-                <Td>{scan.totalHosts}</Td>
+                <Td>
+                  <NextLink
+                    href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
+                    passHref
+                  >
+                    <Link>{scan.totalHosts}</Link>
+                  </NextLink>
+                </Td>
                 <Td>{scan.totalPackets}</Td>
                 <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
                 <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
@@ -137,7 +130,14 @@ const ScansPage: NextPageWithLayout = () => {
                   </Td>
                   <Td>{scan.filename}</Td>
                   <Td>{scan.fileSize} bytes</Td>
-                  <Td>{scan.totalHosts}</Td>
+                  <Td>
+                    <NextLink
+                      href={`/hosts?hosts=${JSON.stringify(scan.hosts)}`}
+                      passHref
+                    >
+                      <Link>{scan.totalHosts}</Link>
+                    </NextLink>
+                  </Td>
                   <Td>{scan.totalPackets}</Td>
                   <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
                   <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>

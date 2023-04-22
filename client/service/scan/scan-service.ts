@@ -29,6 +29,38 @@ const getScans = async (): Promise<Scan[]> => {
   return data.scans.edges.map(edge => edge.node)
 }
 
+const getScansWithHosts = async (): Promise<Scan[]> => {
+  const { data } = await client.query<PaginatedResponse<'scans', Scan>>({
+    query: gql`
+      query {
+        scans {
+          edges {
+            node {
+              id
+              filename
+              totalHosts
+              totalPackets
+              fileSize
+              createdAt
+              updatedAt
+              deletedAt
+              hosts {
+                id
+                ip
+                isIpv4
+                mac
+                packetsSent
+              }
+            }
+          }
+        }
+      }
+    `,
+  })
+
+  return data.scans.edges.map(edge => edge.node)
+}
+
 const startUploadChallenge = async (): Promise<URL> => {
   // Send mutation
   const { data } = await client.mutate<{ startUploadChallenge: URL }>({
@@ -94,4 +126,4 @@ const startScan = async (fileId: string): Promise<number> => {
   }
 }
 
-export { getScans, uploadPCAP, startScan }
+export { getScans, uploadPCAP, startScan, getScansWithHosts }
