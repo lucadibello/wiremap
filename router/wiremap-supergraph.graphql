@@ -182,6 +182,39 @@ type Mutation
   deleteScan(id: ID!): Scan! @join__field(graph: RECORDER)
 }
 
+"""The type for the network scan graph."""
+type NetworkGraph
+  @join__type(graph: DECODER)
+{
+  """The nodes of the graph."""
+  nodes: [NetworkGraphNode]!
+}
+
+"""Input type for the networkGraph query."""
+input NetworkGraphInput
+  @join__type(graph: DECODER)
+{
+  scanId: Int64!
+}
+
+"""The link type for the network scan graph."""
+type NetworkGraphLink
+  @join__type(graph: DECODER)
+{
+  hostId: Int64!
+}
+
+"""The node type for the network scan graph."""
+type NetworkGraphNode
+  @join__type(graph: DECODER)
+{
+  """The ID of the node."""
+  hostId: Int64!
+
+  """The links for the node."""
+  links: [NetworkGraphLink]!
+}
+
 """
 An object with an ID.
 Follows the [Relay Global Object Identification Specification](https://relay.dev/graphql/objectidentification.htm)
@@ -312,6 +345,9 @@ type Query
   Query to get a list of packets for a given scan ID and host ID (optional).
   """
   packets(input: PacketsInput!, order: PacketOrder, pagination: PaginationInput): PacketConnection! @join__field(graph: DECODER)
+
+  """Query to fetch a network graph for a given scan ID."""
+  networkGraph(input: NetworkGraphInput!): NetworkGraph! @join__field(graph: DECODER)
 
   """Fetches an object given its ID."""
   node(
