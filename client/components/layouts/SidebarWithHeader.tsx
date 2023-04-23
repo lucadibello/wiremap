@@ -47,7 +47,6 @@ interface LinkItemProps {
 }
 const linkItems: Array<LinkItemProps> = [
   { name: 'Homepage', href: '/homepage', icon: FiHome },
-  { name: 'Dashboard', href: '/dashboard', icon: FiHome },
   { name: 'Scans', href: '/scans', icon: FiRadio },
   { name: 'Network Health', href: '/health', icon: FiActivity },
   { name: 'Alerts', href: '/alerts', icon: FiAlertTriangle },

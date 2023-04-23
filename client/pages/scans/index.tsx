@@ -95,13 +95,14 @@ const ScansPage: NextPageWithLayout = () => {
                 <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
                 <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
                 <Td>
-                  <Tooltip label="View Scan" aria-label="View Scan">
-                    <IconButton
-                      colorScheme="teal"
-                      aria-label="View Scan"
-                      icon={<ViewIcon />}
-                    />
-                  </Tooltip>
+                  <Button colorScheme="teal" variant="outline">
+                    <NextLink
+                      href={`/dashboard?hosts=${JSON.stringify(scan.hosts)}`}
+                      passHref
+                    >
+                      <Link>Report scan</Link>
+                    </NextLink>
+                  </Button>
                 </Td>
               </Tr>
             ))}
