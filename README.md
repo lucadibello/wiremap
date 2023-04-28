@@ -219,37 +219,51 @@ cp recorder/configs/config.example.yaml recorder/configs/config.yaml
 vim recorder/configs/config.yaml
 ```
 
-**4 - Start the application:**
+**4 - Start Keycloak and import the realm:**
 
-**4.1 - Start the `recorder` microservice**
+```bash
+cd keycloak && docker-compose up -d && cd ..
+```
+
+**5 - Start the application:**
+
+**5.1 - Start the `recorder` microservice**
 
 ```bash
 cd recorder && make start && cd ..
 ```
 
-**4.2 - Start the `decoder` microservice**
+**5.2 - Start the `decoder` microservice**
 
 ```bash
 cd decoder && make start && cd ..
 ```
 
-**4.3 - Build & Start `router` API gateway**
+**5.3 - Build & Start `router` API gateway**
 
 ```bash
 cd router && make build && make dev && cd ..
 ```
 
-**4.4 - Start the `client` web application**
+**5.4 - Start the `client` web application**
 
 ```bash
 yarn install && yarn dev
 ```
 
-> WORK IN PROGRESS
-
 ## Wiremap inner workings
 
-### User file upload through the API Gateway
+In this section, we will describe the inner workings of *Wiremap*. We will start by describing how we integrated Keycloak with the client and microservices. Then, we will describe how we implemented the file upload process and, at last, will be described how a file scan is performed in *Wiremap*.
+
+### Client authentication flow
+
+In *Wiremap*, the clients authenticates using [OpenID Connect](https://openid.net/connect/) protocol against `wiremap` realm in Keycloak.
+
+In the following diagram, we can see the authentication flow of a client interacting with a microservice through the API Gateway:
+
+![Authentication flow](./doc/diagrams/authentication-flow.png)
+
+### Client file upload through the API Gateway
 
 To optimize file uploading in the decoder service, we use a two-step process inspired by Google and Amazon APIs. When a user wants to upload a file, they first send a request to the API Gateway with the file metadata. The API Gateway then returns a signed URL, which the user can use to upload the file directly to the decoder service. This approach has two main advantages:
 
@@ -262,6 +276,12 @@ The following diagram shows the two-step process for uploading a file:
 ![File upload process](./doc/diagrams/upload-flow.png)
 
 > Apollo published a [blog post](https://www.apollographql.com/blog/backend/file-uploads/file-upload-best-practices/) about the best practices for file uploading in GraphQL-based services.
+
+### PCAP file decoding, scanning and indexing
+
+The following diagram shows the decoding, scanning and indexing process of a PCAP file:
+
+![PCAP file decoding, scanning and indexing](./doc/diagrams/scan-flow.png)
 
 ## Additional tools
 
