@@ -9,3 +9,10 @@ cors:
     - OPTIONS
   # Max age of the preflight request
   max_age: 2h
+
+# Propagate Authorization header to the backend
+headers:
+  all:
+    request:
+      - propagate:
+          named: authorization
