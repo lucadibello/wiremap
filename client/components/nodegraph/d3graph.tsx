@@ -27,12 +27,103 @@ import { Host } from '@/service/host/service'
 import { NetworkGraphNode } from '@/service/networkgraph/service'
 import { getPacketsByHost } from '@/service/host/host-service'
 
+interface BaseNode {
+  id: string
+  label: string
+  group?: string
+  x?: number
+  y?: number
+}
+
+interface ExtendedNode extends BaseNode {
+  shape: string
+  icon: {
+    face: string
+    code: string
+    size: number
+    color: string
+  }
+  font: {
+    color: string
+    size: number
+    face: string
+  }
+}
+
+function isExtendedNode(node: BaseNode | ExtendedNode): node is ExtendedNode {
+  return (node as ExtendedNode).shape !== undefined
+}
+
+interface ClusterPositions {
+  [key: string]: {
+    x: number
+    y: number
+  }
+}
+
+const calculateClusterPositions = (
+  data: Data,
+  radius: number
+): ClusterPositions => {
+  const clusters = new Set<string>(
+    data.nodes.map((node: { group: any }) => node.group)
+  )
+  const angleStep = (2 * Math.PI) / clusters.size
+  let currentAngle = 0
+
+  const positions: ClusterPositions = {}
+
+  clusters.forEach(cluster => {
+    positions[cluster] = {
+      x: radius * Math.cos(currentAngle),
+      y: radius * Math.sin(currentAngle),
+    }
+    currentAngle += angleStep
+  })
+
+  return positions
+}
+
+const calculateNodePositions = (
+  clusterPositions: ClusterPositions,
+  nodes: (BaseNode | ExtendedNode)[],
+  radius: number
+): void => {
+  const nodeCounts: { [key: string]: number } = {}
+  const nodeDistances: { [key: string]: number } = {}
+
+  nodes.forEach((node: BaseNode | ExtendedNode) => {
+    if (isExtendedNode(node) && node.group !== undefined) {
+      nodeCounts[node.group] = (nodeCounts[node.group] || 0) + 1
+    }
+  })
+
+  nodes.forEach((node: BaseNode | ExtendedNode) => {
+    if (isExtendedNode(node) && node.group !== undefined) {
+      if (!nodeDistances[node.group]) {
+        nodeDistances[node.group] = 0
+      }
+      const angleStep = ((2 * Math.PI) / nodeCounts[node.group]) * 2
+      const currentAngle =
+        angleStep * (nodeCounts[node.group] - 1) +
+        nodeDistances[node.group] * angleStep
+
+      node.x = clusterPositions[node.group].x + radius * Math.cos(currentAngle)
+      node.y = clusterPositions[node.group].y + radius * Math.sin(currentAngle)
+
+      nodeCounts[node.group] -= 1
+      nodeDistances[node.group] += 1
+    }
+  })
+}
+
 const processGraph = (
   graph: NetworkGraphNode[],
   scanHosts: Host[],
   colorMode: 'light' | 'dark'
 ): Data => {
   const labelColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
+  const clusterRadius = 300
 
   const nodes = graph.map(node => {
     const hostInfo = scanHosts.find(
@@ -117,6 +208,25 @@ const processGraph = (
       return uniqueEdges
     }, [] as (Edge | null)[])
     .filter(edge => edge !== null) as EdgeOptions[]
+
+  const clusterPositions = calculateClusterPositions(
+    { nodes, edges },
+    clusterRadius
+  )
+
+  nodes.forEach((node: BaseNode | ExtendedNode) => {
+    if (
+      isExtendedNode(node) &&
+      node.group !== undefined &&
+      clusterPositions[node.group]
+    ) {
+      node.x = clusterPositions[node.group].x
+      node.y = clusterPositions[node.group].y
+    }
+  })
+
+  const nodeRadius = 80
+  calculateNodePositions(clusterPositions, nodes, nodeRadius)
 
   return {
     nodes,
@@ -267,6 +377,9 @@ const StarGraph: React.FC<StarGraphProps> = ({
     const options = {
       interaction: {
         hover: true,
+      },
+      layout: {
+        improvedLayout: true,
       },
       nodes: {
         shape: 'icon',

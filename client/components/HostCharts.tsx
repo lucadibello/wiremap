@@ -1,4 +1,13 @@
-import { Box, Center, Grid, Heading, VStack } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Center,
+  Grid,
+  Heading,
+  IconButton,
+  Link,
+  VStack,
+} from '@chakra-ui/react'
 import {
   Bar,
   BarChart,
@@ -15,6 +24,9 @@ import {
 } from 'recharts'
 import { Host } from '@/service/host/service'
 import HostTimeline from './nodegraph/HostTimeline'
+import { getNetworkGraph } from '@/service/host/host-service'
+import { ExternalLinkIcon, ViewIcon } from '@chakra-ui/icons'
+import router from 'next/router'
 
 const HostCharts = ({
   scanHosts,
@@ -119,6 +131,12 @@ const HostCharts = ({
       <Box overflowX="scroll" display="flex" width="100%">
         <HostTimeline packetsData={packetsData} />
       </Box>
+      <Box display="flex" alignItems="center" justifyContent="space-between">
+        <Heading as="h2" size="lg">
+          Network Statistics
+        </Heading>
+      </Box>
+
       <Box overflowX="scroll" display="flex" width="100%">
         <Grid templateColumns="repeat(3, 1fr)" gap={4}>
           {/* Packet count by IPv4 and IPv6 */}
