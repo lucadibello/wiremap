@@ -12,74 +12,123 @@ import {
   Text,
   useDisclosure,
   useColorMode,
+  Button,
 } from '@chakra-ui/react'
 import {
-  DataSet,
   Network,
-  NodeOptions,
   EdgeOptions,
-  Data,
   IdType,
+  Data,
+  Edge,
 } from 'vis-network/standalone'
 import 'vis-network/styles/vis-network.css'
+import 'vis-network/styles/vis-network.css'
+import { Host } from '@/service/host/service'
+import { NetworkGraphNode } from '@/service/networkgraph/service'
+import { getPacketsByHost } from '@/service/host/host-service'
 
-interface Host {
-  source_ip: string
-  destination_ip: string
-  protocol_name: string
-  source_mac: string
-  destination_mac: string
-  destination_port: number | null
-}
-
-interface ProcessedHosts {
-  nodes: DataSet<NodeOptions>
-  edges: DataSet<EdgeOptions>
-}
-
-const processHosts = (
-  hosts: Host[],
+const processGraph = (
+  graph: NetworkGraphNode[],
+  scanHosts: Host[],
   colorMode: 'light' | 'dark'
-): ProcessedHosts => {
-  const nodes = new DataSet<NodeOptions>()
-  const edges = new DataSet<EdgeOptions>()
+): Data => {
+  const labelColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
 
-  hosts.forEach(host => {
-    const srcId = host.source_ip
-    const dstId = host.destination_ip
+  const nodes = graph.map(node => {
+    const hostInfo = scanHosts.find(
+      host => host.id.toString() === node.hostId.toString()
+    )
 
-    if (!nodes.get(srcId)) {
-      nodes.add({
-        id: srcId,
-        label: srcId,
-        font: {
-          color: colorMode === 'dark' ? 'white' : 'black',
-        },
-      })
+    if (!hostInfo) {
+      return {
+        id: node.hostId,
+        label: node.hostId,
+      }
     }
 
-    if (!nodes.get(dstId)) {
-      nodes.add({
-        id: dstId,
-        label: dstId,
-        font: {
-          color: colorMode === 'dark' ? 'white' : 'black',
-        },
-      })
+    const ip = hostInfo.ip
+    let color = ''
+    let cluster = ''
+
+    if (ip.startsWith('192.168.')) {
+      color = 'orange'
+      cluster = '192.168'
+    } else if (ip.startsWith('10.')) {
+      color = 'yellow'
+      cluster = '10'
+    } else if (ip.match(/^172\.(1[6-9]|2\d|3[01])\./)) {
+      color = 'blue'
+      cluster = '172.16-31'
+    } else {
+      color = 'grey'
+      cluster = 'others'
     }
 
-    edges.add({
-      from: srcId,
-      to: dstId,
-      label: host.protocol_name,
-      arrows: 'to',
-    })
+    return {
+      id: node.hostId,
+      label: `${hostInfo.ip}`,
+      shape: 'icon',
+      icon: {
+        face: 'FontAwesome',
+        code: '\uf108', // Changed to the computer icon
+        size: 50,
+        color: color, // Set the icon color based on the IP address
+      },
+      font: { color: labelColor },
+      group: cluster,
+    }
   })
 
+  const edges = graph
+    .flatMap(node =>
+      node.links.map(link => {
+        const fromHost = scanHosts.find(
+          host => host.id.toString() === node.hostId.toString()
+        )
+        const toHost = scanHosts.find(
+          host => host.id.toString() === link.hostId.toString()
+        )
+
+        if (!fromHost || !toHost) {
+          return null
+        }
+
+        return {
+          from: node.hostId,
+          to: link.hostId,
+          value: fromHost.packetsSent + toHost.packetsSent,
+        }
+      })
+    )
+    .filter(edge => edge !== null)
+    .reduce((uniqueEdges: (Edge | null)[], edge: Edge | null) => {
+      if (edge) {
+        const isDuplicate = uniqueEdges.some(
+          e =>
+            (e && e.from === edge.from && e.to === edge.to) ||
+            (e && e.from === edge.to && e.to === edge.from)
+        )
+
+        if (!isDuplicate) {
+          uniqueEdges.push(edge)
+        }
+      }
+
+      return uniqueEdges
+    }, [] as (Edge | null)[])
+    .filter(edge => edge !== null) as EdgeOptions[]
+
   return {
-    nodes: nodes,
-    edges: edges,
+    nodes,
+    edges,
   }
+}
+
+interface StarGraphProps {
+  hosts: NetworkGraphNode[]
+  scanId: number | undefined
+  scanHosts: Host[]
+  onUpdateTimeline: (data: any) => void
 }
 
 interface NodeTooltipProps {
@@ -87,6 +136,7 @@ interface NodeTooltipProps {
   isOpen: boolean
   onClose: () => void
   position: { x: number; y: number }
+  onUpdateTimelineClick: (hostId: string) => void
 }
 
 const NodeTooltip: React.FC<NodeTooltipProps> = ({
@@ -94,6 +144,7 @@ const NodeTooltip: React.FC<NodeTooltipProps> = ({
   isOpen,
   onClose,
   position,
+  onUpdateTimelineClick,
 }) => {
   if (!host) return null
 
@@ -110,24 +161,22 @@ const NodeTooltip: React.FC<NodeTooltipProps> = ({
       <PopoverContent zIndex={4} bg="blue.500" color="white" borderRadius="md">
         <PopoverArrow />
         <PopoverCloseButton />
-        <PopoverHeader>Node Information</PopoverHeader>
+        <PopoverHeader>Host Information</PopoverHeader>
         <PopoverBody>
           <VStack align="start" spacing={1}>
             <Text>
-              <strong>IP:</strong> {host.source_ip}
+              <strong>IP:</strong> {host.ip}
             </Text>
             <Text>
-              <strong>Source MAC:</strong> {host.source_mac}
+              <strong>Source MAC:</strong> {host.mac}
             </Text>
-            {host.destination_port && (
-              <Text>
-                <strong>Destination Port:</strong> {host.destination_port}
-              </Text>
-            )}
-
-            {/* <Text>
-              <strong>User Agent:</strong> {host.source_mac} (example)
-            </Text> */}
+            <Button
+              size="sm"
+              colorScheme="blue"
+              onClick={() => onUpdateTimelineClick(host.id.toString())} // convert host.id to string
+            >
+              Update Timeline
+            </Button>
           </VStack>
         </PopoverBody>
       </PopoverContent>
@@ -135,70 +184,137 @@ const NodeTooltip: React.FC<NodeTooltipProps> = ({
   )
 }
 
-const StarGraph: React.FC<{ hosts: Host[] }> = ({ hosts }) => {
+const StarGraph: React.FC<StarGraphProps> = ({
+  hosts,
+  scanId,
+  scanHosts,
+  onUpdateTimeline,
+}) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const networkRef = useRef<Network | null>(null)
   const { isOpen, onOpen, onClose } = useDisclosure()
   const [hoveredHost, setHoveredHost] = useState<Host | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
+  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
+
   const { colorMode } = useColorMode()
+  const textColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
+
+  const handleUpdateTimelineClick = async (hostId: string) => {
+    if (hostId && scanId !== undefined) {
+      const packetsData = await getPacketsByHost({
+        hostId: hostId,
+        scanId: scanId,
+        pagination: {
+          after: null,
+          first: 100,
+        },
+      })
+      console.log('packetsData.packetsByHost', packetsData.packetsByHost)
+      onUpdateTimeline(packetsData.packetsByHost)
+    }
+  }
+
+  function addClusterByGroup(networkInstance: Network) {
+    // @ts-ignore
+    networkInstance.clusterByGroup = function () {
+      this.cluster({
+        joinCondition: nodeOptions => {
+          return nodeOptions.group
+        },
+      })
+    }
+  }
 
   useEffect(() => {
-    const { nodes, edges } = processHosts(hosts, colorMode)
-
-    const data: Data = {
-      nodes: nodes,
-      edges: edges,
-    }
+    const data = processGraph(hosts, scanHosts, colorMode)
 
     const options = {
       interaction: {
         hover: true,
       },
       nodes: {
-        shape: 'dot',
+        shape: 'icon',
+        icon: {
+          face: 'FontAwesome',
+          code: '\uf109',
+          size: 50,
+          color: textColor,
+        },
+        font: {
+          size: 18,
+          color: textColor,
+          face: 'FontAwesome',
+        },
       },
       edges: {
+        color: textColor, // Set edge color to be the same for all edges
         font: {
           size: 12,
+        },
+        scaling: {
+          min: 1,
+          max: 10,
+          label: {
+            enabled: false,
+          },
+          customScalingFunction: (
+            min: number,
+            max: number,
+            total: number,
+            value: number
+          ) => {
+            return (min + (max - min) * (value / total)) / 3000
+          },
+        },
+      },
+      cluster: {
+        allowSingleNodeCluster: true,
+        joinCondition: function (nodeOptions: { group: any }) {
+          return nodeOptions.group
+        },
+        clusterNodeProperties: {
+          borderWidth: 3,
+          shape: 'icon',
+          icon: {
+            face: 'FontAwesome',
+            code: '\uf109',
+            size: 50,
+          },
+          font: {
+            size: 18,
+            color: textColor,
+            face: 'FontAwesome',
+          },
+        },
+      },
+      physics: {
+        enabled: true, // Enable physics to allow clustering
+        solver: 'forceAtlas2Based',
+        forceAtlas2Based: {
+          gravitationalConstant: -50,
+          springLength: 200,
         },
       },
     }
 
     if (containerRef.current) {
       networkRef.current = new Network(containerRef.current, data, options)
-    }
+      addClusterByGroup(networkRef.current) // Add this line
 
-    if (networkRef.current) {
-      networkRef.current.on(
-        'hoverNode',
-        (params: { node: any; pointer: { DOM: { x: number; y: number } } }) => {
-          const nodeId: IdType | undefined = params.node
-          if (nodeId) {
-            const ip = nodeId as string
-            const host = hosts.find(
-              host => host.source_ip === ip || host.destination_ip === ip
-            )
-            if (host) {
-              const isSource = host.source_ip === ip
-              const hoveredHostInfo = {
-                source_ip: ip,
-                destination_ip: isSource ? host.destination_ip : host.source_ip,
-                protocol_name: host.protocol_name,
-                source_mac: isSource ? host.source_mac : host.destination_mac,
-                destination_mac: isSource
-                  ? host.destination_mac
-                  : host.source_mac,
-                destination_port: isSource ? host.destination_port : null,
-              }
+      networkRef.current.on('hoverNode', params => {
+        const hostInfo = getHostInfo(params.node)
 
-              setHoveredHost(hoveredHostInfo)
-              setTooltipPosition(params.pointer.DOM)
-              onOpen()
-            }
-          }
+        if (hostInfo) {
+          setHoveredHost(hostInfo)
+          const canvasPos = networkRef.current!.canvasToDOM(
+            params.pointer.canvas
+          )
+          setSelectedHostId(params.node)
+          setTooltipPosition({ x: canvasPos.x, y: canvasPos.y })
+          onOpen()
         }
-      )
+      })
 
       networkRef.current.on('blurNode', () => {
         setHoveredHost(null)
@@ -208,281 +324,30 @@ const StarGraph: React.FC<{ hosts: Host[] }> = ({ hosts }) => {
 
     return () => {
       if (networkRef.current) {
-        networkRef.current.off('hoverNode')
-        networkRef.current.off('blurNode')
         networkRef.current.destroy()
       }
     }
-  }, [hosts, colorMode, onOpen, onClose])
+  }, [hosts, scanHosts])
+
+  const getHostInfo = (hostId: IdType): Host | undefined => {
+    const hostInfo = scanHosts.find(
+      host => host.id.toString() === hostId.toString()
+    )
+    return hostInfo
+  }
 
   return (
     <>
-      {/* putting 90% height here makes the graph to resize when moving the resizable box */}
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
         host={hoveredHost}
         isOpen={isOpen}
         onClose={onClose}
         position={tooltipPosition}
+        onUpdateTimelineClick={handleUpdateTimelineClick}
       />
     </>
   )
 }
 
 export default StarGraph
-
-// import React, { useEffect, useRef, useState } from 'react'
-// import {
-//   Popover,
-//   PopoverTrigger,
-//   PopoverContent,
-//   PopoverArrow,
-//   PopoverCloseButton,
-//   PopoverHeader,
-//   PopoverBody,
-//   Box,
-//   VStack,
-//   Text,
-//   useDisclosure,
-//   useColorMode,
-// } from '@chakra-ui/react'
-// import {
-//   DataSet,
-//   Network,
-//   NodeOptions,
-//   EdgeOptions,
-//   Data,
-//   IdType,
-// } from 'vis-network/standalone'
-// import 'vis-network/styles/vis-network.css'
-
-// interface Host {
-//   source_ip: string
-//   destination_ip: string
-//   protocol_name: string
-//   source_mac: string
-//   destination_mac: string
-//   destination_port: number | null
-// }
-
-// interface ProcessedHosts {
-//   nodes: DataSet<NodeOptions>
-//   edges: DataSet<EdgeOptions>
-// }
-
-// const processHosts = async (
-//   hosts: Host[],
-//   colorMode: 'light' | 'dark'
-// ): Promise<ProcessedHosts> => {
-//   const nodes = new DataSet<NodeOptions>()
-//   const edges = new DataSet<EdgeOptions>()
-
-//   for (const host of hosts) {
-//     const srcId = host.source_ip
-//     const dstId = host.destination_ip
-
-//     if (!nodes.get(srcId)) {
-//       nodes.add({
-//         id: srcId,
-//         label: srcId,
-//         font: {
-//           color: colorMode === 'dark' ? 'white' : 'black',
-//         },
-//       })
-//     }
-
-//     if (!nodes.get(dstId)) {
-//       nodes.add({
-//         id: dstId,
-//         label: dstId,
-//         font: {
-//           color: colorMode === 'dark' ? 'white' : 'black',
-//         },
-//       })
-//     }
-
-//     edges.add({
-//       from: srcId,
-//       to: dstId,
-//       label: host.protocol_name,
-//       arrows: 'to',
-//     })
-
-//     // Retrieve vendor information for source MAC address
-//     try {
-//       const macVendorResponse = await fetch(
-//         `https://api.macvendors.com/${host.source_mac}`
-//       )
-//       const vendor = await macVendorResponse.text()
-
-//       // Update node label with vendor information
-//       const node = nodes.get(srcId)
-//       if (node) {
-//         node.label = `${srcId} (${vendor})`
-//       }
-//     } catch (error) {
-//       console.error(`Error retrieving vendor information: ${error}`)
-//     }
-//   }
-
-//   return {
-//     nodes: nodes,
-//     edges: edges,
-//   }
-// }
-
-// interface NodeTooltipProps {
-//   host: Host | null
-//   isOpen: boolean
-//   onClose: () => void
-//   position: { x: number; y: number }
-// }
-
-// const NodeTooltip: React.FC<NodeTooltipProps> = ({
-//   host,
-//   isOpen,
-//   onClose,
-//   position,
-// }) => {
-//   if (!host) return null
-
-//   return (
-//     <Popover isOpen={isOpen} onClose={onClose} placement="top" gutter={10}>
-//       <PopoverTrigger>
-//         <Box
-//           position="absolute"
-//           left={position.x}
-//           top={position.y}
-//           zIndex={-1}
-//         />
-//       </PopoverTrigger>
-//       <PopoverContent zIndex={4} bg="blue.500" color="white" borderRadius="md">
-//         <PopoverArrow />
-//         <PopoverCloseButton />
-//         <PopoverHeader>Node Information
-
-// </PopoverHeader>
-//         <PopoverBody>
-//           <VStack align="start" spacing={1}>
-//             <Text>
-//               <strong>IP:</strong> {host.source_ip}
-//             </Text>
-//             <Text>
-//               <strong>Source MAC:</strong> {host.source_mac}
-//             </Text>
-//             {host.destination_port && (
-//               <Text>
-//                 <strong>Destination Port:</strong> {host.destination_port}
-//               </Text>
-//             )}
-//             {host.source_mac && (
-//               <Text>
-//                 <strong>Vendor:</strong> {host.source_vendor || "N/A"}
-//               </Text>
-//             )}
-//           </VStack>
-//         </PopoverBody>
-//       </PopoverContent>
-//     </Popover>
-//   )
-// }
-// const StarGraph: React.FC<{ hosts: Host[] }> = ({ hosts }) => {
-// const containerRef = useRef<HTMLDivElement | null>(null)
-// const networkRef = useRef<Network | null>(null)
-// const { isOpen, onOpen, onClose } = useDisclosure()
-// const [hoveredHost, setHoveredHost] = useState<Host | null>(null)
-// const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
-// const { colorMode } = useColorMode()
-
-// useEffect(() => {
-// const processHostsAsync = async () => {
-// const { nodes, edges } = await processHosts(hosts, colorMode)
-
-//   const data: Data = {
-//     nodes: nodes,
-//     edges: edges,
-//   }
-
-//   const options = {
-//     interaction: {
-//       hover: true,
-//     },
-//     nodes: {
-//       shape: 'dot',
-//     },
-//     edges: {
-//       font: {
-//         size: 12,
-//       },
-//     },
-//   }
-
-//   if (containerRef.current) {
-//     networkRef.current = new Network(containerRef.current, data, options)
-//   }
-
-//   if (networkRef.current) {
-//     networkRef.current.on(
-//       'hoverNode',
-//       (params: { node: any; pointer: { DOM: { x: number; y: number } } }) => {
-//         const nodeId: IdType | undefined = params.node
-//         if (nodeId) {
-//           const ip = nodeId as string
-//           const host = hosts.find(
-//             host => host.source_ip === ip || host.destination_ip === ip
-//           )
-//           if (host) {
-//             const isSource = host.source_ip === ip
-//             const hoveredHostInfo = {
-//               source_ip: ip,
-//               destination_ip: isSource ? host.destination_ip : host.source_ip,
-//               protocol_name: host.protocol_name,
-//               source_mac: isSource ? host.source_mac : host.destination_mac,
-//               destination_mac: isSource
-//                 ? host.destination_mac
-//                 : host.source_mac,
-//               destination_port: isSource ? host.destination_port : null,
-//               source_vendor: isSource ? host.source_vendor : null,
-//             }
-
-//             setHoveredHost(hoveredHostInfo)
-//             setTooltipPosition(params.pointer.DOM)
-//             onOpen()
-//           }
-//         }
-//       }
-//     )
-
-//     networkRef.current.on('blurNode', () => {
-//       setHoveredHost(null)
-//       onClose()
-//     })
-//   }
-// }
-// processHostsAsync()
-
-// return () => {
-//   if (networkRef.current) {
-//     networkRef.current.off('hoverNode')
-//     networkRef.current.off('blurNode')
-//     networkRef.current.destroy()
-//   }
-// }
-// }, [hosts, colorMode, onOpen, onClose])
-
-// return (
-// <>
-// <div ref={containerRef} style={{ width: '100%', height: '500px' }}></div>
-// <NodeTooltip
-// host={hoveredHost}
-// isOpen={isOpen
-
-// }
-// onClose={onClose}
-// position={tooltipPosition}
-// />
-// </>
-// )
-// }
-
-// export default StarGraph

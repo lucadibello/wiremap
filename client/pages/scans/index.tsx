@@ -13,7 +13,6 @@ import {
   Badge,
   IconButton,
   Tooltip,
-  Flex,
   useBreakpointValue,
   Button,
   Link,
@@ -26,7 +25,7 @@ import { Scan } from '@/service/scan/service'
 import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
 import { Host } from '@/service/host/service'
-import { getHosts } from '@/service/host/host-service'
+import { getHosts, getNetworkGraph } from '@/service/host/host-service'
 import NextLink from 'next/link'
 
 const ScansPage: NextPageWithLayout = () => {
@@ -95,14 +94,46 @@ const ScansPage: NextPageWithLayout = () => {
                 <Td>{new Date(scan.createdAt).toLocaleString()}</Td>
                 <Td>{new Date(scan.updatedAt).toLocaleString()}</Td>
                 <Td>
-                  <Button colorScheme="teal" variant="outline">
-                    <NextLink
-                      href={`/dashboard?hosts=${JSON.stringify(scan.hosts)}`}
-                      passHref
-                    >
-                      <Link>Report scan</Link>
-                    </NextLink>
-                  </Button>
+                  {/* <Tooltip label="View Scan" aria-label="View Scan">
+                    <IconButton
+                      colorScheme="teal"
+                      aria-label="View Scan"
+                      icon={<ViewIcon />}
+                      onClick={async () => {
+                        const networkGraphData = await getNetworkGraph({
+                          scanId: scan.id,
+                        })
+                        router.push({
+                          pathname: '/dashboard',
+                          query: {
+                            networkGraphData: JSON.stringify(networkGraphData),
+                            hosts: JSON.stringify(scan.hosts),
+                          },
+                        })
+                      }}
+                    />
+                  </Tooltip> */}
+                  <Tooltip label="View Scan" aria-label="View Scan">
+                    <IconButton
+                      colorScheme="teal"
+                      aria-label="View Scan"
+                      icon={<ViewIcon />}
+                      onClick={async () => {
+                        const networkGraphData = await getNetworkGraph({
+                          scanId: scan.id,
+                        })
+                        const scanId = scan.id
+                        router.push({
+                          pathname: '/dashboard',
+                          query: {
+                            networkGraphData: JSON.stringify(networkGraphData),
+                            hosts: JSON.stringify(scan.hosts),
+                            scanId: scanId,
+                          },
+                        })
+                      }}
+                    />
+                  </Tooltip>
                 </Td>
               </Tr>
             ))}
@@ -152,6 +183,20 @@ const ScansPage: NextPageWithLayout = () => {
                         colorScheme="teal"
                         aria-label="View Scan"
                         icon={<ViewIcon />}
+                        onClick={async () => {
+                          const networkGraphData = await getNetworkGraph({
+                            scanId: scan.id,
+                          })
+                          const scanId = scan.id
+                          router.push({
+                            pathname: '/',
+                            query: {
+                              networkGraphData:
+                                JSON.stringify(networkGraphData),
+                              scanId: scanId,
+                            },
+                          })
+                        }}
                       />
                     </Tooltip>
                   </Td>

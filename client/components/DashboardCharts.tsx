@@ -383,6 +383,7 @@ const PacketGraphs: React.FC<PacketGraphsProps> = ({ packets }) => {
                 Top 5 Source IPs by Packet Count:
               </Heading>
               <Center flexDirection="column">
+                {' '}
                 <ResponsiveContainer width={500} height={200}>
                   <BarChart data={top5SourceIPs}>
                     <CartesianGrid strokeDasharray="3 3" />

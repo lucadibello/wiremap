@@ -40,7 +40,7 @@ import { IconType } from 'react-icons'
 import Footer from './Footer'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
-import { signOut, signIn } from "next-auth/react"
+import { signOut, signIn } from 'next-auth/react'
 
 interface LinkItemProps {
   name: string
@@ -202,7 +202,6 @@ interface MobileProps extends FlexProps {
 }
 
 const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
-
   const bgColor = useColorModeValue('white', 'gray.900')
   const borderColor = useColorModeValue('gray.200', 'gray.700')
 
@@ -253,7 +252,9 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   <Avatar
                     size={'sm'}
                     src={
-                      session.user?.image || "https://api.dicebear.com/6.x/bottts-neutral/svg?seed=" + session.user?.email
+                      session.user?.image ||
+                      'https://api.dicebear.com/6.x/bottts-neutral/svg?seed=' +
+                        session.user?.email
                     }
                   />
                   <VStack
@@ -272,10 +273,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   </Box>
                 </HStack>
               </MenuButton>
-              <MenuList
-                bg={bgColor}
-                borderColor={borderColor}
-              >
+              <MenuList bg={bgColor} borderColor={borderColor}>
                 {profileItems.map(link => (
                   <Link
                     key={link.name}
@@ -286,10 +284,14 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   </Link>
                 ))}
                 <Divider />
-                <MenuItem onClick={() => signOut({
-                  redirect: true,
-                  callbackUrl: "/"
-                })}>
+                <MenuItem
+                  onClick={() =>
+                    signOut({
+                      redirect: true,
+                      callbackUrl: '/',
+                    })
+                  }
+                >
                   Logout
                 </MenuItem>
               </MenuList>

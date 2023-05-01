@@ -11,15 +11,36 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
-import InitialHosts from '@/components/nodegraph/initial-packets'
-import DashboardCharts from '@/components/DashboardCharts'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
 import StarGraph from '@/components/nodegraph/d3graph'
-import InitialPackets from '@/components/nodegraph/initial-packets'
+import { NetworkGraphData } from '@/service/networkgraph/service'
+import { useRouter } from 'next/router'
+import { Host } from '@/service/host/service'
+import HostCharts from '@/components/HostCharts'
 
 const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('30%')
+  const [packetsData, setPacketsData] = useState([])
+
+  const handleUpdateTimeline = (data: any) => {
+    console.log('handleUpdateTimeline', data)
+    setPacketsData(data)
+  }
+  const router = useRouter()
+
+  const hosts: Host[] = router.query.hosts
+    ? JSON.parse(router.query.hosts as string)
+    : []
+
+  const networkGraphData: NetworkGraphData | undefined = router.query
+    .networkGraphData
+    ? JSON.parse(router.query.networkGraphData as string)
+    : undefined
+
+  const scanId: number | undefined = router.query.scanId
+    ? parseInt(router.query.scanId as string)
+    : undefined
 
   const handleResizeStop = (
     _e: any,
@@ -66,7 +87,14 @@ const HomePage: NextPageWithLayout = () => {
             fontSize="xl"
             backgroundColor={useColorModeValue('green.100', 'black')}
           >
-            <StarGraph hosts={InitialHosts} />
+            {networkGraphData && hosts.length > 0 && (
+              <StarGraph
+                scanId={scanId}
+                hosts={networkGraphData.nodes}
+                scanHosts={hosts}
+                onUpdateTimeline={handleUpdateTimeline}
+              />
+            )}
           </Box>
         </Resizable>
         <Box position="relative" bg={bgColor} minHeight="100%">
@@ -76,7 +104,11 @@ const HomePage: NextPageWithLayout = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                <DashboardCharts packets={InitialPackets} />
+                <HostCharts
+                  scanHosts={hosts}
+                  packetsData={packetsData}
+                  onUpdateTimeline={handleUpdateTimeline}
+                />
               </TabPanel>
             </TabPanels>
           </Tabs>

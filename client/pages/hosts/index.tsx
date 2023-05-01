@@ -21,7 +21,7 @@ import Layout from '@/components/layouts/Layout'
 import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
 import { Host } from '@/service/host/service'
-import { getHosts, getHostsScan } from '@/service/host/host-service'
+import { getHosts } from '@/service/host/host-service'
 
 const HostsPage: NextPageWithLayout = () => {
   const displayTable = useBreakpointValue({ base: false, md: true })
