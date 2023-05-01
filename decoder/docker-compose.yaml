@@ -11,6 +11,8 @@ services:
       - 9300:9300
     networks:
       - elastic
+    volumes:
+      - ./data:/usr/share/elasticsearch/data
   kibana:
     image: docker.elastic.co/kibana/kibana:8.6.2
     container_name: kibana
