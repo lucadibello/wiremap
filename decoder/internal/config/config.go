@@ -80,6 +80,10 @@ type Config struct {
 			}
 		}
 	}
+	Keycloak struct {
+		Url   string `yaml:"url"`   // URL of the Keycloak instance (e.g. "http://localhost:8080")
+		Realm string `yaml:"realm"` // Realm of the Keycloak instance (e.g. "master")
+	}
 }
 
 // DecodeConfig decodes the configuration file
