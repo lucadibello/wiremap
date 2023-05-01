@@ -25,7 +25,6 @@ const NewScanPage: NextPageWithLayout = () => {
     if (!file) {
       throw new Error('No file selected')
     }
-    console.log('File selected', file)
 
     setLoading(true)
     setErrors([])
