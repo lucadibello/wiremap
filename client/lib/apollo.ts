@@ -1,4 +1,6 @@
-import { ApolloClient, InMemoryCache } from '@apollo/client'
+import { ApolloClient, HttpLink, InMemoryCache, from } from '@apollo/client'
+import { setContext } from '@apollo/client/link/context'
+import { Session } from 'next-auth'
 
 // If not, throw an error
 if (!process.env.NEXT_PUBLIC_API_GATEWAY_URL) {
@@ -14,8 +16,25 @@ export type PaginatedResponse<K extends string | number | symbol, T> = {
   }
 }
 
+const httpLink = new HttpLink({
+  uri: process.env.NEXT_PUBLIC_API_GATEWAY_URL,
+})
+
+const authMiddleware = setContext(async (_operation, { headers }) => {
+  const response: Session = await fetch('/api/auth/session').then(res =>
+    res.json()
+  )
+
+  return {
+    headers: {
+      ...headers,
+      authorization: `Bearer ${response.user.accessToken}`,
+    },
+  }
+})
+
 export const client = new ApolloClient({
   //link: linkChain,
-  uri: process.env.NEXT_PUBLIC_API_GATEWAY_URL,
   cache: new InMemoryCache(),
+  link: from([authMiddleware, httpLink]),
 })
