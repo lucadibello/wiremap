@@ -1,9 +1,9 @@
 package signer
 
 import (
-	"github.com/lucadibello/Wiremap/decoder/internal/config"
-	"fmt"
 	"time"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 )
 
 func GenerateChallengeToken(config *config.Config) (string, error) {
@@ -18,9 +18,6 @@ func GenerateChallengeToken(config *config.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-
-	// Print the duration
-	fmt.Println(duration)
 
 	// Create a JWT token
 	token, err := signer.CreateJWT(map[string]interface{}{
