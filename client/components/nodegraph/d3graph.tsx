@@ -197,6 +197,9 @@ const StarGraph: React.FC<StarGraphProps> = ({
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
 
+  const [isClustered, setIsClustered] = useState(false)
+  const [physicsEnabled, setPhysicsEnabled] = useState(false)
+
   const { colorMode } = useColorMode()
   const textColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
 
@@ -224,6 +227,38 @@ const StarGraph: React.FC<StarGraphProps> = ({
         },
       })
     }
+  }
+
+  const toggleClustering = () => {
+    if (!networkRef.current) return
+
+    if (isClustered) {
+      networkRef.current.setData(processGraph(hosts, scanHosts, colorMode))
+      setPhysicsEnabled(false)
+    } else {
+      networkRef.current.cluster({
+        joinCondition: nodeOptions => {
+          return nodeOptions.group
+        },
+        clusterNodeProperties: {
+          borderWidth: 3,
+          shape: 'icon',
+          icon: {
+            face: 'FontAwesome',
+            code: '\uf109',
+            size: 50,
+          },
+          font: {
+            size: 18,
+            color: textColor,
+            face: 'FontAwesome',
+          },
+        },
+      })
+      setPhysicsEnabled(true)
+    }
+
+    setIsClustered(!isClustered)
   }
 
   useEffect(() => {
@@ -289,7 +324,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
         },
       },
       physics: {
-        enabled: true, // Enable physics to allow clustering
+        enabled: physicsEnabled, // Enable physics to allow clustering
         solver: 'forceAtlas2Based',
         forceAtlas2Based: {
           gravitationalConstant: -50,
@@ -300,7 +335,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
 
     if (containerRef.current) {
       networkRef.current = new Network(containerRef.current, data, options)
-      addClusterByGroup(networkRef.current) // Add this line
+      addClusterByGroup(networkRef.current)
 
       networkRef.current.on('hoverNode', params => {
         const hostInfo = getHostInfo(params.node)
@@ -321,13 +356,49 @@ const StarGraph: React.FC<StarGraphProps> = ({
         onClose()
       })
     }
+    if (isClustered && networkRef.current) {
+      networkRef.current.cluster({
+        joinCondition: nodeOptions => {
+          return nodeOptions.group
+        },
+        clusterNodeProperties: {
+          borderWidth: 3,
+          shape: 'icon',
+          icon: {
+            face: 'FontAwesome',
+            code: '\uf109',
+            size: 50,
+          },
+          font: {
+            size: 18,
+            color: textColor,
+            face: 'FontAwesome',
+          },
+        },
+      })
+    }
 
     return () => {
       if (networkRef.current) {
         networkRef.current.destroy()
       }
     }
-  }, [hosts, scanHosts])
+  }, [hosts, scanHosts, isClustered])
+
+  useEffect(() => {
+    if (networkRef.current) {
+      networkRef.current.setOptions({
+        physics: {
+          enabled: physicsEnabled,
+          solver: 'forceAtlas2Based',
+          forceAtlas2Based: {
+            gravitationalConstant: -50,
+            springLength: 200,
+          },
+        },
+      })
+    }
+  }, [physicsEnabled])
 
   const getHostInfo = (hostId: IdType): Host | undefined => {
     const hostInfo = scanHosts.find(
@@ -338,6 +409,15 @@ const StarGraph: React.FC<StarGraphProps> = ({
 
   return (
     <>
+      <Button
+        position="absolute"
+        top={2}
+        left={2}
+        zIndex={2}
+        onClick={toggleClustering}
+      >
+        {isClustered ? 'Show Normal' : 'Show Clustered'}
+      </Button>
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
         host={hoveredHost}
