@@ -1,6 +1,7 @@
 package keycloak
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
@@ -17,9 +18,21 @@ type Keycloak struct {
 	jwks  *keyfunc.JWKS
 }
 
+type KeycloakSession struct {
+	Email     string `json:"email"`
+	FirstName string `json:"given_name"`
+	LastName  string `json:"family_name"`
+	Username  string `json:"preferred_username"`
+}
+
+// Context key type
+type key string
+
 const (
 	// OpenID Connect configuration
-	openIDConnectConfiguration = "/realms/%s/.well-known/openid-configuration"
+	openIDConnectConfiguration string = "/realms/%s/.well-known/openid-configuration"
+	// define "session" context key
+	contextKey key = "session"
 )
 
 func NewKeycloak(config *config.Config) (*Keycloak, error) {
@@ -80,10 +93,46 @@ func (k *Keycloak) getOpenIDConnectCertificateConfigurationURL() string {
 	return certsUrl
 }
 
-func (k *Keycloak) IsSessionValid(accessToken string) error {
+func (k *Keycloak) GetSessionFromToken(accessToken string) (*KeycloakSession, error) {
 	// Try to parse the JWT token from the request
-	if _, err := jwt.Parse(accessToken, k.jwks.Keyfunc); err != nil {
-		return err
+	token, err := jwt.Parse(accessToken, k.jwks.Keyfunc)
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	claims := token.Claims.(jwt.MapClaims)
+
+	// Look for all the needed claims
+	if claims["email"] == nil {
+		return nil, fmt.Errorf("email claim not found")
+	}
+	if claims["given_name"] == nil {
+		return nil, fmt.Errorf("given_name claim not found")
+	}
+	if claims["family_name"] == nil {
+		return nil, fmt.Errorf("family_name claim not found")
+	}
+	if claims["preferred_username"] == nil {
+		return nil, fmt.Errorf("preferred_username claim not found")
+	}
+
+	// Create the session object
+	session := &KeycloakSession{
+		Email:     claims["email"].(string),
+		FirstName: claims["given_name"].(string),
+		LastName:  claims["family_name"].(string),
+		Username:  claims["preferred_username"].(string),
+	}
+	return session, nil
+}
+
+func GetKeycloakSessionKey() key {
+	return contextKey
+}
+
+func GetSessionFromContext(ctx context.Context) *KeycloakSession {
+	sess, ok := ctx.Value(contextKey).(*KeycloakSession)
+	if !ok {
+		return nil
+	}
+	return sess
 }
