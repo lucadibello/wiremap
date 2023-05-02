@@ -318,6 +318,32 @@ func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInpu
 
 // NetworkGraph is the resolver for the networkGraph field.
 func (r *queryResolver) NetworkGraph(ctx context.Context, input generated.NetworkGraphInput) (*generated.NetworkGraph, error) {
+	// Ensure that the user is authenticated
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		// Log + return error
+		r.Logger.Println("Error getting session from context")
+		return nil, errors.New("user not authenticated")
+	}
+
+	// Now, using gRPC message, ask recorder if the user is allowed to access the scan
+	response, err := r.GrpcRecorderClient.Client.CheckScanAccess(context.Background(), &pb.CheckScanAccessRequest{
+		ScanId: int64(input.ScanID),
+		UserId: sessionKc.UserId,
+	})
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error checking network scan access: ", err)
+		return nil, fmt.Errorf("error checking network scan access: %s", err)
+	}
+
+	// Check if the user is allowed to access the scan
+	if !response.HasAccess {
+		// Log + return the error
+		r.Logger.Println("The requested network graph does not exist or the user is not allowed to access it")
+		return nil, errors.New("the requested network graph does not exist or the user is not allowed to access it")
+	}
+
 	// Get the network map from mongo
 	fetchedGraph, err := r.MongoDriver.GetNetworkGraph(input.ScanID)
 	if err != nil {
