@@ -23,6 +23,7 @@ type KeycloakSession struct {
 	FirstName string `json:"given_name"`
 	LastName  string `json:"family_name"`
 	Username  string `json:"preferred_username"`
+	UserId    string `json:"sub"`
 }
 
 // Context key type
@@ -114,6 +115,9 @@ func (k *Keycloak) GetSessionFromToken(accessToken string) (*KeycloakSession, er
 	if claims["preferred_username"] == nil {
 		return nil, fmt.Errorf("preferred_username claim not found")
 	}
+	if claims["sub"] == nil {
+		return nil, fmt.Errorf("sub claim not found")
+	}
 
 	// Create the session object
 	session := &KeycloakSession{
@@ -121,6 +125,7 @@ func (k *Keycloak) GetSessionFromToken(accessToken string) (*KeycloakSession, er
 		FirstName: claims["given_name"].(string),
 		LastName:  claims["family_name"].(string),
 		Username:  claims["preferred_username"].(string),
+		UserId:    claims["sub"].(string),
 	}
 	return session, nil
 }
