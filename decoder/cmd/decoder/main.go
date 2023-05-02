@@ -92,8 +92,8 @@ func main() {
 
 	// Create CORS
 	cors := cors.New(cors.Options{
-		AllowedOrigins:   config.Webserver.Upload.Cors.Origins,
-		AllowedMethods:   config.Webserver.Upload.Cors.Methods,
+		AllowedOrigins:   config.Webserver.Cors.Origins,
+		AllowedMethods:   config.Webserver.Cors.Methods,
 		AllowedHeaders:   []string{"Content-Type", "Authorization"},
 		AllowCredentials: true,
 		MaxAge:           300,
@@ -104,8 +104,8 @@ func main() {
 	// Create httprouter
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
-	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
+	r.Use(middleware.RequestID)
 	r.Use(cors.Handler)
 	r.Use(middlewares.KeycloakAuthenticator(kc))
 
@@ -113,7 +113,6 @@ func main() {
 	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
-		// router.GET("/", routes.Playground)
 		r.HandleFunc("/", routes.Playground)
 	} else {
 		// Print notice to inform that playground is disabled
