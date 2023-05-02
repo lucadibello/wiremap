@@ -1,6 +1,7 @@
 package middlewares
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -29,19 +30,25 @@ func KeycloakAuthenticator(kc *keycloak.Keycloak) func(http.Handler) http.Handle
 				logger.Println("Token is empty")
 				http.Error(w, "Unauthorized", http.StatusUnauthorized)
 				return
-			} else {
-				// Check if token is valid
-				err := kc.IsSessionValid(token)
-				if err != nil {
-					// Check if the token is valid
-					logger.Println(fmt.Errorf("error while checking if token is valid: %w", err))
-					http.Error(w, "Unauthorized", http.StatusUnauthorized)
-					return
-				}
+			}
+			// Check if token is valid
+			session, err := kc.GetSessionFromToken(token)
+			if err != nil {
+				// Check if the token is valid
+				logger.Println(fmt.Errorf("error while checking if token is valid: %w", err))
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
+				return
 			}
 
+			// Save the session in the context
+			ctx := context.WithValue(
+				r.Context(),
+				keycloak.GetKeycloakSessionKey(),
+				session,
+			)
+
 			// Call the next handler
-			next.ServeHTTP(w, r)
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
