@@ -19,7 +19,7 @@ func GraphQL(resolver *resolvers.Resolver) http.HandlerFunc {
 			Upgrader: websocket.Upgrader{
 				CheckOrigin: func(r *http.Request) bool {
 					// check if the origin is allowed
-					for _, origin := range resolver.Config.Webserver.Upload.Cors.Origins {
+					for _, origin := range resolver.Config.Webserver.Cors.Origins {
 						if r.Header.Get("Origin") == origin {
 							return true
 						}
