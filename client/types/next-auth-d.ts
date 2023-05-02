@@ -9,12 +9,7 @@ declare module 'next-auth' {
    */
   // eslint-disable-next-line unused-imports/no-unused-vars
   interface Session {
-    user: {
-      /**
-       * The user's access token from the provider (if applicable)
-       * */
-      accessToken?: string
-    } & DefaultSession['user']
+    accessToken?: string
   }
 }
 
@@ -25,6 +20,9 @@ declare module 'next-auth/jwt' {
     /**
      *  Access token from the provider (if applicable)
      */
-    accessToken?: string
+    access_token?: string
+    expires_at?: number
+    refresh_token?: string
+    error?: 'RefreshAccessTokenError'
   }
 }
