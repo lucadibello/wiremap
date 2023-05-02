@@ -47,6 +47,9 @@ func (Scan) Fields() []ent.Field {
 			Annotations(
 				entgql.OrderField("FILE_SIZE"),
 			),
+		// User ID
+		field.String("user_id").
+			NotEmpty(),
 		// Created at
 		field.Time("created_at").
 			Immutable().

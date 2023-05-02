@@ -81,12 +81,6 @@ const refreshToken = async (
   // Fetch the OpenID configuration
   const openIdConfig = await fetchOpenIdConfig()
 
-  // Print the OpenID configuration
-  console.log(
-    'OpenID token endpoint: ',
-    openIdConfig.mtls_endpoint_aliases.token_endpoint
-  )
-
   // Ensure that the Keycloak instance supports token refresh
   if (!openIdConfig.grant_types_supported.includes('refresh_token')) {
     throw new Error('Token refresh is not supported by the Keycloak instance')

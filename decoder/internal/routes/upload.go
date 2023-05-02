@@ -1,10 +1,6 @@
 package routes
 
 import (
-	"github.com/lucadibello/Wiremap/decoder/internal/config"
-	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
-	"github.com/lucadibello/Wiremap/decoder/internal/multipart"
-	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -12,6 +8,12 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/keycloak"
+	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
+	"github.com/lucadibello/Wiremap/decoder/internal/multipart"
+	"github.com/lucadibello/Wiremap/decoder/internal/signer"
 
 	"github.com/go-chi/chi/v5"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -110,6 +112,15 @@ func ConfigureUploadRoute(config *config.Config) {
 
 func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Load user context from request
+		sessionKc := keycloak.GetSessionFromContext(r.Context())
+		if sessionKc == nil {
+			// User is not authenticated
+			logger.Println("[UPLOAD] Missing user session in request context")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
 		// Log the response writer headers
 		logger.Println("[UPLOAD] Response writer headers", w.Header())
 
@@ -150,7 +161,7 @@ func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.L
 		// Look for challenge token in database
 		// If it exists, delete it and continue
 		// If it doesn't exist, return 401
-		status, err = mongoDriver.VerifyChallengeToken(token)
+		status, err = mongoDriver.VerifyChallengeToken(token, sessionKc.UserId)
 		if err != nil {
 			// Unexpected error
 			logger.Println("[UPLOAD] Unexpected error while verifying challenge token", err)

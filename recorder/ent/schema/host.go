@@ -78,7 +78,6 @@ func (Host) Edges() []ent.Edge {
 func (Host) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entgql.RelayConnection(),
-		entgql.QueryField(),
 		entgql.Mutations(entgql.MutationCreate()),
 	}
 }

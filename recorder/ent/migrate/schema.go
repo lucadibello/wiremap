@@ -38,6 +38,7 @@ var (
 		{Name: "total_hosts", Type: field.TypeInt64, Default: 0},
 		{Name: "total_packets", Type: field.TypeInt64, Default: 0},
 		{Name: "file_size", Type: field.TypeInt64, Default: 0},
+		{Name: "user_id", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},

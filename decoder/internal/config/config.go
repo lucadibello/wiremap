@@ -46,6 +46,7 @@ type Config struct {
 			Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
 			Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
 			MaxAge  string   `yaml:"maxAge"`  // Maximum age of the request duration (e.g. "10s")
+			Debug   bool     `yaml:"debug"`   // Enable debug mode
 		}
 		Upload struct {
 			UploadUrlFormat     string   `yaml:"uploadUrlFormat"`     // Base URL format for file uploading that specifies the challenge token (e.g. "http://localhost:8080/upload/%s")

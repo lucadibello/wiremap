@@ -26,7 +26,8 @@ type MongoDriver struct {
 }
 
 type ChallengeToken struct {
-	Token string `bson:"token"`
+	Token  string `bson:"token"`
+	UserId string `bson:"userId"`
 }
 
 type QueuedFile struct {
@@ -83,12 +84,15 @@ func NewDriver(config *config.Config) (*MongoDriver, error) {
 }
 
 // SaveChallengeToken saves a challenge token in the database
-func (driver *MongoDriver) SaveChallengeToken(token string) error {
+func (driver *MongoDriver) SaveChallengeToken(token string, userId string) error {
 	// Insert the token into the database
 	_, err := driver.Client.
 		Database(driver.Database).
 		Collection(driver.Config.Mongo.Collections.Challenges).
-		InsertOne(context.Background(), map[string]string{"token": token})
+		InsertOne(context.Background(), map[string]string{
+			"token":  token,
+			"userId": userId,
+		})
 
 	// Check if there was an error
 	if err != nil {
@@ -99,12 +103,15 @@ func (driver *MongoDriver) SaveChallengeToken(token string) error {
 }
 
 // VerifyChallengeToken verifies a challenge token in the database
-func (driver *MongoDriver) VerifyChallengeToken(token string) (bool, error) {
+func (driver *MongoDriver) VerifyChallengeToken(token string, userId string) (bool, error) {
 	// Look for the token in the database
 	result := driver.Client.
 		Database(driver.Database).
 		Collection(driver.Config.Mongo.Collections.Challenges).
-		FindOne(context.Background(), map[string]string{"token": token})
+		FindOne(context.Background(), map[string]string{
+			"token":  token,
+			"userId": userId,
+		})
 
 	// Check if the token was found
 	if result.Err() == mongo.ErrNoDocuments {

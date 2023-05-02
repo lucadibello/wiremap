@@ -6,10 +6,13 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 
 	"entgo.io/contrib/entgql"
 	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/recorder/internal/keycloak"
 )
 
 // Node is the resolver for the node field.
@@ -22,14 +25,19 @@ func (r *queryResolver) Nodes(ctx context.Context, ids []int64) ([]ent.Noder, er
 	return r.EntClient.Noders(ctx, ids)
 }
 
-// Hosts is the resolver for the hosts field.
-func (r *queryResolver) Hosts(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, orderBy *ent.HostOrder) (*ent.HostConnection, error) {
-	return r.EntClient.Host.Query().Paginate(ctx, after, first, before, last, ent.WithHostOrder(orderBy))
-}
-
 // Scans is the resolver for the scans field.
 func (r *queryResolver) Scans(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, orderBy *ent.ScanOrder) (*ent.ScanConnection, error) {
-	return r.EntClient.Scan.Query().Paginate(ctx, after, first, before, last, ent.WithScanOrder(orderBy))
+	// Fetch current keycloak session from context
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		return nil, fmt.Errorf("no keycloak session found in context")
+	}
+	r.Logger.Println("User " + sessionKc.Email + " requested scan list")
+
+	// Now, fetch the scans belonging to the user
+	return r.EntClient.Scan.Query().
+		Where(scan.UserID(sessionKc.UserId)).
+		Paginate(ctx, after, first, before, last, ent.WithScanOrder(orderBy))
 }
 
 // Query returns generated.QueryResolver implementation.

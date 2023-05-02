@@ -25,6 +25,8 @@ type Scan struct {
 	TotalPackets int64 `json:"total_packets,omitempty"`
 	// FileSize holds the value of the "file_size" field.
 	FileSize int64 `json:"file_size,omitempty"`
+	// UserID holds the value of the "user_id" field.
+	UserID string `json:"user_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -66,7 +68,7 @@ func (*Scan) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case scan.FieldID, scan.FieldTotalHosts, scan.FieldTotalPackets, scan.FieldFileSize:
 			values[i] = new(sql.NullInt64)
-		case scan.FieldFilename:
+		case scan.FieldFilename, scan.FieldUserID:
 			values[i] = new(sql.NullString)
 		case scan.FieldCreatedAt, scan.FieldUpdatedAt, scan.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -114,6 +116,12 @@ func (s *Scan) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field file_size", values[i])
 			} else if value.Valid {
 				s.FileSize = value.Int64
+			}
+		case scan.FieldUserID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_id", values[i])
+			} else if value.Valid {
+				s.UserID = value.String
 			}
 		case scan.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -186,6 +194,9 @@ func (s *Scan) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("file_size=")
 	builder.WriteString(fmt.Sprintf("%v", s.FileSize))
+	builder.WriteString(", ")
+	builder.WriteString("user_id=")
+	builder.WriteString(s.UserID)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(s.CreatedAt.Format(time.ANSIC))

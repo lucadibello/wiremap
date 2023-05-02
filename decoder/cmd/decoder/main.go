@@ -98,7 +98,7 @@ func main() {
 		AllowCredentials: true,
 		MaxAge:           300,
 		// Enable Debugging for testing, consider disabling in production
-		Debug: true,
+		Debug: config.Webserver.Cors.Debug,
 	})
 
 	// Create httprouter

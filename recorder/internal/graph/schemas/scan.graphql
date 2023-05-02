@@ -1,11 +1,6 @@
 type Mutation {
   """
-  Create a new scan
-  """
-  createScan(input: CreateScanInput!): Scan!
-
-  """
-  Update an existing scan
+  Deletes an existing scan
   """
   deleteScan(id: ID!): Scan!
 }
