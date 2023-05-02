@@ -72,12 +72,16 @@ func init() {
 	scan.DefaultFileSize = scanDescFileSize.Default.(int64)
 	// scan.FileSizeValidator is a validator for the "file_size" field. It is called by the builders before save.
 	scan.FileSizeValidator = scanDescFileSize.Validators[0].(func(int64) error)
+	// scanDescUserID is the schema descriptor for user_id field.
+	scanDescUserID := scanFields[5].Descriptor()
+	// scan.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	scan.UserIDValidator = scanDescUserID.Validators[0].(func(string) error)
 	// scanDescCreatedAt is the schema descriptor for created_at field.
-	scanDescCreatedAt := scanFields[5].Descriptor()
+	scanDescCreatedAt := scanFields[6].Descriptor()
 	// scan.DefaultCreatedAt holds the default value on creation for the created_at field.
 	scan.DefaultCreatedAt = scanDescCreatedAt.Default.(func() time.Time)
 	// scanDescUpdatedAt is the schema descriptor for updated_at field.
-	scanDescUpdatedAt := scanFields[6].Descriptor()
+	scanDescUpdatedAt := scanFields[7].Descriptor()
 	// scan.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	scan.DefaultUpdatedAt = scanDescUpdatedAt.Default.(func() time.Time)
 	// scan.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

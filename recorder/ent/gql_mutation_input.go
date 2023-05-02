@@ -42,6 +42,7 @@ type CreateScanInput struct {
 	TotalHosts   *int64
 	TotalPackets *int64
 	FileSize     *int64
+	UserID       string
 	CreatedAt    *time.Time
 	UpdatedAt    *time.Time
 	DeletedAt    *time.Time
@@ -60,6 +61,7 @@ func (i *CreateScanInput) Mutate(m *ScanMutation) {
 	if v := i.FileSize; v != nil {
 		m.SetFileSize(*v)
 	}
+	m.SetUserID(i.UserID)
 	if v := i.CreatedAt; v != nil {
 		m.SetCreatedAt(*v)
 	}
@@ -86,6 +88,7 @@ type UpdateScanInput struct {
 	TotalHosts     *int64
 	TotalPackets   *int64
 	FileSize       *int64
+	UserID         *string
 	UpdatedAt      *time.Time
 	ClearDeletedAt bool
 	DeletedAt      *time.Time
@@ -107,6 +110,9 @@ func (i *UpdateScanInput) Mutate(m *ScanMutation) {
 	}
 	if v := i.FileSize; v != nil {
 		m.SetFileSize(*v)
+	}
+	if v := i.UserID; v != nil {
+		m.SetUserID(*v)
 	}
 	if v := i.UpdatedAt; v != nil {
 		m.SetUpdatedAt(*v)

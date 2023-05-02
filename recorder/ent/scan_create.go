@@ -69,6 +69,12 @@ func (sc *ScanCreate) SetNillableFileSize(i *int64) *ScanCreate {
 	return sc
 }
 
+// SetUserID sets the "user_id" field.
+func (sc *ScanCreate) SetUserID(s string) *ScanCreate {
+	sc.mutation.SetUserID(s)
+	return sc
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (sc *ScanCreate) SetCreatedAt(t time.Time) *ScanCreate {
 	sc.mutation.SetCreatedAt(t)
@@ -223,6 +229,14 @@ func (sc *ScanCreate) check() error {
 			return &ValidationError{Name: "file_size", err: fmt.Errorf(`ent: validator failed for field "Scan.file_size": %w`, err)}
 		}
 	}
+	if _, ok := sc.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Scan.user_id"`)}
+	}
+	if v, ok := sc.mutation.UserID(); ok {
+		if err := scan.UserIDValidator(v); err != nil {
+			return &ValidationError{Name: "user_id", err: fmt.Errorf(`ent: validator failed for field "Scan.user_id": %w`, err)}
+		}
+	}
 	if _, ok := sc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Scan.created_at"`)}
 	}
@@ -276,6 +290,10 @@ func (sc *ScanCreate) createSpec() (*Scan, *sqlgraph.CreateSpec) {
 	if value, ok := sc.mutation.FileSize(); ok {
 		_spec.SetField(scan.FieldFileSize, field.TypeInt64, value)
 		_node.FileSize = value
+	}
+	if value, ok := sc.mutation.UserID(); ok {
+		_spec.SetField(scan.FieldUserID, field.TypeString, value)
+		_node.UserID = value
 	}
 	if value, ok := sc.mutation.CreatedAt(); ok {
 		_spec.SetField(scan.FieldCreatedAt, field.TypeTime, value)
