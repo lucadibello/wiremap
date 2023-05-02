@@ -15,6 +15,7 @@ import (
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
 	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
+	"github.com/lucadibello/Wiremap/decoder/internal/keycloak"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
 	"github.com/lucadibello/Wiremap/decoder/internal/pcap/mapper"
 	"github.com/lucadibello/Wiremap/decoder/internal/signer"
@@ -23,6 +24,13 @@ import (
 
 // StartUploadChallenge is the resolver for the startUploadChallenge field.
 func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
+	// Extract Keycloak session from the context (has been added by the KeycloakAuthenticator middleware)
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		r.Logger.Println("No session found in context during upload challenge")
+		return "", fmt.Errorf("no session found in context during upload challenge")
+	}
+
 	// Generate a challenge token
 	token, err := signer.GenerateChallengeToken(r.Config)
 	if err != nil {
@@ -32,7 +40,7 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 	}
 
 	// save the token in the database
-	err = r.MongoDriver.SaveChallengeToken(token)
+	err = r.MongoDriver.SaveChallengeToken(token, sessionKc.Email)
 	if err != nil {
 		r.Logger.Println("Error saving challenge token: ", err)
 		// Log + return the error
