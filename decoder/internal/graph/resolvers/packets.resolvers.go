@@ -6,6 +6,7 @@ package resolvers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -40,7 +41,7 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 	}
 
 	// save the token in the database
-	err = r.MongoDriver.SaveChallengeToken(token, sessionKc.Email)
+	err = r.MongoDriver.SaveChallengeToken(token, sessionKc.UserId)
 	if err != nil {
 		r.Logger.Println("Error saving challenge token: ", err)
 		// Log + return the error
@@ -56,6 +57,13 @@ func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, er
 
 // StartScan is the resolver for the startScan field.
 func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64, error) {
+	// Extract Keycloak session from the context (has been added by the KeycloakAuthenticator middleware)
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		r.Logger.Println("No session found in context during upload challenge")
+		return 0, fmt.Errorf("no session found in context during upload challenge")
+	}
+
 	// Check that there is a file in the queue with the given ID
 	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
 	if err != nil {
@@ -124,6 +132,7 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 		TotalHosts:   int64(len(hosts)),
 		TotalPackets: totalPackets,
 		FileSize:     int64(queuedFile.FileSize),
+		UserId:       sessionKc.UserId,
 	})
 	if err != nil {
 		r.Logger.Println("Error sending scan to recorder service: ", err)
@@ -216,6 +225,32 @@ func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64,
 
 // Packets is the resolver for the packets field.
 func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) (*generated.PacketConnection, error) {
+	// Ensure that the user is authenticated
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		// Log + return error
+		r.Logger.Println("Error getting session from context")
+		return nil, errors.New("user not authenticated")
+	}
+
+	// Now, using gRPC message, ask recorder if the user is allowed to access the scan
+	response, err := r.GrpcRecorderClient.Client.CheckScanAccess(context.Background(), &pb.CheckScanAccessRequest{
+		ScanId: int64(input.ScanID),
+		UserId: sessionKc.UserId,
+	})
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error checking scan access: ", err)
+		return nil, fmt.Errorf("error checking scan access: %s", err)
+	}
+
+	// Check if the user is allowed to access the scan
+	if !response.HasAccess {
+		// Log + return the error
+		r.Logger.Println("The requested scan does not exist or the user is not allowed to access it")
+		return nil, errors.New("the requested scan does not exist or the user is not allowed to access it")
+	}
+
 	// Count the total number of packets in the database with the given input
 	totalCount, err := extensions.CountPackets(r.ElasticClient, &input)
 	if err != nil {
