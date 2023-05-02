@@ -15,8 +15,12 @@ require (
 )
 
 require (
+	github.com/MicahParks/keyfunc/v2 v2.0.1 // indirect
+	github.com/go-chi/chi/v5 v5.0.8 // indirect
+	github.com/golang-jwt/jwt/v5 v5.0.0 // indirect
 	github.com/golang/protobuf v1.5.3 // indirect
 	github.com/google/uuid v1.3.0 // indirect
+	github.com/rs/cors v1.9.0 // indirect
 	github.com/vmihailenco/msgpack/v5 v5.0.0-beta.9 // indirect
 	github.com/vmihailenco/tagparser v0.1.2 // indirect
 	golang.org/x/exp v0.0.0-20221230185412-738e83a70c30 // indirect
