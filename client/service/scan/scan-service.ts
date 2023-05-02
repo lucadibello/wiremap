@@ -49,12 +49,18 @@ const startUploadChallenge = async (): Promise<URL> => {
 
 const uploadPCAP = async (
   file: File,
+  accessToken: string,
   onProgress?: (_ev: ProgressEvent<EventTarget>) => void
 ): Promise<string> => {
   // Start the upload challenge to get a signed URL
   return startUploadChallenge().then(async url => {
     // Upload the file to the signed URL
-    const response = await uploadFile(url.toString(), file, onProgress)
+    const response = await uploadFile(
+      url.toString(),
+      accessToken,
+      file,
+      onProgress
+    )
 
     // Ensure we have a response
     if (!response) {
