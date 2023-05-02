@@ -13,7 +13,6 @@ import {
   Badge,
   IconButton,
   Tooltip,
-  Flex,
   useBreakpointValue,
   Button,
   Link,
@@ -23,7 +22,6 @@ import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
 import { getScans, getScansWithHosts } from '@/service/scan/scan-service'
 import { Scan } from '@/service/scan/service'
-import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
 import { Host } from '@/service/host/service'
 import { getHosts } from '@/service/host/host-service'

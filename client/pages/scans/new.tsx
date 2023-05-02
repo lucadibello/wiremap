@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
 import { useRouter } from 'next/router'
+import { useSession } from 'next-auth/react'
 
 /**
  * This page allows the user to upload a PCAP file and start a new scan
@@ -14,6 +15,9 @@ const NewScanPage: NextPageWithLayout = () => {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [fileId, setFileId] = useState<string | null>(null)
+
+  // Load session data
+  const { data } = useSession()
 
   // Load toasts
   const toast = useToast()
@@ -25,14 +29,16 @@ const NewScanPage: NextPageWithLayout = () => {
     if (!file) {
       throw new Error('No file selected')
     }
-    console.log('File selected', file)
+    if (!data?.accessToken) {
+      throw new Error('No access token set, please log in')
+    }
 
     setLoading(true)
     setErrors([])
     setFileId(null)
 
     // Upload file to server
-    uploadPCAP(file, p => {
+    uploadPCAP(file, data.accessToken, p => {
       // Update progress
       console.log('Progress', p)
     })

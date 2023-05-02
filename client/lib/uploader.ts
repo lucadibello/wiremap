@@ -1,5 +1,6 @@
 export function uploadFile(
   url: string,
+  accessToken: string,
   file: File,
   onProgress?: (_ev: ProgressEvent<EventTarget>) => void
 ): Promise<XMLHttpRequest> {
@@ -12,8 +13,10 @@ export function uploadFile(
     const xhr = new XMLHttpRequest()
 
     // Set CORS
-    xhr.withCredentials = true
     xhr.open('POST', url)
+
+    // Set headers
+    xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`)
 
     // After upload
     xhr.onload = e => resolve(e.currentTarget)

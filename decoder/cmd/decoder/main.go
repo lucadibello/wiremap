@@ -1,10 +1,12 @@
 package main
 
 import (
+	"github.com/lucadibello/Wiremap/decoder/internal/chi/middlewares"
 	"github.com/lucadibello/Wiremap/decoder/internal/config"
 	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
 	"github.com/lucadibello/Wiremap/decoder/internal/graph/resolvers"
 	"github.com/lucadibello/Wiremap/decoder/internal/grpcclient"
+	"github.com/lucadibello/Wiremap/decoder/internal/keycloak"
 	"github.com/lucadibello/Wiremap/decoder/internal/logger"
 	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
 	"github.com/lucadibello/Wiremap/decoder/internal/routes"
@@ -38,6 +40,14 @@ func main() {
 	// Create logger
 	logger := logger.New(config)
 	logger.Println("Starting application...")
+
+	// Create keycloak client
+	logger.Println("Creating Keycloak client...")
+	kc, err := keycloak.NewKeycloak(&config)
+	if err != nil {
+		logger.Fatal(err)
+	}
+	logger.Println("Successfully created Keycloak client")
 
 	// Create elastic client + elastic basic indices (if they don't exist)
 	logger.Println("Creating ElasticSearch client...")
@@ -82,8 +92,8 @@ func main() {
 
 	// Create CORS
 	cors := cors.New(cors.Options{
-		AllowedOrigins:   config.Webserver.Upload.Cors.Origins,
-		AllowedMethods:   config.Webserver.Upload.Cors.Methods,
+		AllowedOrigins:   config.Webserver.Cors.Origins,
+		AllowedMethods:   config.Webserver.Cors.Methods,
 		AllowedHeaders:   []string{"Content-Type", "Authorization"},
 		AllowCredentials: true,
 		MaxAge:           300,
@@ -94,17 +104,15 @@ func main() {
 	// Create httprouter
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
-	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
-	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
+	r.Use(middleware.RequestID)
 	r.Use(cors.Handler)
+	r.Use(middlewares.KeycloakAuthenticator(kc))
 
 	// Enable playground if enabled in config
 	if config.Webserver.GraphqlPlaygroundEnabled {
 		// Print warning to remember to disable playground in production
 		logger.Println("WARNING: Playground is enabled. Disable it in production!")
-		// router.GET("/", routes.Playground)
 		r.HandleFunc("/", routes.Playground)
 	} else {
 		// Print notice to inform that playground is disabled

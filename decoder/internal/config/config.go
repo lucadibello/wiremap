@@ -42,15 +42,15 @@ type Config struct {
 		GraphqlPlaygroundEnabled bool   `yaml:"graphqlPlaygroundEnabled"` // Enable GraphQL playground
 		Host                     string `yaml:"host"`                     // Host to listen on
 		Port                     int    `yaml:"port"`                     // Port to listen on
-		Upload                   struct {
+		Cors                     struct {
+			Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
+			Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
+			MaxAge  string   `yaml:"maxAge"`  // Maximum age of the request duration (e.g. "10s")
+		}
+		Upload struct {
 			UploadUrlFormat     string   `yaml:"uploadUrlFormat"`     // Base URL format for file uploading that specifies the challenge token (e.g. "http://localhost:8080/upload/%s")
 			MaxUploadSize       int64    `yaml:"maxUploadSize"`       // Maximum upload size in bytes (e.g. 1000000000)
 			SupportedExtensions []string `yaml:"supportedExtensions"` // Supported file extensions (e.g. ["zip", "rar", "7z"])
-			Cors                struct {
-				Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
-				Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
-				MaxAge  string   `yaml:"maxAge"`  // Maximum age of the request duration (e.g. "10s")
-			}
 		}
 	}
 	Scanner struct {
@@ -79,6 +79,10 @@ type Config struct {
 				CaFilePath string `yaml:"caFilePath"` // Path to the CA file
 			}
 		}
+	}
+	Keycloak struct {
+		Url   string `yaml:"url"`   // URL of the Keycloak instance (e.g. "http://localhost:8080")
+		Realm string `yaml:"realm"` // Realm of the Keycloak instance (e.g. "master")
 	}
 }
 
