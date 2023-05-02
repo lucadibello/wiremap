@@ -161,7 +161,7 @@ func Upload(mongoDriver *mongo.MongoDriver, config *config.Config, logger *log.L
 		// Look for challenge token in database
 		// If it exists, delete it and continue
 		// If it doesn't exist, return 401
-		status, err = mongoDriver.VerifyChallengeToken(token, sessionKc.Email)
+		status, err = mongoDriver.VerifyChallengeToken(token, sessionKc.UserId)
 		if err != nil {
 			// Unexpected error
 			logger.Println("[UPLOAD] Unexpected error while verifying challenge token", err)
