@@ -10,6 +10,22 @@ service Recorder {
 
   // Add a new host to the given scan.
   rpc RecordHost (CreateHostRequest) returns (CreateHostResponse) {}
+
+  // Check if user has access to the given scan.
+  rpc CheckScanAccess (CheckScanAccessRequest) returns (CheckScanAccessResponse) {}
+}
+
+message CheckScanAccessRequest {
+  // The ID of the scan to check.
+  int64 scan_id = 1;
+
+  // The ID of the user to check.
+  string user_id = 2;
+}
+
+message CheckScanAccessResponse {
+  // True if the user has access to the scan.
+  bool has_access = 1;
 }
 
 message CreateScanRequest {
@@ -24,6 +40,9 @@ message CreateScanRequest {
 
   // File size of the scan.
   int64 file_size = 4;
+
+  // User ID (owner of the scan).
+  string user_id = 5;
 }
 
 message CreateScanResponse {
