@@ -21,15 +21,26 @@ const httpLink = new HttpLink({
 })
 
 const authMiddleware = setContext(async (_operation, { headers }) => {
-  const response: Session = await fetch('/api/auth/session').then(res =>
-    res.json()
-  )
+  const response: Session = await fetch('/api/auth/session')
+    .then(res => res.json())
+    .catch(err => {
+      console.error('Error while fetching session: ', err)
+      return null
+    })
 
-  return {
-    headers: {
-      ...headers,
-      authorization: `Bearer ${response.user.accessToken}`,
-    },
+  if (!response || !response.user || !response.accessToken) {
+    return {
+      headers: {
+        ...headers,
+      },
+    }
+  } else {
+    return {
+      headers: {
+        ...headers,
+        authorization: `Bearer ${response.accessToken}`,
+      },
+    }
   }
 })
 
