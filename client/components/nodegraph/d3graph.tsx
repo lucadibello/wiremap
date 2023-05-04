@@ -13,6 +13,7 @@ import {
   useDisclosure,
   useColorMode,
   Button,
+  Link,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -26,6 +27,7 @@ import 'vis-network/styles/vis-network.css'
 import { Host } from '@/service/host/service'
 import { NetworkGraphNode } from '@/service/networkgraph/service'
 import { getPacketsByHost } from '@/service/host/host-service'
+import NextLink from 'next/link'
 
 interface BaseNode {
   id: string
@@ -530,6 +532,11 @@ const StarGraph: React.FC<StarGraphProps> = ({
         onClick={toggleClustering}
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
+      </Button>
+      <Button colorScheme="teal" variant="outline">
+        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
+          <Link>Table Hosts</Link>
+        </NextLink>
       </Button>
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
