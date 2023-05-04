@@ -30,7 +30,7 @@ const hostsmap: NextPageWithLayout = () => {
       for (const host of hosts) {
         try {
           const response = await fetch(
-            `https://geolocation-db.com/json/62d8d690-e7b8-11ed-8c81-cbb990727ab5/${host}`
+            `https://geolocation-db.com/json/62d8d690-e7b8-11ed-8c81-cbb990727ab5/${host.ip}`
           )
           const data = await response.json()
           const coordinates = [data.longitude, data.latitude]
