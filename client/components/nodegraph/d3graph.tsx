@@ -533,11 +533,22 @@ const StarGraph: React.FC<StarGraphProps> = ({
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
+
       <Button colorScheme="teal" variant="outline">
         <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
           <Link>Table Hosts</Link>
         </NextLink>
       </Button>
+
+      <Button colorScheme="teal" variant="outline">
+        <NextLink
+          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
+          passHref
+        >
+          <Link>Hosts Map</Link>
+        </NextLink>
+      </Button>
+
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
         host={hoveredHost}
