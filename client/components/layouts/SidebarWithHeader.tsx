@@ -30,14 +30,11 @@ import {
   FiBell,
   FiChevronDown,
   FiRadio,
-  FiInfo,
   FiActivity,
-  FiAlertTriangle,
   FiMessageCircle,
   FiHelpCircle,
 } from 'react-icons/fi'
 import { IconType } from 'react-icons'
-import Footer from './Footer'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
 import { signOut, signIn } from 'next-auth/react'
@@ -52,7 +49,6 @@ const linkItems: Array<LinkItemProps> = [
   { name: 'Homepage', href: '/homepage', icon: FiHome },
   { name: 'Scans', href: '/scans', icon: FiRadio },
   { name: 'Network Health', href: '/health', icon: FiActivity },
-  { name: 'Alerts', href: '/alerts', icon: FiAlertTriangle },
   { name: 'Reporting', href: '/reporting', icon: FiMessageCircle },
   { name: 'Help', href: '/help', icon: FiHelpCircle },
 ]
@@ -115,9 +111,7 @@ export default function SidebarWithHeader({
         bg={useColorModeValue('gray.100', 'gray.900')}
         zIndex={1}
         paddingLeft={{ base: 0, md: 60 }}
-      >
-        <Footer />
-      </Box>
+      ></Box>
     </Box>
   )
 }

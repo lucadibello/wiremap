@@ -1,9 +1,8 @@
-import SidebarWithHeader from "./SidebarWithHeader";
+import SidebarWithHeader from './SidebarWithHeader'
 
 interface LayoutProps {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
-
 
 const Layout = ({ children }: LayoutProps) => {
   return (
