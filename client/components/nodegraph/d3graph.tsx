@@ -14,6 +14,8 @@ import {
   useColorMode,
   Button,
   Link,
+  Flex,
+  Spacer,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -534,20 +536,31 @@ const StarGraph: React.FC<StarGraphProps> = ({
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
 
-      <Button colorScheme="teal" variant="outline">
-        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
-          <Link>Table Hosts</Link>
-        </NextLink>
-      </Button>
+      <Flex position="absolute" top={2} right={2} zIndex={2}>
+        <Box marginRight="4">
+          <Button colorScheme="teal" variant="outline">
+            <NextLink
+              href={`/hosts?hosts=${JSON.stringify(scanHosts)}`}
+              passHref
+            >
+              <Link>Table Hosts</Link>
+            </NextLink>
+          </Button>
+        </Box>
 
-      <Button colorScheme="teal" variant="outline">
-        <NextLink
-          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
-          passHref
-        >
-          <Link>Hosts Map</Link>
-        </NextLink>
-      </Button>
+        <Spacer />
+
+        <Box>
+          <Button colorScheme="teal" variant="outline">
+            <NextLink
+              href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
+              passHref
+            >
+              <Link>Hosts Map</Link>
+            </NextLink>
+          </Button>
+        </Box>
+      </Flex>
 
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
