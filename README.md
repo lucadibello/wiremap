@@ -22,7 +22,8 @@
 	- [4.1. Client authentication flow](#41-client-authentication-flow)
 	- [4.2. Client file upload through the API Gateway](#42-client-file-upload-through-the-api-gateway)
 	- [4.3. PCAP file decoding, scanning and indexing](#43-pcap-file-decoding-scanning-and-indexing)
-- [5. Additional tools](#5-additional-tools)
+- [5. Directory structure](#5-directory-structure)
+- [6. Additional tools](#6-additional-tools)
 
 ## 1. System architecture
 
@@ -314,6 +315,21 @@ Once the decoding process is complete, a network graph is generated and saved in
 
 ![PCAP file decoding, scanning and indexing](./doc/diagrams/scan-flow.png)
 
-## 5. Additional tools
+## 5. Directory structure
+
+The following diagram shows the directory structure of the project:
+
+```bash
+.
+├── client # Client web application (Next.js + Typescript + ChakraUI)
+├── decoder # Decoder microservice (Golang + gRPC + GraphQL)
+├── recorder # Recorder microservice (Golang + gRPC + gRPC)
+├── router # API Gateway (Apollo Federation 2.0 + Apollo Router)
+├── keycloak # Keycloak (Identity and Access Management)
+├── grpc # gRPC proto files and Go code generation
+└── doc # Documentation (diagrams, etc.)
+```
+
+## 6. Additional tools
 
 - [**Snyk**](https://snyk.io/) - Snyk is a developer-first platform that helps developers use open source code and stay secure. Snyk’s CLI and CI/CD plugins identify vulnerabilities and license issues in open source dependencies, helping developers fix them early in the development process.
