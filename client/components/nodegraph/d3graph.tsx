@@ -543,7 +543,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
               href={`/hosts?hosts=${JSON.stringify(scanHosts)}`}
               passHref
             >
-              <Link>Table Hosts</Link>
+              <Link>Hosts Table</Link>
             </NextLink>
           </Button>
         </Box>

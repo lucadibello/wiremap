@@ -244,8 +244,7 @@ const ScanCard = ({ scan, onView }: { scan: Scan; onView: () => void }) => (
         <strong>File Size:</strong> {scan.fileSize} bytes
       </Text>
       <Text>
-        {' '}
-        <strong>File Size:</strong> Total Hosts: {scan.totalHosts}
+        <strong>Total Hosts:</strong> Total Hosts: {scan.totalHosts}
       </Text>
       <Text>
         <strong>Total Packets:</strong> {scan.totalPackets}
