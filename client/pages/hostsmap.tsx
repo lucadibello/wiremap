@@ -11,7 +11,7 @@ import {
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
 import ip from 'ip'
-import { ChakraProvider, CircularProgress, Box, Text } from '@chakra-ui/react'
+import { CircularProgress, Box, Text } from '@chakra-ui/react'
 
 const geoUrl = './features.json'
 

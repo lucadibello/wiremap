@@ -15,7 +15,6 @@ import {
   Button,
   Link,
   Flex,
-  Spacer,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -420,26 +419,6 @@ const StarGraph: React.FC<StarGraphProps> = ({
           },
         },
       },
-      cluster: {
-        allowSingleNodeCluster: true,
-        joinCondition: function (nodeOptions: { group: any }) {
-          return nodeOptions.group
-        },
-        clusterNodeProperties: {
-          borderWidth: 3,
-          shape: 'icon',
-          icon: {
-            face: 'FontAwesome',
-            code: '\uf109',
-            size: 50,
-          },
-          font: {
-            size: 18,
-            color: textColor,
-            face: 'FontAwesome',
-          },
-        },
-      },
       physics: {
         enabled: physicsEnabled, // Enable physics to allow clustering
         solver: 'forceAtlas2Based',
@@ -535,31 +514,46 @@ const StarGraph: React.FC<StarGraphProps> = ({
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
-
       <Flex position="absolute" top={2} right={2} zIndex={2}>
-        <Box marginRight="4">
-          <Button colorScheme="teal" variant="outline">
-            <NextLink
-              href={`/hosts?hosts=${JSON.stringify(scanHosts)}`}
-              passHref
-            >
-              <Link>Hosts Table</Link>
-            </NextLink>
-          </Button>
-        </Box>
-
-        <Spacer />
-
-        <Box>
-          <Button colorScheme="teal" variant="outline">
-            <NextLink
-              href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
-              passHref
-            >
-              <Link>Hosts Map</Link>
-            </NextLink>
-          </Button>
-        </Box>
+        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
+          <Link
+            as="button"
+            colorScheme="teal"
+            size="sm"
+            textDecoration="none"
+            p={2}
+            borderWidth={1}
+            borderRadius="md"
+            borderColor="teal.500"
+            _hover={{
+              backgroundColor: 'teal.500',
+              color: 'white',
+            }}
+          >
+            Hosts Table
+          </Link>
+        </NextLink>
+        <NextLink
+          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
+          passHref
+        >
+          <Link
+            as="button"
+            colorScheme="teal"
+            size="sm"
+            textDecoration="none"
+            p={2}
+            borderWidth={1}
+            borderRadius="md"
+            borderColor="teal.500"
+            _hover={{
+              backgroundColor: 'teal.500',
+              color: 'white',
+            }}
+          >
+            Hosts Map
+          </Link>
+        </NextLink>
       </Flex>
 
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
