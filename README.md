@@ -19,9 +19,12 @@
 	- [3.1. Prerequisites](#31-prerequisites)
 	- [3.2. Running the project for development](#32-running-the-project-for-development)
 - [4. Wiremap inner workings](#4-wiremap-inner-workings)
-	- [4.1. Client authentication flow](#41-client-authentication-flow)
-	- [4.2. Client file upload through the API Gateway](#42-client-file-upload-through-the-api-gateway)
-	- [4.3. PCAP file decoding, scanning and indexing](#43-pcap-file-decoding-scanning-and-indexing)
+	- [4.1. GraphQL federation diagram](#41-graphql-federation-diagram)
+		- [4.1.1. `decoder` GraphQL diagram](#411-decoder-graphql-diagram)
+		- [4.1.2. `recorder` GraphQL diagram](#412-recorder-graphql-diagram)
+	- [4.2. Client authentication flow](#42-client-authentication-flow)
+	- [4.3. Client file upload through the API Gateway](#43-client-file-upload-through-the-api-gateway)
+	- [4.4. PCAP file decoding, scanning and indexing](#44-pcap-file-decoding-scanning-and-indexing)
 - [5. Directory structure](#5-directory-structure)
 - [6. Additional tools](#6-additional-tools)
 
@@ -281,7 +284,27 @@ yarn install && yarn dev
 
 In this section, we will describe the inner workings of *Wiremap*. We will start by describing how we integrated Keycloak with the client and microservices. Then, we will describe how we implemented the file upload process and, at last, will be described how a file scan is performed in *Wiremap*.
 
-### 4.1. Client authentication flow
+### 4.1. GraphQL federation diagram
+
+This diagram shows the resulting GraphQL schema after the federation process:
+
+![GraphQL federation diagram](./doc/diagrams/graphql-federation.png)
+
+As we can see, the `decoder` and `recorder` services are federated to the `router` service. The `router` service is the only service exposed to the client. The `router` service is responsible for routing the requests to the correct service.
+
+#### 4.1.1. `decoder` GraphQL diagram
+
+This diagram shows the GraphQL schema of the `decoder` service:
+
+![Decoder GraphQL diagram](./doc/diagrams/graphql-decoder.png)
+
+#### 4.1.2. `recorder` GraphQL diagram
+
+This diagram shows the GraphQL schema of the `recorder` service:
+
+![Recorder GraphQL diagram](./doc/diagrams/graphql-recorder.png)
+
+### 4.2. Client authentication flow
 
 In *Wiremap*, the clients authenticates using [OpenID Connect](https://openid.net/connect/) protocol against `wiremap` realm in Keycloak.
 
@@ -289,7 +312,7 @@ In the following diagram, we can see the authentication flow of a client interac
 
 ![Authentication flow](./doc/diagrams/authentication-flow.png)
 
-### 4.2. Client file upload through the API Gateway
+### 4.3. Client file upload through the API Gateway
 
 To optimize file uploading in the decoder service, we use a two-step process inspired by Google and Amazon APIs. When a user wants to upload a file, they first send a request to the API Gateway with the file metadata. The API Gateway then returns a signed URL, which the user can use to upload the file directly to the decoder service. This approach has two main advantages:
 
@@ -303,7 +326,7 @@ The following diagram shows the two-step process for uploading a file:
 
 > Apollo published a [blog post](https://www.apollographql.com/blog/backend/file-uploads/file-upload-best-practices/) about the best practices for file uploading in GraphQL-based services.
 
-### 4.3. PCAP file decoding, scanning and indexing
+### 4.4. PCAP file decoding, scanning and indexing
 
 The following diagram provides an overview of the decoding, scanning, and indexing process of a PCAP file. Once the client uploads the file, it sends a `startScan` mutation to the decoder service, specifying the file ID that the user wants to scan. The router then dispatches this request to the decoder service, which begins the decoding process.
 
