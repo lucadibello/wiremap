@@ -66,7 +66,6 @@
 - [3. Environment variables](#3-environment-variables)
   - [3.1. `MONGO_USERNAME` (required)](#31-mongo_username-required)
   - [3.2. `MONGO_PASSWORD` (required)](#32-mongo_password-required)
-- [4. Directory structure](#4-directory-structure)
 
 ## 1. Default config file
 
@@ -426,40 +425,3 @@ The username of the MongoDB database. The username is used by `docker-compose` t
 ### 3.2. `MONGO_PASSWORD` (required)
 
 The password of the MongoDB database. The password is used by `docker-compose` to start the MongoDB database.
-
-## 4. Directory structure
-
-The directory structure of the decoder is as follows:
-
-```bash
-.
-└── decoder/
-    ├── cmd/ 
-    │   └── decoder # The main package of the decoder.
-    ├── configs/
-    │   ├── assets # README assets.
-    │   └── elastic/
-    │       └── indices # Directory containing the Elasticsearch index mappings.
-    └── internal/
-        ├── chi/ # Chi Router utilities. 
-        │   └── middlewares # Custom Chi Router middlewares.
-        ├── config # Package used to load the configuration.
-        ├── converter # Package used for easy conversion between types.
-        ├── elastic/ # ElasticSearch utilities.
-        │   └── extensions # Extensions to the official Go client package.
-        ├── graph/ # GraphQL utilities.
-        │   ├── generated # gqpgen generated files.
-        │   ├── pagination # pagination utilities.
-        │   ├── resolvers # GraphQL resolvers.
-        │   └── schemas # GraphQL schemas.
-        ├── grpcclient # gRPC client.
-        ├── keycloak # Keycloak authentication/authorization
-        ├── logger # Custom logger.
-        ├── mongo # Custom MongoDB client.
-        ├── multipart # Multipart file upload utilities.
-        ├── pcap/ # PCAP decoding utilities.
-        │   └── mapper # Build network map from PCAP.
-        ├── routes # Chi routes.
-        ├── signer # Upload URL signer.
-        └── splashscreen # Splashscreen utilities.
-```

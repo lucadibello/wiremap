@@ -6,6 +6,7 @@ A GoLang + GraphQL API microservice for recording scans + related hosts into Pos
 
 - [1.1. Tech stack](#11-tech-stack)
 - [1.2. Configuration](#12-configuration)
+- [1.4. Directory structure](#14-directory-structure)
 
 ## 1.1. Tech stack
 
@@ -27,3 +28,10 @@ cp config.yaml.example config.yaml
 ```
 
 To learn more about the configuration of `Recorder` microservice, please read the configuration manual [here](./configs/README.md).
+
+## 1.4. Directory structure
+
+The directory structure of the `recorder` microservice is as follows:
+
+```bash
+```
