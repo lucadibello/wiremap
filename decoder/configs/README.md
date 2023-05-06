@@ -458,7 +458,7 @@ The directory structure of the decoder is as follows:
         ├── mongo # Custom MongoDB client.
         ├── multipart # Multipart file upload utilities.
         ├── pcap/ # PCAP decoding utilities.
-        │   └── mapper # Network mapper.
+        │   └── mapper # Build network map from PCAP.
         ├── routes # Chi routes.
         ├── signer # Upload URL signer.
         └── splashscreen # Splashscreen utilities.
