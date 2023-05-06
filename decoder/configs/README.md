@@ -351,7 +351,7 @@ The time after which the JWT expires. This is the time that the JWT is valid for
 
 #### 2.7.3. `certificates`
 
-Configuration for the certificates used to sign the JWT. 
+Configuration for the certificates used to sign the JWT.
 
 ##### 2.7.3.1. `privateKeyPath`
 
@@ -448,18 +448,18 @@ The directory structure of the decoder is as follows:
         ├── elastic/ # ElasticSearch utilities.
         │   └── extensions # Extensions to the official Go client package.
         ├── graph/ # GraphQL utilities.
-        │   ├── generated
-        │   ├── pagination
-        │   ├── resolvers
-        │   └── schemas
-        ├── grpcclient
-        ├── keycloak
-        ├── logger
-        ├── mongo
-        ├── multipart
-        ├── pcap/
-        │   └── mapper
-        ├── routes
-        ├── signer
-        └── splashscreen
+        │   ├── generated # gqpgen generated files.
+        │   ├── pagination # pagination utilities.
+        │   ├── resolvers # GraphQL resolvers.
+        │   └── schemas # GraphQL schemas.
+        ├── grpcclient # gRPC client.
+        ├── keycloak # Keycloak authentication/authorization
+        ├── logger # Custom logger.
+        ├── mongo # Custom MongoDB client.
+        ├── multipart # Multipart file upload utilities.
+        ├── pcap/ # PCAP decoding utilities.
+        │   └── mapper # Network mapper.
+        ├── routes # Chi routes.
+        ├── signer # Upload URL signer.
+        └── splashscreen # Splashscreen utilities.
 ```
