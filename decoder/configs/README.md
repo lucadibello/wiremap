@@ -64,6 +64,8 @@
     - [2.9.1. `host`](#291-host)
     - [2.9.2. `realm`](#292-realm)
 - [3. Environment variables](#3-environment-variables)
+  - [3.1. `MONGO_USERNAME` (required)](#31-mongo_username-required)
+  - [3.2. `MONGO_PASSWORD` (required)](#32-mongo_password-required)
 
 ## 1. Default config file
 
@@ -407,3 +409,19 @@ The host of the Keycloak server.
 The realm of the Keycloak server. The realm is a logical group of users, credentials, applications, and registered devices. Learn more about it [here](https://www.keycloak.org/docs/latest/server_admin/index.html#_realms_and_users).
 
 ## 3. Environment variables
+
+All the needed environment variables are specified via `.env` file. The `.env` file is a text file that contains the environment variables. The `.env` file is located in the root directory of the decoder.
+
+To get started quickly, you can copy the `.env.example` file to `.env` and change the values of the environment variables in the `.env` file.
+
+```bash
+cp .env.example .env
+```
+
+### 3.1. `MONGO_USERNAME` (required)
+
+The username of the MongoDB database. The username is used by `docker-compose` to start the MongoDB database.
+
+### 3.2. `MONGO_PASSWORD` (required)
+
+The password of the MongoDB database. The password is used by `docker-compose` to start the MongoDB database.

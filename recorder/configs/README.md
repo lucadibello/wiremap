@@ -33,6 +33,9 @@
   - [2.5. `keycloak`](#25-keycloak)
     - [2.5.1. `url`](#251-url)
     - [2.5.2. `realm`](#252-realm)
+- [3. Environment variables](#3-environment-variables)
+  - [3.1. `POSTGRES_USERNAME` (required)](#31-postgres_username-required)
+  - [3.2. `POSTGRES_PASSWORD` (required)](#32-postgres_password-required)
 
 ## 1. Default config file
 
@@ -196,3 +199,21 @@ The URL of the Keycloak server. For example, `http://localhost:8080`.
 #### 2.5.2. `realm`
 
 The name of the Keycloak realm. For example, `wiremap`. The recorder will only allow users from this realm to interact with the GraphQL API.
+
+## 3. Environment variables
+
+All the needed environment variables are specified via `.env` file. The `.env` file is a text file that contains the environment variables. The `.env` file is located in the root directory of the decoder.
+
+To get started quickly, you can copy the `.env.example` file to `.env` and change the values of the environment variables in the `.env` file.
+
+```bash
+cp .env.example .env
+```
+
+### 3.1. `POSTGRES_USERNAME` (required)
+
+The username of the Postgres database. The username is used by `docker-compose` to start the Postgres database.
+
+### 3.2. `POSTGRES_PASSWORD` (required)
+
+The password of the Postgres database. The password is used by `docker-compose` to start the Postgres database.
