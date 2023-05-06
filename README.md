@@ -26,8 +26,8 @@
 
 The backend has a microservice architecture, with two services:
 
-1. `decoder`, view the [README](./services/decoder/README.md)
-2. `recorder`, view the [README](./services/recorder/README.md)
+1. `decoder`, view the [README](./decoder/README.md)
+2. `recorder`, view the [README](./recorder/README.md)
 
 Our project is a set of services that are written entirely in [Go](https://golang.org/). The communication between clients and services is done through a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway, which provides a single API endpoint for all clients. This approach simplifies the communication between clients and services and makes it easier to scale the system horizontally as needed.
 
