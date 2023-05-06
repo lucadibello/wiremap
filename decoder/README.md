@@ -33,10 +33,10 @@ The directory structure of the `decoder` microservice is as follows:
 
 ```bash
 .
-└── decoder/
+└── decoder/ # Decoder microservice.
     ├── cmd/ 
-    │   └── decoder # The main package of the decoder.
-    ├── configs/
+    │   └── decoder # Decoder microservice entrypoint.
+    ├── configs/ # Configuration files.
     │   ├── assets # README assets.
     │   └── elastic/
     │       └── indices # Directory containing the Elasticsearch index mappings.
@@ -49,7 +49,7 @@ The directory structure of the `decoder` microservice is as follows:
         │   └── extensions # Extensions to the official Go client package.
         ├── graph/ # GraphQL utilities.
         │   ├── generated # gqpgen generated files.
-        │   ├── pagination # pagination utilities.
+        │   ├── pagination # GraphQL pagination utilities (following relay.dev standard).
         │   ├── resolvers # GraphQL resolvers.
         │   └── schemas # GraphQL schemas.
         ├── grpcclient # gRPC client.
@@ -59,7 +59,7 @@ The directory structure of the `decoder` microservice is as follows:
         ├── multipart # Multipart file upload utilities.
         ├── pcap/ # PCAP decoding utilities.
         │   └── mapper # Build network map from PCAP.
-        ├── routes # Chi routes.
+        ├── routes # Chi HTTP routes.
         ├── signer # Upload URL signer.
         └── splashscreen # Splashscreen utilities.
 ```
