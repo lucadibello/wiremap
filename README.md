@@ -1,19 +1,42 @@
-# Wiremap
+# Wiremap <!-- omit in toc -->
 
 <p align="center">
 	<img alt="Wiremap logo" src="./doc/assets/images/logo.png" />
 </p>
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 
-## System architecture
+## Table of Contents <!-- omit in toc -->
+
+- [1. System architecture](#1-system-architecture)
+- [2. Tech stack](#2-tech-stack)
+	- [2.1. Frontend](#21-frontend)
+	- [2.2. Backend](#22-backend)
+		- [2.2.1. Decoder Microservice](#221-decoder-microservice)
+		- [2.2.2. Recorder microservice](#222-recorder-microservice)
+		- [2.2.3. API gateway](#223-api-gateway)
+		- [2.2.4. Keycloak](#224-keycloak)
+- [3. Getting started](#3-getting-started)
+	- [3.1. Prerequisites](#31-prerequisites)
+	- [3.2. Running the project for development](#32-running-the-project-for-development)
+- [4. Wiremap inner workings](#4-wiremap-inner-workings)
+	- [4.1. Client authentication flow](#41-client-authentication-flow)
+	- [4.2. Client file upload through the API Gateway](#42-client-file-upload-through-the-api-gateway)
+	- [4.3. PCAP file decoding, scanning and indexing](#43-pcap-file-decoding-scanning-and-indexing)
+- [5. Additional tools](#5-additional-tools)
+
+## 1. System architecture
 
 <p align="center">
 	<img alt="Wiremap system architecture" src="./doc/diagrams/system-architecture.png" />
 </p>
 
-## Tech stack
+## 2. Tech stack
 
-### Frontend
+The project is divided into two parts: the frontend and the backend. The frontend is a [Next.js](https://nextjs.org/) application written in [TypeScript](https://www.typescriptlang.org/) and the backend is a set of microservices written in [Go](https://golang.org/). The communication between the frontend and the backend is done through a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway, which provides a single API endpoint for all clients. This approach simplifies the communication between clients and services and makes it easier to scale the system horizontally as needed. The authentication is done through [Keycloak](https://www.keycloak.org/), an open-source identity and access management solution.
+
+### 2.1. Frontend
+
+In the frontend, we use [React](https://reactjs.org/) with [TypeScript](https://www.typescriptlang.org/) and [Chakra UI](https://chakra-ui.com/) to build a modern and responsive user interface. The communication with the backend is done through [Apollo Client](https://www.apollographql.com/docs/react/), which provides a simple and powerful way to query the data. To cache the data, we use [Stale While Revalidate](https://swr.vercel.app/), which provides a great user experience by showing the cached data while fetching the latest data from the server.
 
 - [React](https://reactjs.org/)
 - [TypeScript](https://www.typescriptlang.org/)
@@ -22,7 +45,7 @@
 - [Apollo Client](https://www.apollographql.com/docs/react/)
 - [Stale While Revalidate](https://swr.vercel.app/)
 
-### Backend
+### 2.2. Backend
 
 The backend has a microservice architecture, with two services:
 
@@ -39,7 +62,7 @@ By using these technologies, we have created a scalable, secure and maintainable
 
 In addition, all the GraphQL queries follows [relay.dev Cursor Connections Specification](https://relay.dev/graphql/connections.htm) to provide a standardized way to paginate through the data.
 
-#### Decoder Microservice
+#### 2.2.1. Decoder Microservice
 
 Decodes PCAP files and stores the extracted packets into ElasticSearch. It also provides a GraphQL API to query the data.
 
@@ -49,8 +72,9 @@ Tech stack:
 - [ElasticSearch](https://www.elastic.co/) + [Kibana](https://www.elastic.co/kibana)
 - [gqlgen](https://gqlgen.com/)
 - [gopacket](https://github.com/google/gopacket)
+- [gRPC](https://grpc.io/)
 
-#### Recorder microservice
+#### 2.2.2. Recorder microservice
 
 Keeps track of the scanned PCAP files and the hosts that were found during the scan. It also provides a GraphQL API to query the data.
   
@@ -60,12 +84,13 @@ Tech stack:
 - [PostgreSQL](https://www.postgresql.org/)
 - [gqlgen](https://gqlgen.com/)
 - [Ent](https://entgo.io/)
+- [gRPC](https://grpc.io/)
 
-#### API gateway
+#### 2.2.3. API gateway
 
 The API gateway is a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway that provides a single API endpoint for all the clients. The router is self-hosted using [Apollo Router](https://www.apollographql.com/docs/router/) which provides a precompiled Rust binary that runs as a standalone server. It includes a built-in [OpenTelemetry](https://opentelemetry.io/) collector that can be used to collect metrics and traces from the services and also [Apollo Studio Explorer](https://www.apollographql.com/docs/studio/explorer/) which provides a web interface to explore and query the supergraph.
 
-#### Keycloak
+#### 2.2.4. Keycloak
 
 While traditional JWT tokens can provide a simple and lightweight way to handle user authentication and authorization, they can be difficult to manage and secure at scale. Keycloak provides a centralized and scalable solution that simplifies user management and enables fine-grained access control across our services (see [Keycloak documentation](https://www.keycloak.org/documentation.html)).
 
@@ -75,9 +100,9 @@ Another advantage of Keycloak is that it supports OAuth 2.0 and OpenID Connect p
 
 In summary, Keycloak provides a comprehensive and secure solution for user authentication and authorization, with features like centralized user management, fine-grained access control, and support for modern authentication protocols. These features make it easier to implement secure and scalable authentication in our services, which is why we chose to use Keycloak in our project.
 
-## Getting started
+## 3. Getting started
 
-### Prerequisites
+### 3.1. Prerequisites
 
 The following tools are required to run the project:
 
@@ -89,7 +114,7 @@ The following tools are required to run the project:
 - **npm** version 7.24.0 or later (see [installation instructions](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)) or **yarn** version 1.22.0 or later (see [installation instructions](https://yarnpkg.com/getting-started/install))
 - **make** version 3.81 or later (see [installation instructions](https://www.gnu.org/software/make/))
 
-### Running the project for development
+### 3.2. Running the project for development
 
 To run the project, follow these steps:
 
@@ -251,11 +276,11 @@ cd router && make build && make dev && cd ..
 yarn install && yarn dev
 ```
 
-## Wiremap inner workings
+## 4. Wiremap inner workings
 
 In this section, we will describe the inner workings of *Wiremap*. We will start by describing how we integrated Keycloak with the client and microservices. Then, we will describe how we implemented the file upload process and, at last, will be described how a file scan is performed in *Wiremap*.
 
-### Client authentication flow
+### 4.1. Client authentication flow
 
 In *Wiremap*, the clients authenticates using [OpenID Connect](https://openid.net/connect/) protocol against `wiremap` realm in Keycloak.
 
@@ -263,7 +288,7 @@ In the following diagram, we can see the authentication flow of a client interac
 
 ![Authentication flow](./doc/diagrams/authentication-flow.png)
 
-### Client file upload through the API Gateway
+### 4.2. Client file upload through the API Gateway
 
 To optimize file uploading in the decoder service, we use a two-step process inspired by Google and Amazon APIs. When a user wants to upload a file, they first send a request to the API Gateway with the file metadata. The API Gateway then returns a signed URL, which the user can use to upload the file directly to the decoder service. This approach has two main advantages:
 
@@ -277,12 +302,12 @@ The following diagram shows the two-step process for uploading a file:
 
 > Apollo published a [blog post](https://www.apollographql.com/blog/backend/file-uploads/file-upload-best-practices/) about the best practices for file uploading in GraphQL-based services.
 
-### PCAP file decoding, scanning and indexing
+### 4.3. PCAP file decoding, scanning and indexing
 
 The following diagram shows the decoding, scanning and indexing process of a PCAP file:
 
 ![PCAP file decoding, scanning and indexing](./doc/diagrams/scan-flow.png)
 
-## Additional tools
+## 5. Additional tools
 
 - [**Snyk**](https://snyk.io/) - Snyk is a developer-first platform that helps developers use open source code and stay secure. Snyk’s CLI and CI/CD plugins identify vulnerabilities and license issues in open source dependencies, helping developers fix them early in the development process.
