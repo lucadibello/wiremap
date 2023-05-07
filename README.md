@@ -1,7 +1,7 @@
 # Wiremap <!-- omit in toc -->
 
 <p align="center">
-	<img alt="Wiremap logo" src="./doc/assets/images/logo.png" />
+	<img alt="Wiremap logo" src="./doc/logo/logo.png" />
 </p>
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 

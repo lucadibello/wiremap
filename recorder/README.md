@@ -1,6 +1,6 @@
 # Recorder <!-- omit in toc -->
 
-A GoLang + GraphQL API microservice for recording scans + related hosts into PostgreSQL to later be fetched by the user through another microservice.
+A GoLang + GraphQL + gRPC microservice for recording scans and unique hosts into PostgreSQL to later be fetched by the user through APIs.
 
 ## Table of Contents <!-- omit in toc -->
 
