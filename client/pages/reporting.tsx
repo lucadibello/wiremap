@@ -21,6 +21,7 @@ import {
   Flex,
   useBreakpointValue,
   StackDirection,
+  Container,
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
@@ -47,9 +48,20 @@ const ReportingPage: NextPageWithLayout = () => {
   const [description, setDescription] = useState('')
   const [tag, setTag] = useState('normal')
 
+  const truncate = (text: string) => {
+    return text.length > 30 ? text.substring(0, 30) + '...' : text
+  }
+
   useEffect(() => {
     setNotes(loadNotes())
   }, [])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('notes', JSON.stringify(notes))
+    }
+  }, [notes])
+
   const addNote = () => {
     const newNote = {
       id: Date.now(),
@@ -84,23 +96,18 @@ const ReportingPage: NextPageWithLayout = () => {
   })
 
   return (
-    <Flex
-      height="100vh"
-      width="100%"
-      flexDirection="column"
-      overflowX={{ base: 'hidden', md: 'scroll' }}
-    >
-      <Flex
-        padding="20px"
-        flexDirection="column"
-        overflowY={{ base: 'auto', md: 'visible' }}
-      >
-        <Heading mb="20px">Reporting Page</Heading>
-        <Stack
-          direction={stackDirection}
-          spacing={{ base: '20px', md: '40px' }}
+    <Container maxW="container.xl" py={12}>
+      <Heading mb={6}>Reporting Page</Heading>
+      <Stack direction={stackDirection} spacing={{ base: '20px', md: '40px' }}>
+        <Box
+          width="100%"
+          p={5}
+          borderRadius="lg"
+          boxShadow="sm"
+          bg="gray.100"
+          mb={{ base: '20px', md: '0' }}
         >
-          <VStack width="100%" spacing="20px">
+          <VStack spacing="20px">
             <FormControl id="noteTitle">
               <FormLabel>Title</FormLabel>
               <Input value={title} onChange={e => setTitle(e.target.value)} />
@@ -123,37 +130,51 @@ const ReportingPage: NextPageWithLayout = () => {
             </FormControl>
             <Button onClick={addNote}>Add Note</Button>
           </VStack>
-          <Box overflowX={{ base: 'auto', md: 'initial' }}>
-            <Table variant="simple">
-              <TableCaption>Notes List</TableCaption>
-              <Thead>
-                <Tr>
-                  <Th>Title</Th>
-                  <Th>Date</Th>
-                  <Th>Description</Th>
-                  <Th>Tag</Th>
+        </Box>
+        <Box
+          overflowX={{ base: 'auto', md: 'initial' }}
+          borderWidth={1}
+          borderRadius="lg"
+          p={4}
+          boxShadow="sm"
+          bg="gray.50"
+          flexGrow={1}
+        >
+          <Table variant="simple">
+            <TableCaption>Notes List</TableCaption>
+            <Thead>
+              <Tr>
+                <Th>Title</Th>
+                <Th>Date</Th>
+                <Th>Description</Th>
+                <Th>Tag</Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {notes.map((note: Note) => (
+                <Tr key={note.id}>
+                  <Td>{truncate(note.title)}</Td>
+                  <Td>{note.date}</Td>
+                  <Td>{truncate(note.description)}</Td>
+                  <Td color={getTagColor(note.tag)}>{note.tag}</Td>
                 </Tr>
-              </Thead>
-              <Tbody>
-                {notes.map((note: Note) => (
-                  <Tr key={note.id}>
-                    <Td>{note.title}</Td>
-                    <Td>{note.date}</Td>
-                    <Td>{note.description}</Td>
-                    <Td color={getTagColor(note.tag)}>{note.tag}</Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-            {notes.length === 0 && (
-              <Text fontSize="xl" fontWeight="bold" color="gray.500">
-                No notes yet.
-              </Text>
-            )}
-          </Box>
-        </Stack>
-      </Flex>
-    </Flex>
+              ))}
+            </Tbody>
+          </Table>
+          {notes.length === 0 && (
+            <Text
+              fontSize="xl"
+              fontWeight="bold"
+              color="gray.500"
+              textAlign="center"
+              mt={4}
+            >
+              No notes yet.
+            </Text>
+          )}
+        </Box>
+      </Stack>
+    </Container>
   )
 }
 

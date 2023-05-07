@@ -60,7 +60,7 @@ const HomePage: NextPageWithLayout = () => {
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
-          minHeight={25}
+          minHeight={100}
           maxHeight="100%"
           enable={{
             top: false,
@@ -85,7 +85,7 @@ const HomePage: NextPageWithLayout = () => {
             flex="1"
             textAlign="center"
             fontSize="xl"
-            backgroundColor={useColorModeValue('green.100', 'black')}
+            backgroundColor={useColorModeValue('gray.200', 'black')}
           >
             {networkGraphData && hosts.length > 0 && (
               <StarGraph

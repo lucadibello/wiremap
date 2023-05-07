@@ -15,6 +15,7 @@ import {
   Button,
   Link,
   Flex,
+  useMediaQuery,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -29,6 +30,7 @@ import { Host } from '@/service/host/service'
 import { NetworkGraphNode } from '@/service/networkgraph/service'
 import { getPacketsByHost } from '@/service/host/host-service'
 import NextLink from 'next/link'
+import { css } from '@emotion/react'
 
 interface BaseNode {
   id: string
@@ -309,10 +311,9 @@ const StarGraph: React.FC<StarGraphProps> = ({
   const [hoveredHost, setHoveredHost] = useState<Host | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
-
+  const [isMobile] = useMediaQuery('(max-width: 768px)')
   const [isClustered, setIsClustered] = useState(false)
   const [physicsEnabled, setPhysicsEnabled] = useState(false)
-
   const { colorMode } = useColorMode()
   const textColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
 
@@ -502,7 +503,10 @@ const StarGraph: React.FC<StarGraphProps> = ({
     )
     return hostInfo
   }
-
+  const getButtonStyles = (isMobile: any) => css`
+    padding: ${isMobile ? '4px' : '8px'};
+    font-size: ${isMobile ? '0.75rem' : '1rem'};
+  `
   return (
     <>
       <Button
@@ -510,49 +514,46 @@ const StarGraph: React.FC<StarGraphProps> = ({
         top={2}
         left={2}
         zIndex={2}
+        size={isMobile ? 'xs' : 'md'}
         onClick={toggleClustering}
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
       <Flex position="absolute" top={2} right={2} zIndex={2}>
-        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
-          <Link
-            as="button"
-            colorScheme="teal"
-            size="sm"
-            textDecoration="none"
-            p={2}
-            borderWidth={1}
-            borderRadius="md"
-            borderColor="teal.500"
-            _hover={{
-              backgroundColor: 'teal.500',
-              color: 'white',
-            }}
-          >
-            Hosts Table
-          </Link>
-        </NextLink>
+        <Button
+          as="a"
+          textDecoration="none"
+          p={2}
+          borderWidth={1}
+          borderRadius="md"
+          _hover={{
+            backgroundColor: 'teal.500',
+            color: 'white',
+          }}
+          size={isMobile ? 'xs' : 'md'}
+          href={`/hosts?hosts=${JSON.stringify(scanHosts)}`}
+        >
+          Hosts Table
+        </Button>
+
         <NextLink
           href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
           passHref
         >
-          <Link
-            as="button"
-            colorScheme="teal"
-            size="sm"
+          <Button
+            as="a"
             textDecoration="none"
             p={2}
             borderWidth={1}
             borderRadius="md"
-            borderColor="teal.500"
             _hover={{
               backgroundColor: 'teal.500',
               color: 'white',
             }}
+            size={isMobile ? 'xs' : 'md'}
           >
             Hosts Map
-          </Link>
+          </Button>
         </NextLink>
       </Flex>
 

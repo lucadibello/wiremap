@@ -48,7 +48,6 @@ interface LinkItemProps {
 const linkItems: Array<LinkItemProps> = [
   { name: 'Homepage', href: '/homepage', icon: FiHome },
   { name: 'Scans', href: '/scans', icon: FiRadio },
-  { name: 'Network Health', href: '/health', icon: FiActivity },
   { name: 'Reporting', href: '/reporting', icon: FiMessageCircle },
   { name: 'Help', href: '/help', icon: FiHelpCircle },
 ]
@@ -98,7 +97,7 @@ export default function SidebarWithHeader({
       </Drawer>
       {/* mobilenav */}
       <MobileNav onOpen={onOpen} session={session} status={status} />
-      <Box ml={{ base: 0, md: 60 }} p="4" minH="89vh">
+      <Box ml={{ base: 0, md: 60 }} p="0" minH="89vh">
         {children}
       </Box>
 
