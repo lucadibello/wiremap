@@ -22,6 +22,7 @@ import {
   useBreakpointValue,
   StackDirection,
   Container,
+  useColorMode,
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
@@ -47,6 +48,10 @@ const ReportingPage: NextPageWithLayout = () => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [tag, setTag] = useState('normal')
+  const { colorMode } = useColorMode()
+  const containerBg = colorMode === 'light' ? 'gray.100' : 'gray.800'
+  const tableBg = colorMode === 'light' ? 'gray.50' : 'gray.700'
+  const textColor = colorMode === 'light' ? 'black' : 'white'
 
   const truncate = (text: string) => {
     return text.length > 30 ? text.substring(0, 30) + '...' : text
@@ -97,14 +102,16 @@ const ReportingPage: NextPageWithLayout = () => {
 
   return (
     <Container maxW="container.xl" py={12}>
-      <Heading mb={6}>Reporting Page</Heading>
+      <Heading mb={6} color={textColor}>
+        Reporting Page
+      </Heading>
       <Stack direction={stackDirection} spacing={{ base: '20px', md: '40px' }}>
         <Box
           width="100%"
           p={5}
           borderRadius="lg"
           boxShadow="sm"
-          bg="gray.100"
+          bg={containerBg}
           mb={{ base: '20px', md: '0' }}
         >
           <VStack spacing="20px">
@@ -137,7 +144,7 @@ const ReportingPage: NextPageWithLayout = () => {
           borderRadius="lg"
           p={4}
           boxShadow="sm"
-          bg="gray.50"
+          bg={tableBg}
           flexGrow={1}
         >
           <Table variant="simple">

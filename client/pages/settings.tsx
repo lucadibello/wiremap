@@ -78,19 +78,16 @@ const SettingsPage: NextPageWithLayout = () => {
           Manage your preferences and settings here
         </Text>
         <Divider my={8} />
-          <Stack spacing={4}>
-            <FormControl id="theme">
-              <FormLabel>Theme</FormLabel>
-              <ThemeSwitcher />
-            </FormControl>
-            <FormControl id="notifications">
-              <FormLabel>Notifications</FormLabel>
-              <NotificationsToggle />
-            </FormControl>
-            <Button mt={4} colorScheme="teal" type="submit">
-              Update
-            </Button>
-          </Stack>
+        <Stack spacing={4}>
+          <FormControl id="theme">
+            <FormLabel>Theme</FormLabel>
+            <ThemeSwitcher />
+          </FormControl>
+
+          <Button mt={4} colorScheme="teal" type="submit">
+            Update
+          </Button>
+        </Stack>
       </Container>
     </Box>
   )
