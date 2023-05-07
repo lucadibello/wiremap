@@ -30,7 +30,6 @@ import {
   FiBell,
   FiChevronDown,
   FiRadio,
-  FiActivity,
   FiMessageCircle,
   FiHelpCircle,
 } from 'react-icons/fi'

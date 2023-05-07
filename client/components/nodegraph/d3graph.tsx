@@ -13,7 +13,6 @@ import {
   useDisclosure,
   useColorMode,
   Button,
-  Link,
   Flex,
   useMediaQuery,
 } from '@chakra-ui/react'

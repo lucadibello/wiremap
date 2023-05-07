@@ -18,7 +18,6 @@ import {
   Th,
   Td,
   TableCaption,
-  Flex,
   useBreakpointValue,
   StackDirection,
   Container,
