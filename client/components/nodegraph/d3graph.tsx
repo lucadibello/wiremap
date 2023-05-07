@@ -15,6 +15,7 @@ import {
   Button,
   Flex,
   useMediaQuery,
+  Link,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -513,46 +514,49 @@ const StarGraph: React.FC<StarGraphProps> = ({
         top={2}
         left={2}
         zIndex={2}
-        size={isMobile ? 'xs' : 'md'}
         onClick={toggleClustering}
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
       <Flex position="absolute" top={2} right={2} zIndex={2}>
-        <Button
-          as="a"
-          textDecoration="none"
-          p={2}
-          borderWidth={1}
-          borderRadius="md"
-          _hover={{
-            backgroundColor: 'teal.500',
-            color: 'white',
-          }}
-          size={isMobile ? 'xs' : 'md'}
-          href={`/hosts?hosts=${JSON.stringify(scanHosts)}`}
-        >
-          Hosts Table
-        </Button>
-
-        <NextLink
-          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
-          passHref
-        >
-          <Button
-            as="a"
+        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
+          <Link
+            as="button"
+            colorScheme="teal"
+            size="sm"
             textDecoration="none"
             p={2}
             borderWidth={1}
             borderRadius="md"
+            borderColor="teal.500"
             _hover={{
               backgroundColor: 'teal.500',
               color: 'white',
             }}
-            size={isMobile ? 'xs' : 'md'}
+          >
+            Hosts Table
+          </Link>
+        </NextLink>
+        <NextLink
+          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
+          passHref
+        >
+          <Link
+            as="button"
+            colorScheme="teal"
+            size="sm"
+            textDecoration="none"
+            p={2}
+            borderWidth={1}
+            borderRadius="md"
+            borderColor="teal.500"
+            _hover={{
+              backgroundColor: 'teal.500',
+              color: 'white',
+            }}
           >
             Hosts Map
-          </Button>
+          </Link>
         </NextLink>
       </Flex>
 

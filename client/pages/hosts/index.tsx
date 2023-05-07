@@ -15,7 +15,6 @@ import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
 import { useRouter } from 'next/router'
 import { Host } from '@/service/host/service'
-
 const HostsPage: NextPageWithLayout = () => {
   const displayTable = useBreakpointValue({ base: false, md: true })
 
