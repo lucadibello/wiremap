@@ -1,4 +1,5 @@
-# Config file <!-- omit in toc -->
+# Wiremap - Recorder microservice configuration manual <!-- omit in toc -->
+Written by Luca Di Bello - luca.dibello@student.supsi.ch - 2022/2023 - Version 1.0.0  <!-- omit in toc -->
 
 ## Table of contents <!-- omit in toc -->
 
