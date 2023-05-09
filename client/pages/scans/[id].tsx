@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import styles from 'styles/Homepage.module.css'
 import {
   Box,
@@ -11,15 +11,46 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
-import InitialHosts from '@/components/nodegraph/initial-packets'
-import DashboardCharts from '@/components/DashboardCharts'
-import { NextPageWithLayout } from './_app'
+import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
 import StarGraph from '@/components/nodegraph/d3graph'
-import InitialPackets from '@/components/nodegraph/initial-packets'
+import { NetworkGraphData } from '@/service/networkgraph/service'
+import { useRouter } from 'next/router'
+import { Host } from '@/service/host/service'
+import HostCharts from '@/components/HostCharts'
+import { getNetworkGraph } from '@/service/host/host-service'
+import { getScansWithHosts } from '@/service/scan/scan-service'
 
 const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('30%')
+  const [packetsData, setPacketsData] = useState([])
+
+  const handleUpdateTimeline = (data: any) => {
+    setPacketsData(data)
+  }
+
+  const [networkGraphData, setNetworkGraphData] = useState<NetworkGraphData>()
+  const [scanId, setScanId] = useState<number>()
+  const router = useRouter()
+  const [hosts, setHosts] = useState<Host[]>([])
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const scanIdFromUrl = parseInt(router.query.id as string)
+      if (!isNaN(scanIdFromUrl)) {
+        const scans = await getScansWithHosts()
+        const scan = scans.find(scan => scan.id === scanIdFromUrl)
+
+        if (scan) {
+          setScanId(scan.id)
+          setHosts(scan.hosts)
+          const networkData = await getNetworkGraph({ scanId: scan.id })
+          setNetworkGraphData(networkData)
+        }
+      }
+    }
+    fetchData()
+  }, [router.query.id])
 
   const handleResizeStop = (
     _e: any,
@@ -39,7 +70,7 @@ const HomePage: NextPageWithLayout = () => {
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
-          minHeight={25}
+          minHeight={100}
           maxHeight="100%"
           enable={{
             top: false,
@@ -53,7 +84,7 @@ const HomePage: NextPageWithLayout = () => {
           }}
           handleStyles={{
             bottom: {
-              height: '50px',
+              height: '40px',
               background: '#ccc',
             },
           }}
@@ -64,9 +95,16 @@ const HomePage: NextPageWithLayout = () => {
             flex="1"
             textAlign="center"
             fontSize="xl"
-            backgroundColor={useColorModeValue('green.100', 'black')}
+            backgroundColor={useColorModeValue('gray.200', 'black')}
           >
-            <StarGraph hosts={InitialHosts} />
+            {networkGraphData && hosts.length > 0 && (
+              <StarGraph
+                scanId={scanId}
+                hosts={networkGraphData.nodes}
+                scanHosts={hosts}
+                onUpdateTimeline={handleUpdateTimeline}
+              />
+            )}
           </Box>
         </Resizable>
         <Box position="relative" bg={bgColor} minHeight="100%">
@@ -76,7 +114,12 @@ const HomePage: NextPageWithLayout = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                <DashboardCharts packets={InitialPackets} />
+                <HostCharts
+                  scanHosts={hosts}
+                  scanId={scanId}
+                  packetsData={packetsData}
+                  onUpdateTimeline={handleUpdateTimeline}
+                />
               </TabPanel>
             </TabPanels>
           </Tabs>

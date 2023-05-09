@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react'
 import {
   Box,
   VStack,
   Heading,
-  Text,
   Table,
   Thead,
   Tbody,
@@ -11,18 +9,12 @@ import {
   Th,
   Td,
   Badge,
-  Tooltip,
-  Flex,
   useBreakpointValue,
-  Button,
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
-import { getHostsJSON } from '@/lib/getHostsJSON'
 import { useRouter } from 'next/router'
 import { Host } from '@/service/host/service'
-import { getHosts, getHostsScan } from '@/service/host/host-service'
-
 const HostsPage: NextPageWithLayout = () => {
   const displayTable = useBreakpointValue({ base: false, md: true })
 

@@ -30,17 +30,13 @@ import {
   FiBell,
   FiChevronDown,
   FiRadio,
-  FiInfo,
-  FiActivity,
-  FiAlertTriangle,
   FiMessageCircle,
   FiHelpCircle,
 } from 'react-icons/fi'
 import { IconType } from 'react-icons'
-import Footer from './Footer'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
-import { signOut, signIn } from "next-auth/react"
+import { signOut, signIn } from 'next-auth/react'
 
 interface LinkItemProps {
   name: string
@@ -51,8 +47,6 @@ interface LinkItemProps {
 const linkItems: Array<LinkItemProps> = [
   { name: 'Homepage', href: '/homepage', icon: FiHome },
   { name: 'Scans', href: '/scans', icon: FiRadio },
-  { name: 'Network Health', href: '/health', icon: FiActivity },
-  { name: 'Alerts', href: '/alerts', icon: FiAlertTriangle },
   { name: 'Reporting', href: '/reporting', icon: FiMessageCircle },
   { name: 'Help', href: '/help', icon: FiHelpCircle },
 ]
@@ -115,9 +109,7 @@ export default function SidebarWithHeader({
         bg={useColorModeValue('gray.100', 'gray.900')}
         zIndex={1}
         paddingLeft={{ base: 0, md: 60 }}
-      >
-        <Footer />
-      </Box>
+      ></Box>
     </Box>
   )
 }
@@ -202,7 +194,6 @@ interface MobileProps extends FlexProps {
 }
 
 const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
-
   const bgColor = useColorModeValue('white', 'gray.900')
   const borderColor = useColorModeValue('gray.200', 'gray.700')
 
@@ -253,7 +244,9 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   <Avatar
                     size={'sm'}
                     src={
-                      session.user?.image || "https://api.dicebear.com/6.x/bottts-neutral/svg?seed=" + session.user?.email
+                      session.user?.image ||
+                      'https://api.dicebear.com/6.x/bottts-neutral/svg?seed=' +
+                        session.user?.email
                     }
                   />
                   <VStack
@@ -272,10 +265,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   </Box>
                 </HStack>
               </MenuButton>
-              <MenuList
-                bg={bgColor}
-                borderColor={borderColor}
-              >
+              <MenuList bg={bgColor} borderColor={borderColor}>
                 {profileItems.map(link => (
                   <Link
                     key={link.name}
@@ -286,10 +276,14 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                   </Link>
                 ))}
                 <Divider />
-                <MenuItem onClick={() => signOut({
-                  redirect: true,
-                  callbackUrl: "/"
-                })}>
+                <MenuItem
+                  onClick={() =>
+                    signOut({
+                      redirect: true,
+                      callbackUrl: '/',
+                    })
+                  }
+                >
                   Logout
                 </MenuItem>
               </MenuList>
