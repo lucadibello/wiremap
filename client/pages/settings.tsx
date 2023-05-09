@@ -14,7 +14,6 @@ import {
   HStack,
   useColorMode,
 } from '@chakra-ui/react'
-import { useState } from 'react'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
 
@@ -29,26 +28,6 @@ const ThemeSwitcher = () => {
         size="md"
         isChecked={colorMode === 'dark'}
         onChange={toggleColorMode}
-      />
-    </HStack>
-  )
-}
-
-// Notifications toggle component
-const NotificationsToggle = () => {
-  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(true)
-
-  const handleToggle = () => {
-    setIsNotificationsEnabled(!isNotificationsEnabled)
-  }
-
-  return (
-    <HStack spacing={4}>
-      <Text>{isNotificationsEnabled ? 'Enabled' : 'Disabled'}</Text>
-      <Switch
-        size="md"
-        isChecked={isNotificationsEnabled}
-        onChange={handleToggle}
       />
     </HStack>
   )

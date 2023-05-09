@@ -1,11 +1,8 @@
 import {
   Box,
-  Button,
   Center,
   Grid,
   Heading,
-  Link,
-  Spacer,
   VStack,
 } from '@chakra-ui/react'
 import {
@@ -30,12 +27,11 @@ import HostTimeline from './nodegraph/HostTimeline'
 const HostCharts = ({
   scanHosts,
   packetsData,
-  scanId,
 }: {
   scanHosts: Host[]
   scanId: number | undefined
   packetsData: any
-  onUpdateTimeline: (data: any) => void
+  onUpdateTimeline: (_data: any) => void
 }) => {
   const ipv4Count = scanHosts.filter(host => host.isIpv4).length
   const ipv6Count = scanHosts.length - ipv4Count

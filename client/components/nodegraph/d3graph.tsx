@@ -14,7 +14,6 @@ import {
   useColorMode,
   Button,
   Flex,
-  useMediaQuery,
   Link,
   HStack,
 } from '@chakra-ui/react'
@@ -31,7 +30,6 @@ import { Host } from '@/service/host/service'
 import { NetworkGraphNode } from '@/service/networkgraph/service'
 import { getPacketsByHost } from '@/service/host/host-service'
 import NextLink from 'next/link'
-import { css } from '@emotion/react'
 
 interface BaseNode {
   id: string
@@ -244,7 +242,7 @@ interface StarGraphProps {
   hosts: NetworkGraphNode[]
   scanId: number | undefined
   scanHosts: Host[]
-  onUpdateTimeline: (data: any) => void
+  onUpdateTimeline: (_data: any) => void
 }
 
 interface NodeTooltipProps {
@@ -252,7 +250,7 @@ interface NodeTooltipProps {
   isOpen: boolean
   onClose: () => void
   position: { x: number; y: number }
-  onUpdateTimelineClick: (hostId: string) => void
+  onUpdateTimelineClick: (_hostId: string) => void
 }
 
 const NodeTooltip: React.FC<NodeTooltipProps> = ({
@@ -312,7 +310,6 @@ const StarGraph: React.FC<StarGraphProps> = ({
   const [hoveredHost, setHoveredHost] = useState<Host | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
   const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
-  const [isMobile] = useMediaQuery('(max-width: 768px)')
   const [isClustered, setIsClustered] = useState(false)
   const [physicsEnabled, setPhysicsEnabled] = useState(false)
   const { colorMode } = useColorMode()
@@ -531,6 +528,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
         networkRef.current.destroy()
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hosts, scanHosts, isClustered])
 
   useEffect(() => {
@@ -554,10 +552,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
     )
     return hostInfo
   }
-  const getButtonStyles = (isMobile: any) => css`
-    padding: ${isMobile ? '4px' : '8px'};
-    font-size: ${isMobile ? '0.75rem' : '1rem'};
-  `
+
   return (
     <>
       <Button
