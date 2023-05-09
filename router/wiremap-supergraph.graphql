@@ -53,6 +53,7 @@ input CreateScanInput
   totalHosts: Int
   totalPackets: Int
   fileSize: Int
+  userID: String!
   createdAt: Time
   updatedAt: Time
   deletedAt: Time
@@ -175,10 +176,7 @@ type Mutation
   """
   startScan(fileId: String!): Int64! @join__field(graph: DECODER)
 
-  """Create a new scan"""
-  createScan(input: CreateScanInput!): Scan! @join__field(graph: RECORDER)
-
-  """Update an existing scan"""
+  """Deletes an existing scan"""
   deleteScan(id: ID!): Scan! @join__field(graph: RECORDER)
 }
 
@@ -360,24 +358,6 @@ type Query
     """The list of node IDs."""
     ids: [ID!]!
   ): [Node]! @join__field(graph: RECORDER)
-  hosts(
-    """Returns the elements in the list that come after the specified cursor."""
-    after: Cursor
-
-    """Returns the first _n_ elements from the list."""
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """Returns the last _n_ elements from the list."""
-    last: Int
-
-    """Ordering options for Hosts returned from the connection."""
-    orderBy: HostOrder
-  ): HostConnection! @join__field(graph: RECORDER)
   scans(
     """Returns the elements in the list that come after the specified cursor."""
     after: Cursor
@@ -407,6 +387,7 @@ type Scan implements Node
   totalHosts: Int!
   totalPackets: Int!
   fileSize: Int!
+  userID: String!
   createdAt: Time!
   updatedAt: Time!
   deletedAt: Time
@@ -472,6 +453,7 @@ input UpdateScanInput
   totalHosts: Int
   totalPackets: Int
   fileSize: Int
+  userID: String
   updatedAt: Time
   deletedAt: Time
   clearDeletedAt: Boolean
