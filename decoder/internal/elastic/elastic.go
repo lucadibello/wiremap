@@ -2,12 +2,14 @@ package elastic
 
 import (
 	"crypto/tls"
-	"decoder/internal/config"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
 
 	"github.com/elastic/go-elasticsearch/v8"
 )
@@ -16,6 +18,12 @@ type Elastic struct {
 	Client *elasticsearch.Client
 	Config *config.Config
 	Logger *log.Logger
+}
+
+type ElasticClusterInformation struct {
+	Name          string
+	ClientVersion string
+	ServerVersion string
 }
 
 func GetElasticClient(config *config.Config, logger *log.Logger) (*Elastic, error) {
@@ -146,4 +154,24 @@ func (e *Elastic) CreateIndices() error {
 
 	// Return nil
 	return nil
+}
+
+func (e *Elastic) GetClusterInfo() (*ElasticClusterInformation, error) {
+	res, err := e.Client.Info()
+	if err != nil {
+		return nil, err
+	}
+
+	// Deserialize the response into a map.
+	var r map[string]interface{}
+	if err := json.NewDecoder(res.Body).Decode(&r); err != nil {
+		return nil, err
+	}
+
+	// Print client and server version numbers.
+	return &ElasticClusterInformation{
+		Name:          r["name"].(string),
+		ClientVersion: elasticsearch.Version,
+		ServerVersion: r["version"].(map[string]interface{})["number"].(string),
+	}, nil
 }

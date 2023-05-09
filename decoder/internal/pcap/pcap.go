@@ -35,12 +35,16 @@ type SimplePacket struct {
 	Layer7       ApplicationLayer
 	Timestamp    string
 	PacketLength int
+	FlowID       int64
+	HostID       int64
 }
 
 type Host struct {
-	MacAddress string
-	IpAddress  string
-	Packets    []SimplePacket
+	MacAddress     string
+	IpAddress      string
+	Packets        []*SimplePacket
+	IsIpv4         bool
+	ContactedHosts map[string]*Host
 }
 
 func decodeRawPort(rawPort []byte) int {
@@ -48,11 +52,11 @@ func decodeRawPort(rawPort []byte) int {
 }
 
 // Extract unique hosts from a PCAP file
-func extractUniqueHosts(pcapFilePath string) []Host {
+func extractUniqueHosts(file string) ([]*Host, error) {
 	// Ensure that the pcap file is readable
-	handle, err := pcap.OpenOffline(pcapFilePath)
+	handle, err := pcap.OpenOffline(file)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 	defer handle.Close() // Close the file when we're done!
 
@@ -62,15 +66,18 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 	networkLayerHosts := make(map[string]*Host)
 
 	// Find all unique hosts in the PCAP file and store them in a map
+	var flowCount int64 = 0
 	for packet := range packetSource.Packets() {
-
 		// Ensure that the packet is a valid Layer 3 packet
 		if packet.NetworkLayer() == nil {
 			continue
 		}
+		flowCount++
 
 		// Create a new simple packet
-		simplePacket := SimplePacket{}
+		simplePacket := SimplePacket{
+			FlowID: flowCount,
+		}
 
 		// Save Timestamp + Packet size
 		timestamp := packet.Metadata().Timestamp.String() // FORMAT: 2013-02-26 23:07:35.952999 +0100 CET
@@ -115,29 +122,57 @@ func extractUniqueHosts(pcapFilePath string) []Host {
 			simplePacket.Layer7.Payload = app.Payload()
 		}
 
-		// Determine the protocol of the packet
-		// Add the packet to the hosts map if it doesn't exist
-		if _, ok := networkLayerHosts[simplePacket.Layer2.SourceMacAddress]; !ok {
-			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = &Host{
-				MacAddress: simplePacket.Layer2.SourceMacAddress,
-				IpAddress:  simplePacket.Layer3.SourceIpAddress,
-				Packets:    []SimplePacket{simplePacket},
+		// Determine if the destination host has been added to the host map
+		dst, isDstIndexed := networkLayerHosts[simplePacket.Layer2.DestinationMacAddress]
+		src, isSrcIndexed := networkLayerHosts[simplePacket.Layer2.SourceMacAddress]
+
+		if !isDstIndexed {
+			// Create a new host object and add it to the map
+			dst = &Host{
+				MacAddress:     simplePacket.Layer2.DestinationMacAddress,
+				IpAddress:      simplePacket.Layer3.DestinationIpAddress,
+				Packets:        make([]*SimplePacket, 0),
+				IsIpv4:         simplePacket.Layer3.Version == 4,
+				ContactedHosts: make(map[string]*Host),
 			}
-		} else {
-			// Add the packet to the existing host
-			networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets = append(networkLayerHosts[simplePacket.Layer2.SourceMacAddress].Packets, simplePacket)
+			networkLayerHosts[simplePacket.Layer2.DestinationMacAddress] = dst
+		}
+		if !isSrcIndexed {
+			// Create a new host object and add it to the map + add the destination host to the contacted hosts map
+			src = &Host{
+				MacAddress:     simplePacket.Layer2.SourceMacAddress,
+				IpAddress:      simplePacket.Layer3.SourceIpAddress,
+				Packets:        make([]*SimplePacket, 0),
+				IsIpv4:         simplePacket.Layer3.Version == 4,
+				ContactedHosts: make(map[string]*Host),
+			}
+			networkLayerHosts[simplePacket.Layer2.SourceMacAddress] = src
+		}
+
+		// Add the packet to the src host's packet list
+		src.Packets = append(src.Packets, &simplePacket)
+
+		_, isDstContacted := src.ContactedHosts[simplePacket.Layer2.DestinationMacAddress]
+		_, isSrcContacted := dst.ContactedHosts[simplePacket.Layer2.SourceMacAddress]
+
+		// Add the edges between the src and dst hosts
+		if !isDstContacted {
+			src.ContactedHosts[dst.MacAddress] = dst
+		}
+		if !isSrcContacted {
+			dst.ContactedHosts[src.MacAddress] = src
 		}
 	}
 
 	// Return a splice of unique hosts
-	hostArray := make([]Host, 0, len(networkLayerHosts))
+	hostArray := make([]*Host, 0, len(networkLayerHosts))
 	for _, host := range networkLayerHosts {
-		hostArray = append(hostArray, *host)
+		hostArray = append(hostArray, host)
 	}
-	return hostArray
+	return hostArray, nil
 }
 
-func DecodePcap(pcapFilePath string) []Host {
+func DecodePcap(pcapFile string) ([]*Host, error) {
 	// Extract unique hosts from the PCAP file
-	return extractUniqueHosts(pcapFilePath)
+	return extractUniqueHosts(pcapFile)
 }

@@ -1,0 +1,18 @@
+cors:
+  # Allowed origins
+  origins:
+    - https://wiremap.lucadibello.ch
+  # Allowed request methods
+  methods:
+    - GET
+    - POST
+    - OPTIONS
+  # Max age of the preflight request
+  max_age: 2h
+
+# Propagate Authorization header to the backend
+headers:
+  all:
+    request:
+      - propagate:
+          named: authorization

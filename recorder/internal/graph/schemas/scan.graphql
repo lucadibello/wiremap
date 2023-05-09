@@ -1,0 +1,6 @@
+type Mutation {
+  """
+  Deletes an existing scan
+  """
+  deleteScan(id: ID!): Scan!
+}

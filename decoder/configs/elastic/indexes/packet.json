@@ -16,6 +16,12 @@
       "packet_size_bytes": {
         "type": "unsigned_long"
       },
+      "scan_id": {
+        "type": "keyword"
+      },
+      "host_id": {
+        "type": "keyword"
+      },
       "is_ipv4": {
         "type": "boolean"
       },
@@ -39,6 +45,9 @@
       },
       "protocol_name": {
         "type": "keyword"
+      },
+      "flow_id": {
+        "type": "unsigned_long"
       }
     }
   }

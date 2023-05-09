@@ -11,7 +11,7 @@ func Display() {
 	fmt.Println(" \\ \\/\\/ /| | '_/ -_| '  \\/ _` | '_ \\")
 	fmt.Println("  \\_/\\_/ |_|_| \\___|_|_|_\\__,_| .__/")
 	fmt.Println("                              |_|   ")
-	fmt.Println()
+	fmt.Println(" ~~ DECODER: a microservice that decodes PCAP files ~~")
 	fmt.Println("Author: Luca Di Bello, <luca.dibello@student.supsi.ch>")
 	fmt.Println("======================================================")
 	fmt.Println()

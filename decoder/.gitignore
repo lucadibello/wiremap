@@ -11,6 +11,7 @@
 *.dll
 *.so
 *.dylib
+/bin
 
 # Test binary, build with `go test -c`
 *.test
@@ -27,8 +28,24 @@ vendor/
 # Avoid to commit the config file
 configs/config.yaml
 
+# Avoid to commit RSA keys
+configs/keys/
+
 # Avoid to commit the log files
 logs/
 
 # Avoid to commit GraphQL generated files
 internal/graph/generated
+
+# Avoid to commit environment files
+.env
+.env.prod
+
+# Avoid to commit the file queue
+queue/
+
+# Avoid to commit certificates
+certs/
+
+# Avoid to commit elastic search index data
+data/

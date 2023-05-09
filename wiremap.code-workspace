@@ -1,11 +1,26 @@
 {
-	"folders": [
-		{
-			"path": "client"
-		},
-		{
-			"path": "decoder"
-		}
-	],
-	"settings": {}
+  "folders": [
+    {
+      "path": "client"
+    },
+    {
+      "path": "decoder"
+    },
+    {
+      "path": "recorder"
+    },
+    {
+      "path": "router"
+    },
+    {
+      "path": "grpc"
+    },
+    {
+      "path": "doc"
+    },
+    {
+      "path": "keycloak"
+    }
+  ],
+  "settings": {}
 }

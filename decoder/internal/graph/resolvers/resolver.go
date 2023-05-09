@@ -1,9 +1,12 @@
-package graph
+package resolvers
 
 import (
-	"decoder/internal/elastic"
-	graph "decoder/internal/graph/generated"
 	"log"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/config"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic"
+	"github.com/lucadibello/Wiremap/decoder/internal/grpcclient"
+	"github.com/lucadibello/Wiremap/decoder/internal/mongo"
 )
 
 // This file will not be regenerated automatically.
@@ -11,15 +14,9 @@ import (
 // It serves as dependency injection for your app, add any dependencies you require here.
 
 type Resolver struct {
-	ElasticClient *elastic.Elastic
-	Logger        *log.Logger
-}
-
-func NewResolverConfig(elasticClient *elastic.Elastic, logger *log.Logger) graph.Config {
-	return graph.Config{
-		Resolvers: &Resolver{
-			ElasticClient: elasticClient,
-			Logger:        logger,
-		},
-	}
+	ElasticClient      *elastic.Elastic
+	MongoDriver        *mongo.MongoDriver
+	GrpcRecorderClient *grpcclient.GrpcRecorderClient
+	Logger             *log.Logger
+	Config             *config.Config
 }

@@ -1,0 +1,21 @@
+postgres:
+  host: localhost
+  port: 5432
+  username: example
+  password: example
+  database: wiremap
+logger:
+  level: debug
+  prefix: "[Recorder] "
+  logFilePath: "logs/recorder.log"
+webserver:
+  graphqlPlaygroundEnabled: true
+  host: "0.0.0.0"
+  port: 49153
+grpc:
+  host: "0.0.0.0"
+  port: 49154
+  tls:
+    enabled: true
+    certFilePath: "./certs/service.pem"
+    keyFilePath: "./certs/service.key"

@@ -1,4 +1,4 @@
-package graph
+package resolvers
 
 // This file will be automatically regenerated based on the schema, any resolver implementations
 // will be copied through when generating and any unknown code will be moved to the end.
@@ -6,36 +6,381 @@ package graph
 
 import (
 	"context"
-	"decoder/internal/elastic/extensions"
-	graph "decoder/internal/graph/generated"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/lucadibello/Wiremap/decoder/internal/converter"
+	"github.com/lucadibello/Wiremap/decoder/internal/elastic/extensions"
+	"github.com/lucadibello/Wiremap/decoder/internal/graph/generated"
+	cursor "github.com/lucadibello/Wiremap/decoder/internal/graph/pagination"
+	"github.com/lucadibello/Wiremap/decoder/internal/keycloak"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap"
+	"github.com/lucadibello/Wiremap/decoder/internal/pcap/mapper"
+	"github.com/lucadibello/Wiremap/decoder/internal/signer"
+	pb "github.com/lucadibello/Wiremap/grpc/services/recorder"
 )
 
-// DoScan is the resolver for the doScan field.
-func (r *mutationResolver) DoScan(ctx context.Context) (bool, error) {
-	// Fill "packet" index with sample data from PCAP decoder
-	panic("not implemented")
+// StartUploadChallenge is the resolver for the startUploadChallenge field.
+func (r *mutationResolver) StartUploadChallenge(ctx context.Context) (string, error) {
+	// Extract Keycloak session from the context (has been added by the KeycloakAuthenticator middleware)
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		r.Logger.Println("No session found in context during upload challenge")
+		return "", fmt.Errorf("no session found in context during upload challenge")
+	}
+
+	// Generate a challenge token
+	token, err := signer.GenerateChallengeToken(r.Config)
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error generating challenge token: ", err)
+		return "", err
+	}
+
+	// save the token in the database
+	err = r.MongoDriver.SaveChallengeToken(token, sessionKc.UserId)
+	if err != nil {
+		r.Logger.Println("Error saving challenge token: ", err)
+		// Log + return the error
+		return "", err
+	}
+
+	// Generate a signed URL for the user to upload the file to
+	url := fmt.Sprintf(r.Config.Webserver.Upload.UploadUrlFormat, token)
+
+	// Now, create a signed URL for the user to upload the file to
+	return url, nil
+}
+
+// StartScan is the resolver for the startScan field.
+func (r *mutationResolver) StartScan(ctx context.Context, fileID string) (int64, error) {
+	// Extract Keycloak session from the context (has been added by the KeycloakAuthenticator middleware)
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		r.Logger.Println("No session found in context during upload challenge")
+		return 0, fmt.Errorf("no session found in context during upload challenge")
+	}
+
+	// Check that there is a file in the queue with the given ID
+	queuedFile, err := r.MongoDriver.GetQueuedFile(fileID)
+	if err != nil {
+		r.Logger.Println("Error getting queued file: ", err)
+		return 0, err
+	} else if queuedFile == nil {
+		r.Logger.Printf("No file with ID %s found in the queue", fileID)
+		return 0, fmt.Errorf("no file with ID %s found in the queue", fileID)
+	}
+
+	// Build the file path URI (fix automatically if '/' is double or missing)
+	filepath := filepath.Join(r.Config.Scanner.QueueDirectory, queuedFile.FileName)
+
+	// Ensure that the file exists + open it
+	_, err = os.Stat(filepath)
+	if os.IsNotExist(err) {
+		r.Logger.Printf("File with ID %s does not exist in the queue", fileID)
+		return 0, fmt.Errorf("file with ID %s does not exist in the queue", fileID)
+	}
+
+	// Start the scan
+	r.Logger.Printf("Starting scan of file %s", filepath)
+	hosts, err := pcap.DecodePcap(filepath)
+	if err != nil {
+		r.Logger.Println("Error decoding pcap file: ", err)
+		return 0, err
+	}
+
+	// Remove the file from the queue
+	err = r.MongoDriver.DeleteQueuedFile(fileID)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return 0, err
+	}
+
+	// Remove the file from the filesystem
+	err = os.Remove(filepath)
+	if err != nil {
+		r.Logger.Println("Error deleting queued file: ", err)
+		return 0, err
+	}
+	r.Logger.Printf("Removed file %s from the queue", filepath)
+
+	// Count total packets
+	var totalPackets int64 = 0
+	// Hashmap to store hosts packet count (mac address -> packet count)
+	hostsPacketCount := make(map[string]int64)
+	for _, host := range hosts {
+		totalPackets += int64(len(host.Packets))
+		// Add the host to the hosts packet count map
+		hostsPacketCount[host.MacAddress] = int64(len(host.Packets))
+	}
+
+	// Convert timeout to time duration
+	timeout, err := time.ParseDuration(r.Config.Recorder.Grpc.Timeout)
+	if err != nil {
+		r.Logger.Println("Error parsing gRPC timeout from config file: ", err)
+		return 0, err
+	}
+
+	// Now, send the scan to the recorder service using the gRPC client
+	timeoutContext, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	resp, err := r.GrpcRecorderClient.Client.RecordScan(timeoutContext, &pb.CreateScanRequest{
+		FileName:     queuedFile.OriginalName,
+		TotalHosts:   int64(len(hosts)),
+		TotalPackets: totalPackets,
+		FileSize:     int64(queuedFile.FileSize),
+		UserId:       sessionKc.UserId,
+	})
+	if err != nil {
+		r.Logger.Println("Error sending scan to recorder service: ", err)
+		return 0, err
+	}
+
+	// Convert id to int64
+	scanId := int64(resp.ScanId)
+
+	r.Logger.Printf("Registered scan with ID %d", scanId)
+
+	// Map to link mac addresses to host IDs
+	macToHostId := make(map[string]*int64)
+
+	// Now, index the packets
+	startTime := time.Now()
+	for _, host := range hosts {
+		r.Logger.Printf("Checking host '%s', total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+
+		// Check if host has already been indexed (if so, skip it)
+		_, isParentIndexed := macToHostId[host.MacAddress]
+
+		if isParentIndexed {
+			r.Logger.Printf("Host '%s' has already been indexed, skip gRPC request", host.MacAddress)
+
+			// Set the host ID to all host packets
+			for _, packet := range host.Packets {
+				packet.HostID = *macToHostId[host.MacAddress]
+			}
+		} else {
+			// Register host with grpc
+			hostResponse, err := r.GrpcRecorderClient.RegisterNewHost(context.Background(), scanId, hostsPacketCount[host.MacAddress], host, 5*time.Second)
+			if err != nil {
+				r.Logger.Printf("Error while notifying recorder service of new host %s: %s", host.MacAddress, err)
+				// Print host total packets
+				r.Logger.Printf("Host '%s' total packets: %d", host.MacAddress, hostsPacketCount[host.MacAddress])
+				return 0, err
+			}
+
+			// Add mapping from mac address to host ID
+			macToHostId[host.MacAddress] = &hostResponse.HostId
+
+			// Set the host ID to all host packets
+			for _, packet := range host.Packets {
+				packet.HostID = hostResponse.HostId
+			}
+		}
+
+		// Now, index also all the contacted hosts to be able to create the network map
+		for _, contactedHost := range host.ContactedHosts {
+			if _, isIndexed := macToHostId[contactedHost.MacAddress]; !isIndexed {
+				r.Logger.Printf("Indexing contacted host '%s'...", contactedHost.MacAddress)
+
+				// Register host with grpc
+				hostResponse, err := r.GrpcRecorderClient.RegisterNewHost(context.Background(), scanId, hostsPacketCount[contactedHost.MacAddress], contactedHost, 5*time.Second)
+				if err != nil {
+					r.Logger.Printf("Error while notifying recorder service of new host %s: %s", contactedHost.MacAddress, err)
+					continue // Skip this host
+				}
+
+				// Add mapping from mac address to host ID
+				macToHostId[contactedHost.MacAddress] = &hostResponse.HostId
+			}
+		}
+
+		// Remove the packet array from the host
+		err = r.ElasticClient.BulkIndexDocuments("packet", converter.ConvertPackets(scanId, host.Packets))
+		if err != nil {
+			r.Logger.Printf("Error while indexing packet %s: %s", host.MacAddress, err)
+		}
+	}
+	r.Logger.Printf("Indexed %d hosts of scan %d in %s", len(hosts), scanId, time.Since(startTime))
+
+	// Create empty network map
+	netMapUtility, err := mapper.NewNetworkMap(hosts, macToHostId)
+	if err != nil {
+		r.Logger.Printf("Error while creating network map: %s", err)
+		return 0, err
+	}
+	// Print the network map
+	_, err = r.MongoDriver.SaveNetworkGraph(scanId, netMapUtility.GetNetworkMap())
+	if err != nil {
+		r.Logger.Printf("Error while saving network map: %s", err)
+		return 0, err
+	}
+
+	// Return the ID of the scan
+	return scanId, nil
 }
 
 // Packets is the resolver for the packets field.
-func (r *queryResolver) Packets(ctx context.Context) ([]*graph.Packet, error) {
-	// Search for all packets in the databas
-	packets, err := extensions.SearchPackets(r.ElasticClient)
+func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInput, order *generated.PacketOrder, pagination *generated.PaginationInput) (*generated.PacketConnection, error) {
+	// Ensure that the user is authenticated
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		// Log + return error
+		r.Logger.Println("Error getting session from context")
+		return nil, errors.New("user not authenticated")
+	}
 
-	// Check if there was an error
+	// Now, using gRPC message, ask recorder if the user is allowed to access the scan
+	response, err := r.GrpcRecorderClient.Client.CheckScanAccess(context.Background(), &pb.CheckScanAccessRequest{
+		ScanId: int64(input.ScanID),
+		UserId: sessionKc.UserId,
+	})
 	if err != nil {
-		// Return the error
+		// Log + return the error
+		r.Logger.Println("Error checking scan access: ", err)
+		return nil, fmt.Errorf("error checking scan access: %s", err)
+	}
+
+	// Check if the user is allowed to access the scan
+	if !response.HasAccess {
+		// Log + return the error
+		r.Logger.Println("The requested scan does not exist or the user is not allowed to access it")
+		return nil, errors.New("the requested scan does not exist or the user is not allowed to access it")
+	}
+
+	// Count the total number of packets in the database with the given input
+	totalCount, err := extensions.CountPackets(r.ElasticClient, &input)
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error counting packets: ", err)
 		return nil, err
 	}
 
+	// Search for all packets in the databas
+	packets, err := extensions.PaginatedSearchPackets(r.ElasticClient, &input, order, pagination)
+
+	// Check if there was an error
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error searching for packets: ", err)
+		return nil, err
+	}
+
+	// Create the edges
+	edges := make([]*generated.PacketEdge, 0)
+	endCursor := ""
+	startCursor := ""
+	hasPreviousPage := false
+	hasNextPage := false
+	if len(packets) > 0 {
+		for _, packet := range packets {
+			// Create the edge
+			edge := generated.PacketEdge{
+				Cursor: cursor.NewCursor(packet.ID, fmt.Sprintf("%d", packet.FlowID)),
+				Node:   packet,
+			}
+
+			// Append the edge to the slice
+			edges = append(edges, &edge)
+		}
+
+		startCursor = cursor.NewCursor(packets[0].ID, fmt.Sprintf("%d", packets[0].FlowID)) // Cursor of the first packet
+		lastPacket := packets[len(packets)-1]
+		endCursor = cursor.NewCursor(lastPacket.ID, fmt.Sprintf("%d", lastPacket.FlowID)) // Cursor of the last packet
+
+		if packets[0].FlowID > 0 {
+			hasPreviousPage = true
+		}
+
+		if lastPacket.FlowID < totalCount {
+			hasNextPage = true
+		}
+	}
+
+	// Build the connection
+	connection := generated.PacketConnection{
+		TotalCount: totalCount,
+		Edges:      edges,
+		PageInfo: &generated.PageInfo{
+			HasNextPage:     hasNextPage,
+			HasPreviousPage: hasPreviousPage,
+			EndCursor:       &endCursor,
+			StartCursor:     &startCursor,
+		},
+	}
+
 	// Return packets
-	return packets, nil
+	return &connection, nil
 }
 
-// Mutation returns graph.MutationResolver implementation.
-func (r *Resolver) Mutation() graph.MutationResolver { return &mutationResolver{r} }
+// NetworkGraph is the resolver for the networkGraph field.
+func (r *queryResolver) NetworkGraph(ctx context.Context, input generated.NetworkGraphInput) (*generated.NetworkGraph, error) {
+	// Ensure that the user is authenticated
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		// Log + return error
+		r.Logger.Println("Error getting session from context")
+		return nil, errors.New("user not authenticated")
+	}
 
-// Query returns graph.QueryResolver implementation.
-func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
+	// Now, using gRPC message, ask recorder if the user is allowed to access the scan
+	response, err := r.GrpcRecorderClient.Client.CheckScanAccess(context.Background(), &pb.CheckScanAccessRequest{
+		ScanId: int64(input.ScanID),
+		UserId: sessionKc.UserId,
+	})
+	if err != nil {
+		// Log + return the error
+		r.Logger.Println("Error checking network scan access: ", err)
+		return nil, fmt.Errorf("error checking network scan access: %s", err)
+	}
+
+	// Check if the user is allowed to access the scan
+	if !response.HasAccess {
+		// Log + return the error
+		r.Logger.Println("The requested network graph does not exist or the user is not allowed to access it")
+		return nil, errors.New("the requested network graph does not exist or the user is not allowed to access it")
+	}
+
+	// Get the network map from mongo
+	fetchedGraph, err := r.MongoDriver.GetNetworkGraph(input.ScanID)
+	if err != nil {
+		r.Logger.Printf("Error while getting network map: %s", err)
+		return nil, err
+	}
+
+	// Empty graphql network map
+	newGraph := generated.NetworkGraph{
+		Nodes: make([]*generated.NetworkGraphNode, 0),
+	}
+
+	// Convert the network map to a graphql network map
+	for _, node := range fetchedGraph.NetworkMap.Nodes {
+		// Create links slice
+		links := make([]*generated.NetworkGraphLink, 0)
+		for _, contactedHostId := range node.Edges {
+			links = append(links, &generated.NetworkGraphLink{
+				HostID: *contactedHostId,
+			})
+		}
+
+		newGraph.Nodes = append(newGraph.Nodes, &generated.NetworkGraphNode{
+			HostID: node.HostID,
+			Links:  links,
+		})
+	}
+
+	// Return the network map
+	return &newGraph, nil
+}
+
+// Mutation returns generated.MutationResolver implementation.
+func (r *Resolver) Mutation() generated.MutationResolver { return &mutationResolver{r} }
+
+// Query returns generated.QueryResolver implementation.
+func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
