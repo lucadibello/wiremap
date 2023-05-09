@@ -569,7 +569,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
-      <HStack position="absolute" top={2} left={150} zIndex={2} spacing={4}>
+      <HStack position="absolute" bottom={35} left={4} zIndex={2} spacing={4}>
         <Button
           isDisabled={!pageInfo.hasPreviousPage}
           onClick={handlePrevPacketsClick}
