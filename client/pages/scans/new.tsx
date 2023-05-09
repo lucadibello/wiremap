@@ -16,7 +16,9 @@ const NewScanPage: NextPageWithLayout = () => {
 
   const [isBusy, setIsBusy] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
+  const [hasUploaded, setHasUploaded] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
+
   const [errors, setErrors] = useState<string[]>([])
   const [uploadProgress, setUploadProgress] = useState<number>(0)
 
@@ -48,6 +50,7 @@ const NewScanPage: NextPageWithLayout = () => {
     })
       .then(fileId => {
         // If the scan is not started yet, start it
+        setHasUploaded(true)
         setErrors([])
         setIsScanning(true)
 
@@ -55,7 +58,7 @@ const NewScanPage: NextPageWithLayout = () => {
         startScan(fileId)
           .then(() => {
             // Navigate back to scans page after the scan is completed
-            router.push('/scans')
+            router.push('/scans', undefined, { shallow: false })
           })
           .catch((errors: string[]) => {
             console.warn('Scan failed', errors)
@@ -134,8 +137,8 @@ const NewScanPage: NextPageWithLayout = () => {
 
             <Box>
               <RealtimeScanProgress
-                isScanningDone={!isScanning}
-                isUploadingDone={!isUploading && !isScanning}
+                isUploadingDone={!isUploading}
+                isScanningDone={hasUploaded && !isUploading && !isScanning}
                 uploadProgress={uploadProgress}
               />
             </Box>
