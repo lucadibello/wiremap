@@ -12,8 +12,8 @@ const AllProviders = ({ children, theme, session }: AllProvidersProps) => {
   return (
     <SessionProvider
       session={session}
-      // Re-fetch session every 5 minutes
-      refetchInterval={5 * 60}
+      // Re-fetch session every 4 minutes
+      refetchInterval={4 * 60}
       // Re-fetches session when window is focused
       refetchOnWindowFocus={true}
     >
