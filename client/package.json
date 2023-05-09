@@ -28,6 +28,7 @@
     "eslint-config-next": "13.2.4",
     "framer-motion": "^10.10.0",
     "graphql": "^16.6.0",
+    "ip": "^1.1.8",
     "next": "13.2.4",
     "next-auth": "^4.22.1",
     "re-resizable": "^6.9.9",
@@ -36,6 +37,7 @@
     "react-dropzone": "^14.2.3",
     "react-icons": "^4.8.0",
     "react-router-dom": "^6.10.0",
+    "react-simple-maps": "^3.0.0",
     "react-split": "^2.0.14",
     "react-split-pane": "^0.1.92",
     "reactflow": "^11.7.0",
@@ -48,6 +50,8 @@
     "vis-timeline": "^7.7.2"
   },
   "devDependencies": {
+    "@types/ip": "^1.1.0",
+    "@types/react-simple-maps": "^3.0.0",
     "eslint-config-prettier": "^8.8.0",
     "eslint-plugin-unused-imports": "^2.0.0",
     "prettier": "^2.8.7"
