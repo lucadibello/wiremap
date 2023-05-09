@@ -104,7 +104,6 @@ const ScansPage: NextPageWithLayout = () => {
   const router = useRouter()
 
   const columns = useBreakpointValue({ base: 1, md: 2, lg: 3 })
-
   return (
     <VStack spacing={6} align="stretch">
       <Flex justifyContent="space-between" alignItems="center" w="100%">
@@ -136,22 +135,29 @@ const ScansPage: NextPageWithLayout = () => {
 
       <SimpleGrid columns={columns} spacing={6} w="100%">
         {scans.map(scan => (
+          // <ScanCard
+          //   key={scan.id}
+          //   scan={scan}
+          //   onView={async () => {
+          //     const networkGraphData = await getNetworkGraph({
+          //       scanId: scan.id,
+          //     })
+          //     const scanId = scan.id
+          //     router.push({
+          //       pathname: '/dashboard',
+          //       query: {
+          //         networkGraphData: JSON.stringify(networkGraphData),
+          //         hosts: JSON.stringify(scan.hosts),
+          //         scanId: scanId,
+          //       },
+          //     })
+          //   }}
+          // />
           <ScanCard
             key={scan.id}
             scan={scan}
-            onView={async () => {
-              const networkGraphData = await getNetworkGraph({
-                scanId: scan.id,
-              })
-              const scanId = scan.id
-              router.push({
-                pathname: '/dashboard',
-                query: {
-                  networkGraphData: JSON.stringify(networkGraphData),
-                  hosts: JSON.stringify(scan.hosts),
-                  scanId: scanId,
-                },
-              })
+            onView={() => {
+              router.push(`/scans/${scan.id}`)
             }}
           />
         ))}

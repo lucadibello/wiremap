@@ -16,6 +16,7 @@ import {
   Flex,
   useMediaQuery,
   Link,
+  HStack,
 } from '@chakra-ui/react'
 import {
   Network,
@@ -316,6 +317,18 @@ const StarGraph: React.FC<StarGraphProps> = ({
   const [physicsEnabled, setPhysicsEnabled] = useState(false)
   const { colorMode } = useColorMode()
   const textColor = colorMode === 'dark' ? '#ffffff' : '#2C5282'
+  const [previousCursors, setPreviousCursors] = useState<string[]>([])
+  const [pageInfo, setPageInfo] = useState<{
+    endCursor: string | null
+    startCursor: string | null
+    hasPreviousPage: boolean
+    hasNextPage: boolean
+  }>({
+    endCursor: null,
+    startCursor: null,
+    hasPreviousPage: false,
+    hasNextPage: false,
+  })
 
   const handleUpdateTimelineClick = async (hostId: string) => {
     if (hostId && scanId !== undefined) {
@@ -327,8 +340,46 @@ const StarGraph: React.FC<StarGraphProps> = ({
           first: 100,
         },
       })
-      console.log('packetsData.packetsByHost', packetsData.packetsByHost)
       onUpdateTimeline(packetsData.packetsByHost)
+      setPageInfo(packetsData.pageInfo)
+      setPreviousCursors([packetsData.pageInfo.endCursor])
+    }
+  }
+
+  const handlePrevPacketsClick = async () => {
+    if (selectedHostId && pageInfo.hasPreviousPage && scanId !== undefined) {
+      const newPreviousCursors = previousCursors.slice(0, -1)
+      const afterCursor =
+        newPreviousCursors[newPreviousCursors.length - 1] || null
+
+      const packetsData = await getPacketsByHost({
+        hostId: selectedHostId,
+        scanId: scanId,
+        pagination: {
+          after: afterCursor,
+          first: 100,
+        },
+      })
+      onUpdateTimeline(packetsData.packetsByHost)
+      setPageInfo(packetsData.pageInfo)
+      setPreviousCursors(newPreviousCursors)
+    }
+  }
+
+  const handleNextPacketsClick = async () => {
+    if (selectedHostId && pageInfo.hasNextPage && scanId !== undefined) {
+      const packetsData = await getPacketsByHost({
+        hostId: selectedHostId,
+        scanId: scanId,
+        pagination: {
+          after: pageInfo.endCursor,
+          first: 100,
+        },
+      })
+
+      onUpdateTimeline(packetsData.packetsByHost)
+      setPageInfo(packetsData.pageInfo)
+      setPreviousCursors([...previousCursors, packetsData.pageInfo.endCursor])
     }
   }
 
@@ -518,6 +569,20 @@ const StarGraph: React.FC<StarGraphProps> = ({
       >
         {isClustered ? 'Show Normal' : 'Show Clustered'}
       </Button>
+      <HStack position="absolute" top={2} left={150} zIndex={2} spacing={4}>
+        <Button
+          isDisabled={!pageInfo.hasPreviousPage}
+          onClick={handlePrevPacketsClick}
+        >
+          Previous Packets
+        </Button>
+        <Button
+          //isDisabled={!pageInfo.hasNextPage}
+          onClick={handleNextPacketsClick}
+        >
+          Next Packets
+        </Button>
+      </HStack>
       <Flex position="absolute" top={2} right={2} zIndex={2}>
         <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
           <Link

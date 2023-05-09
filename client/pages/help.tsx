@@ -48,58 +48,34 @@ const HelpPage: NextPageWithLayout = () => {
       <Box flex="1" p={4}>
         <Container maxW="container.xl">
           <VStack align="start" alignItems="center" spacing={6}>
-            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={10} mb={8}>
-              <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
-                <Heading as="h2" size="md" mb={4} color={textColor}>
-                  User Guides
-                </Heading>
-                <Accordion allowToggle>
-                  <AccordionItem>
-                    <AccordionButton>
-                      <Box flex="1" textAlign="left" color={textColor}>
-                        Getting Started
-                      </Box>
-                      <AccordionIcon />
-                    </AccordionButton>
-                    <AccordionPanel pb={4} color={textColor}>
-                      Learn the basics of our tool and how to get started with
-                      step-by-step instructions.
-                      <br />
-                      <br />
-                      <Link
-                        color="blue.500"
-                        href="https://www.keycloak.org/docs/latest/getting_started/index.html"
-                        isExternal
-                      >
-                        Keycloak - How to create an account
-                      </Link>
-                      <br />
-                      <Link
-                        color="blue.500"
-                        href="https://en.wikipedia.org/wiki/Pcap"
-                        isExternal
-                      >
-                        What is a PCAP file?
-                      </Link>
-                    </AccordionPanel>
-                  </AccordionItem>
-                </Accordion>
-              </Box>
-
-              <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
-                <Heading as="h2" size="md" mb={4} color={textColor}>
-                  Contact Support
-                </Heading>
-                <Text color={textColor}>
-                  If you need further assistance, feel free to contact our
-                  support team via
-                  <Link color="blue.500" href="mailto:support@example.com">
-                    email
-                  </Link>
-                  , chat, or phone at +1 (123) 456-7890.
-                </Text>
-              </Box>
-            </SimpleGrid>{' '}
+            <Box bg={bgColor} borderRadius="md" p={6} boxShadow="md">
+              <Heading as="h2" size="md" mb={4} color={textColor}>
+                User Guides
+              </Heading>
+              <Accordion allowToggle>
+                <AccordionItem>
+                  <AccordionButton>
+                    <Box flex="1" textAlign="left" color={textColor}>
+                      Getting Started
+                    </Box>
+                    <AccordionIcon />
+                  </AccordionButton>
+                  <AccordionPanel pb={4} color={textColor}>
+                    Learn the basics of our tool and how to get started with
+                    step-by-step instructions.
+                    <br />
+                    <br />
+                    <Link
+                      color="blue.500"
+                      href="https://en.wikipedia.org/wiki/Pcap"
+                      isExternal
+                    >
+                      What is a PCAP file?
+                    </Link>
+                  </AccordionPanel>
+                </AccordionItem>
+              </Accordion>
+            </Box>
             <Box>
               <Heading as="h2" size="lg" mb={4}>
                 Frequently Asked Questions (FAQ)

@@ -1,4 +1,13 @@
-import { Box, Center, Grid, Heading, VStack } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Center,
+  Grid,
+  Heading,
+  Link,
+  Spacer,
+  VStack,
+} from '@chakra-ui/react'
 import {
   Bar,
   BarChart,
@@ -12,6 +21,8 @@ import {
   Scatter,
   ScatterChart,
   ResponsiveContainer,
+  Line,
+  LineChart,
 } from 'recharts'
 import { Host } from '@/service/host/service'
 import HostTimeline from './nodegraph/HostTimeline'
@@ -19,14 +30,15 @@ import HostTimeline from './nodegraph/HostTimeline'
 const HostCharts = ({
   scanHosts,
   packetsData,
+  scanId,
 }: {
   scanHosts: Host[]
+  scanId: number | undefined
   packetsData: any
   onUpdateTimeline: (data: any) => void
 }) => {
   const ipv4Count = scanHosts.filter(host => host.isIpv4).length
   const ipv6Count = scanHosts.length - ipv4Count
-
   const ipAndMac = scanHosts.map(host => ({
     ip: host.ip,
     mac: host.mac,
@@ -75,27 +87,75 @@ const HostCharts = ({
     packetsSent: host.packetsSent,
   }))
 
-  // Top 5 hosts that sent the most packets
-  const topHostsByPacketsSent = scanHosts
+  // 5. Total Packets Sent by IP version
+  const totalPacketsByIPVersionData = scanHosts.reduce(
+    (count, host) => {
+      if (host.isIpv4) {
+        count.IPv4 += host.packetsSent
+      } else {
+        count.IPv6 += host.packetsSent
+      }
+      return count
+    },
+    { IPv4: 0, IPv6: 0 }
+  )
+
+  const totalPacketsByIPVersionBarData = [
+    { name: 'IPv4', count: totalPacketsByIPVersionData.IPv4 },
+    { name: 'IPv6', count: totalPacketsByIPVersionData.IPv6 },
+  ]
+
+  // 7. Top 10 Hosts by Packets Sent
+  const top10HostsByPacketsSent = [...scanHosts]
+    .sort((a, b) => b.packetsSent - a.packetsSent)
+    .slice(0, 10)
+    .map(host => ({
+      ip: host.ip,
+      packetsSent: host.packetsSent,
+    }))
+
+  // 8. Packets Sent Distribution by IP version
+  const packetsSentByIPVersion = scanHosts.reduce(
+    (acc, host) => {
+      if (host.isIpv4) {
+        acc.IPv4 += host.packetsSent
+      } else {
+        acc.IPv6 += host.packetsSent
+      }
+      return acc
+    },
+    { IPv4: 0, IPv6: 0 }
+  )
+
+  const packetsSentByIPVersionData = [
+    { name: 'IPv4', packetsSent: packetsSentByIPVersion.IPv4 },
+    { name: 'IPv6', packetsSent: packetsSentByIPVersion.IPv6 },
+  ]
+
+  // Top 5 MAC addresses that sent the most packets
+  const topMacByPacketsSent = [...scanHosts]
     .sort((a, b) => b.packetsSent - a.packetsSent)
     .slice(0, 5)
+    .map(host => ({ mac: host.mac, packetsSent: host.packetsSent }))
 
-  const topHostsByPacketsSentData = topHostsByPacketsSent.map(host => ({
+  // Packets Sent per Host (Line Chart)
+  const packetsSentPerHostData = scanHosts.map(host => ({
     ip: host.ip,
     packetsSent: host.packetsSent,
   }))
 
-  // Top 5 MAC addresses that sent the most packets
-  const topMacByPacketsSent = scanHosts
-    .sort((a, b) => b.packetsSent - a.packetsSent)
-    .slice(0, 5)
-    .map(host => ({ mac: host.mac, packetsSent: host.packetsSent }))
+  // MAC Addresses vs. IP Addresses (Scatter Chart)
+  const macVsIpData = scanHosts.map(host => ({
+    ip: host.ip,
+    mac: host.mac,
+  }))
 
   return (
     <VStack spacing={8}>
       <Box overflowX="scroll" display="flex" width="100%">
         <HostTimeline packetsData={packetsData} />
       </Box>
+
       <Box display="flex" alignItems="center" justifyContent="space-between">
         <Heading as="h2" size="lg">
           Network Statistics
@@ -111,7 +171,7 @@ const HostCharts = ({
                 Packet Count by IPv4 and IPv6:
               </Heading>
               <Center flexDirection="column">
-                <PieChart width={400} height={300}>
+                <PieChart id="unique-id" width={400} height={300}>
                   <Pie
                     data={[
                       { name: 'IPv4', value: ipv4Count },
@@ -138,6 +198,7 @@ const HostCharts = ({
             </Heading>
             <Center flexDirection="column">
               <BarChart
+                id="unique-id"
                 width={600}
                 height={300}
                 data={ipAndMac}
@@ -165,6 +226,7 @@ const HostCharts = ({
             </Heading>
             <Center flexDirection="column">
               <BarChart
+                id="unique-id"
                 width={600}
                 height={300}
                 data={packetsSentData}
@@ -193,8 +255,13 @@ const HostCharts = ({
             Host count by IP version:
           </Heading>
           <Center flexDirection="column">
-            <ResponsiveContainer width={300} height={200}>
-              <BarChart data={ipVersionBarData}>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={300}
+              minHeight={200}
+            >
+              <BarChart id="unique-id" data={ipVersionBarData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
@@ -206,20 +273,73 @@ const HostCharts = ({
           </Center>
         </VStack>
 
-        {/* New graph 5: Top 5 hosts that sent the most packets */}
+        {/* New graph 5: Total Packets Sent by IP version */}
         <VStack>
           <Heading as="h3" size="md">
-            Top 5 Hosts by Packets Sent:
+            Packets Sent by IP version:
           </Heading>
           <Center flexDirection="column">
-            <ResponsiveContainer width={500} height={200}>
-              <BarChart data={topHostsByPacketsSentData}>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={300}
+              minHeight={200}
+            >
+              <BarChart id="unique-id" data={totalPacketsByIPVersionBarData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="count" fill="#8884d8" />
+              </BarChart>
+            </ResponsiveContainer>
+          </Center>
+        </VStack>
+
+        {/* New graph 7: Top 10 Hosts by Packets Sent */}
+        <VStack>
+          <Heading as="h3" size="md">
+            Top 10 Hosts by Packets Sent:
+          </Heading>
+          <Center flexDirection="column">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <BarChart id="unique-id" data={top10HostsByPacketsSent}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="ip" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="packetsSent" name="Packets Sent" fill="#8884d8" />
+                <Bar dataKey="packetsSent" fill="#82ca9d" />
+              </BarChart>
+            </ResponsiveContainer>
+          </Center>
+        </VStack>
+
+        {/* New graph 8: Packets Sent Distribution by IP version */}
+        <VStack>
+          <Heading as="h3" size="md">
+            Packets Sent Distribution by IP version:
+          </Heading>
+          <Center flexDirection="column">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <BarChart id="unique-id" data={packetsSentByIPVersionData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="packetsSent" fill="#8884d8" />
               </BarChart>
             </ResponsiveContainer>
           </Center>
@@ -231,8 +351,13 @@ const HostCharts = ({
             Top 5 MAC Addresses by Packets Sent:
           </Heading>
           <Center flexDirection="column">
-            <ResponsiveContainer width={500} height={200}>
-              <BarChart data={topMacByPacketsSent}>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <BarChart id="unique-id" data={topMacByPacketsSent}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="mac" />
                 <YAxis />
@@ -252,8 +377,13 @@ const HostCharts = ({
             Packets Sent vs. IP:
           </Heading>
           <Center flexDirection="column">
-            <ResponsiveContainer width={500} height={200}>
-              <ScatterChart>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <ScatterChart id="unique-id">
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
                   dataKey="ip"
@@ -269,24 +399,62 @@ const HostCharts = ({
           </Center>
         </VStack>
 
-        {/* New graph 9: Packets sent per host - Scatter plot */}
+        {/* Packets Sent per Host (Line Chart) */}
         <VStack>
           <Heading as="h3" size="md">
-            Packets Sent per Host - Scatter Plot:
+            Packets Sent per Host:
           </Heading>
           <Center flexDirection="column">
-            <ResponsiveContainer width={600} height={200}>
-              <ScatterChart>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <LineChart id="unique-id" data={packetsSentPerHostData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="ip" />
+                <YAxis dataKey="packetsSent" />
+                <Tooltip />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="packetsSent"
+                  stroke="#8884d8"
+                  activeDot={{ r: 8 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </Center>
+        </VStack>
+
+        {/* New graph 2: MAC Addresses vs. IP Addresses (Scatter Chart) */}
+        <VStack>
+          <Heading as="h3" size="md">
+            MAC Addresses vs. IP Addresses:
+          </Heading>
+          <Center flexDirection="column">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={500}
+              minHeight={200}
+            >
+              <ScatterChart id="unique-id">
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
                   dataKey="ip"
                   type="category"
                   allowDuplicatedCategory={false}
                 />
-                <YAxis dataKey="packetsSent" type="number" />
+                <YAxis
+                  dataKey="mac"
+                  type="category"
+                  allowDuplicatedCategory={false}
+                />
                 <Tooltip />
                 <Legend />
-                <Scatter data={packetsSentVsIpData} fill="#8884d8" />
+                <Scatter data={macVsIpData} fill="#82ca9d" />
               </ScatterChart>
             </ResponsiveContainer>
           </Center>

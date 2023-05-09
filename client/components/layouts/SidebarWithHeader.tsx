@@ -96,7 +96,7 @@ export default function SidebarWithHeader({
       </Drawer>
       {/* mobilenav */}
       <MobileNav onOpen={onOpen} session={session} status={status} />
-      <Box ml={{ base: 0, md: 60 }} p="0" minH="89vh">
+      <Box ml={{ base: 0, md: 60 }} p="4" minH="89vh">
         {children}
       </Box>
 
