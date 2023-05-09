@@ -32,7 +32,6 @@ const HomePage: NextPageWithLayout = () => {
   const [networkGraphData, setNetworkGraphData] = useState<NetworkGraphData>()
   const [scanId, setScanId] = useState<number>()
   const router = useRouter()
-  const { id } = router.query
   const [hosts, setHosts] = useState<Host[]>([])
 
   useEffect(() => {

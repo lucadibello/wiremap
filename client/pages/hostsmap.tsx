@@ -52,7 +52,7 @@ function countFilteredHostsIPs(hosts: Host[]): number {
   return totalFilteredIps
 }
 
-const hostsmap: NextPageWithLayout = () => {
+const HostsMapPage: NextPageWithLayout = () => {
   const [markers, setMarkers] = useState<
     { name: string; coordinates: number[]; markerOffset: number }[]
   >([])
@@ -107,7 +107,7 @@ const hostsmap: NextPageWithLayout = () => {
       setMarkers(newMarkers)
     }
     fetchMarkers()
-  }, [])
+  })
 
   return (
     <>
@@ -182,6 +182,6 @@ const hostsmap: NextPageWithLayout = () => {
   )
 }
 
-hostsmap.getLayout = page => <Layout>{page}</Layout>
+HostsMapPage.getLayout = page => <Layout>{page}</Layout>
 
-export default hostsmap
+export default HostsMapPage

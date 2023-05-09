@@ -11,9 +11,8 @@ import {
   AccordionPanel,
   AccordionIcon,
   Link,
-  SimpleGrid,
-  Container,
   useColorModeValue,
+  Container,
 } from '@chakra-ui/react'
 import Layout from '@/components/layouts/Layout'
 import { NextPageWithLayout } from './_app'
@@ -119,7 +118,7 @@ const HelpPage: NextPageWithLayout = () => {
                   </AccordionButton>
                   <AccordionPanel pb={4}>
                     To create an account using Keycloak, visit the Keycloak
-                    login page and click on "Register." Fill out the required
+                    login page and click on &quot;Register&quot;. Fill out the required
                     fields with your personal information and submit the form.
                     You will receive a confirmation email with a link to
                     activate your account.

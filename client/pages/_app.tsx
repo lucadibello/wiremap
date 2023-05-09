@@ -2,7 +2,7 @@ import AllProviders from '@/contexts/AllProviders'
 import '@/styles/globals.css'
 import type { AppProps } from 'next/app'
 import theme from '@/util/theme'
-import { NextComponentType, NextPage, NextPageContext } from 'next'
+import { NextPage } from 'next'
 import { ReactElement, ReactNode } from 'react'
 
 // App with layout
