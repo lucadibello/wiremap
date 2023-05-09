@@ -17,7 +17,6 @@ import Layout from '@/components/layouts/Layout'
 import { getScansWithHosts } from '@/service/scan/scan-service'
 import { Scan } from '@/service/scan/service'
 import { useRouter } from 'next/router'
-import { getNetworkGraph } from '@/service/host/host-service'
 import NextLink from 'next/link'
 
 const ScanCard = ({ scan, onView }: { scan: Scan; onView: () => void }) => (

@@ -26,6 +26,8 @@ type RecorderClient interface {
 	RecordScan(ctx context.Context, in *CreateScanRequest, opts ...grpc.CallOption) (*CreateScanResponse, error)
 	// Add a new host to the given scan.
 	RecordHost(ctx context.Context, in *CreateHostRequest, opts ...grpc.CallOption) (*CreateHostResponse, error)
+	// Check if user has access to the given scan.
+	CheckScanAccess(ctx context.Context, in *CheckScanAccessRequest, opts ...grpc.CallOption) (*CheckScanAccessResponse, error)
 }
 
 type recorderClient struct {
@@ -54,6 +56,15 @@ func (c *recorderClient) RecordHost(ctx context.Context, in *CreateHostRequest, 
 	return out, nil
 }
 
+func (c *recorderClient) CheckScanAccess(ctx context.Context, in *CheckScanAccessRequest, opts ...grpc.CallOption) (*CheckScanAccessResponse, error) {
+	out := new(CheckScanAccessResponse)
+	err := c.cc.Invoke(ctx, "/recorder.Recorder/CheckScanAccess", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecorderServer is the server API for Recorder service.
 // All implementations must embed UnimplementedRecorderServer
 // for forward compatibility
@@ -62,6 +73,8 @@ type RecorderServer interface {
 	RecordScan(context.Context, *CreateScanRequest) (*CreateScanResponse, error)
 	// Add a new host to the given scan.
 	RecordHost(context.Context, *CreateHostRequest) (*CreateHostResponse, error)
+	// Check if user has access to the given scan.
+	CheckScanAccess(context.Context, *CheckScanAccessRequest) (*CheckScanAccessResponse, error)
 	mustEmbedUnimplementedRecorderServer()
 }
 
@@ -74,6 +87,9 @@ func (UnimplementedRecorderServer) RecordScan(context.Context, *CreateScanReques
 }
 func (UnimplementedRecorderServer) RecordHost(context.Context, *CreateHostRequest) (*CreateHostResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RecordHost not implemented")
+}
+func (UnimplementedRecorderServer) CheckScanAccess(context.Context, *CheckScanAccessRequest) (*CheckScanAccessResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CheckScanAccess not implemented")
 }
 func (UnimplementedRecorderServer) mustEmbedUnimplementedRecorderServer() {}
 
@@ -124,6 +140,24 @@ func _Recorder_RecordHost_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Recorder_CheckScanAccess_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckScanAccessRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecorderServer).CheckScanAccess(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/recorder.Recorder/CheckScanAccess",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecorderServer).CheckScanAccess(ctx, req.(*CheckScanAccessRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Recorder_ServiceDesc is the grpc.ServiceDesc for Recorder service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -138,6 +172,10 @@ var Recorder_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RecordHost",
 			Handler:    _Recorder_RecordHost_Handler,
+		},
+		{
+			MethodName: "CheckScanAccess",
+			Handler:    _Recorder_CheckScanAccess_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -47,5 +47,5 @@ queue/
 # Avoid to commit certificates
 certs/
 
-# Avoid to commit elastic search data
+# Avoid to commit elastic search index data
 data/

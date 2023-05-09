@@ -174,6 +174,11 @@ func (s *ScanQuery) collectField(ctx context.Context, opCtx *graphql.OperationCo
 				selectedFields = append(selectedFields, scan.FieldFileSize)
 				fieldSeen[scan.FieldFileSize] = struct{}{}
 			}
+		case "userID":
+			if _, ok := fieldSeen[scan.FieldUserID]; !ok {
+				selectedFields = append(selectedFields, scan.FieldUserID)
+				fieldSeen[scan.FieldUserID] = struct{}{}
+			}
 		case "createdAt":
 			if _, ok := fieldSeen[scan.FieldCreatedAt]; !ok {
 				selectedFields = append(selectedFields, scan.FieldCreatedAt)

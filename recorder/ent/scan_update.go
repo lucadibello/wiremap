@@ -98,6 +98,12 @@ func (su *ScanUpdate) AddFileSize(i int64) *ScanUpdate {
 	return su
 }
 
+// SetUserID sets the "user_id" field.
+func (su *ScanUpdate) SetUserID(s string) *ScanUpdate {
+	su.mutation.SetUserID(s)
+	return su
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (su *ScanUpdate) SetUpdatedAt(t time.Time) *ScanUpdate {
 	su.mutation.SetUpdatedAt(t)
@@ -223,6 +229,11 @@ func (su *ScanUpdate) check() error {
 			return &ValidationError{Name: "file_size", err: fmt.Errorf(`ent: validator failed for field "Scan.file_size": %w`, err)}
 		}
 	}
+	if v, ok := su.mutation.UserID(); ok {
+		if err := scan.UserIDValidator(v); err != nil {
+			return &ValidationError{Name: "user_id", err: fmt.Errorf(`ent: validator failed for field "Scan.user_id": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -258,6 +269,9 @@ func (su *ScanUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if value, ok := su.mutation.AddedFileSize(); ok {
 		_spec.AddField(scan.FieldFileSize, field.TypeInt64, value)
+	}
+	if value, ok := su.mutation.UserID(); ok {
+		_spec.SetField(scan.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := su.mutation.UpdatedAt(); ok {
 		_spec.SetField(scan.FieldUpdatedAt, field.TypeTime, value)
@@ -402,6 +416,12 @@ func (suo *ScanUpdateOne) AddFileSize(i int64) *ScanUpdateOne {
 	return suo
 }
 
+// SetUserID sets the "user_id" field.
+func (suo *ScanUpdateOne) SetUserID(s string) *ScanUpdateOne {
+	suo.mutation.SetUserID(s)
+	return suo
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (suo *ScanUpdateOne) SetUpdatedAt(t time.Time) *ScanUpdateOne {
 	suo.mutation.SetUpdatedAt(t)
@@ -540,6 +560,11 @@ func (suo *ScanUpdateOne) check() error {
 			return &ValidationError{Name: "file_size", err: fmt.Errorf(`ent: validator failed for field "Scan.file_size": %w`, err)}
 		}
 	}
+	if v, ok := suo.mutation.UserID(); ok {
+		if err := scan.UserIDValidator(v); err != nil {
+			return &ValidationError{Name: "user_id", err: fmt.Errorf(`ent: validator failed for field "Scan.user_id": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -592,6 +617,9 @@ func (suo *ScanUpdateOne) sqlSave(ctx context.Context) (_node *Scan, err error) 
 	}
 	if value, ok := suo.mutation.AddedFileSize(); ok {
 		_spec.AddField(scan.FieldFileSize, field.TypeInt64, value)
+	}
+	if value, ok := suo.mutation.UserID(); ok {
+		_spec.SetField(scan.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := suo.mutation.UpdatedAt(); ok {
 		_spec.SetField(scan.FieldUpdatedAt, field.TypeTime, value)

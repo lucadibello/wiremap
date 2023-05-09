@@ -18,6 +18,7 @@ composer:
 # Generate all
 generate:
 	@echo "Generating..."
+	@rm ./internal/graph/schemas/ent.graphql
 	@go generate .
 	@echo "Done!"
 	@make composer

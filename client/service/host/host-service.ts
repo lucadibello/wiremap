@@ -1,6 +1,6 @@
 import { PaginatedResponse, client } from '@/lib/apollo'
 import { Host } from './service'
-import { gql, useQuery } from '@apollo/client'
+import { gql } from '@apollo/client'
 import {
   NetworkGraphData,
   NetworkGraphInput,

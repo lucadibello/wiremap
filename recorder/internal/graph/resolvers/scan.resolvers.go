@@ -6,28 +6,39 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/ent/scan"
 	"github.com/lucadibello/Wiremap/recorder/internal/graph/generated"
+	"github.com/lucadibello/Wiremap/recorder/internal/keycloak"
 )
 
-// CreateScan is the resolver for the createScan field.
-func (r *mutationResolver) CreateScan(ctx context.Context, input ent.CreateScanInput) (*ent.Scan, error) {
-	// Create scan in database
-	scan, err := r.EntClient.Scan.Create().SetInput(input).Save(ctx)
+// DeleteScan is the resolver for the deleteScan field.
+func (r *mutationResolver) DeleteScan(ctx context.Context, id int64) (*ent.Scan, error) {
+	// Ensure that the user is authenticated and has the required permissions
+	sessionKc := keycloak.GetSessionFromContext(ctx)
+	if sessionKc == nil {
+		return nil, fmt.Errorf("missing session in context")
+	}
+
+	// Now, check if scan with given ID exists + if user has access to it
+	hasAccess, err := r.EntClient.Scan.Query().Where(scan.And(
+		scan.ID(id),
+		scan.UserID(sessionKc.UserId),
+	)).Exist(ctx)
 
 	// Check for errors
 	if err != nil {
 		return nil, err
 	}
 
-	// Return created scan
-	return scan, nil
-}
+	// If user has no access to the scan, return error
+	if !hasAccess {
+		return nil, fmt.Errorf("scan with ID %d does not exist or user has no access to it", id)
+	}
 
-// DeleteScan is the resolver for the deleteScan field.
-func (r *mutationResolver) DeleteScan(ctx context.Context, id int64) (*ent.Scan, error) {
 	// Get current time.Time object
 	timeNow := time.Now()
 

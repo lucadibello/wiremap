@@ -639,6 +639,7 @@ type ScanMutation struct {
 	addtotal_packets *int64
 	file_size        *int64
 	addfile_size     *int64
+	user_id          *string
 	created_at       *time.Time
 	updated_at       *time.Time
 	deleted_at       *time.Time
@@ -959,6 +960,42 @@ func (m *ScanMutation) ResetFileSize() {
 	m.addfile_size = nil
 }
 
+// SetUserID sets the "user_id" field.
+func (m *ScanMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ScanMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Scan entity.
+// If the Scan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ScanMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ScanMutation) ResetUserID() {
+	m.user_id = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *ScanMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -1168,7 +1205,7 @@ func (m *ScanMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ScanMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.filename != nil {
 		fields = append(fields, scan.FieldFilename)
 	}
@@ -1180,6 +1217,9 @@ func (m *ScanMutation) Fields() []string {
 	}
 	if m.file_size != nil {
 		fields = append(fields, scan.FieldFileSize)
+	}
+	if m.user_id != nil {
+		fields = append(fields, scan.FieldUserID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, scan.FieldCreatedAt)
@@ -1206,6 +1246,8 @@ func (m *ScanMutation) Field(name string) (ent.Value, bool) {
 		return m.TotalPackets()
 	case scan.FieldFileSize:
 		return m.FileSize()
+	case scan.FieldUserID:
+		return m.UserID()
 	case scan.FieldCreatedAt:
 		return m.CreatedAt()
 	case scan.FieldUpdatedAt:
@@ -1229,6 +1271,8 @@ func (m *ScanMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTotalPackets(ctx)
 	case scan.FieldFileSize:
 		return m.OldFileSize(ctx)
+	case scan.FieldUserID:
+		return m.OldUserID(ctx)
 	case scan.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case scan.FieldUpdatedAt:
@@ -1271,6 +1315,13 @@ func (m *ScanMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFileSize(v)
+		return nil
+	case scan.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
 		return nil
 	case scan.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -1401,6 +1452,9 @@ func (m *ScanMutation) ResetField(name string) error {
 		return nil
 	case scan.FieldFileSize:
 		m.ResetFileSize()
+		return nil
+	case scan.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case scan.FieldCreatedAt:
 		m.ResetCreatedAt()

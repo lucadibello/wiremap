@@ -24,6 +24,12 @@ type Config struct {
 		GraphqlPlaygroundEnabled bool   `yaml:"graphqlPlaygroundEnabled"` // Enable GraphQL playground
 		Host                     string `yaml:"host"`                     // Host to listen on
 		Port                     int    `yaml:"port"`                     // Port to listen on
+		Cors                     struct {
+			Origins []string `yaml:"origins"` // Allowed origins (e.g. ["http://localhost:3000"])
+			Methods []string `yaml:"methods"` // Allowed methods (e.g. ["GET", "POST"])
+			MaxAge  string   `yaml:"maxAge"`  // Maximum age of the request duration (e.g. "10s")
+			Debug   bool     `yaml:"debug"`   // Enable debugging (Do not use in production!)
+		}
 	}
 	Grpc struct {
 		Host string `yaml:"host"` // Host to listen on
@@ -33,6 +39,10 @@ type Config struct {
 			CertFilePath string `yaml:"certFilePath"` // Path to the TLS certificate file
 			KeyFilePath  string `yaml:"keyFilePath"`  // Path to the TLS key file
 		}
+	}
+	Keycloak struct {
+		Url   string `yaml:"url"`   // URL of the Keycloak instance (e.g. "http://localhost:8080")
+		Realm string `yaml:"realm"` // Realm of the Keycloak instance (e.g. "master")
 	}
 }
 
