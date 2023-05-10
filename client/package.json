@@ -27,7 +27,7 @@
     "d3-color": "3.1.0",
     "eslint": "8.37.0",
     "eslint-config-next": "13.2.4",
-    "framer-motion": "^10.10.0",
+    "framer-motion": "^10.12.4",
     "graphql": "^16.6.0",
     "ip": "^1.1.8",
     "next": "13.2.4",
