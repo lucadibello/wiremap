@@ -134,11 +134,12 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
     >
       <Flex h="20" alignItems="center" mx="8" mb={5} justifyContent="space-between">
         <Image
-          src="/logo.png"
+          src={useColorModeValue('/logo-black.png', '/logo-white.png')}
           height={50}
           width={200}
           alt="Wiremap logo"
           priority={true}
+          style={{ height: "auto", width: "auto" }}
         />
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
@@ -206,6 +207,7 @@ interface MobileProps extends FlexProps {
 const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
   const bgColor = useColorModeValue('white', 'gray.900')
   const borderColor = useColorModeValue('gray.200', 'gray.700')
+  const subtitleColor = useColorModeValue('gray.600', 'gray.200')
 
   return (
     <Flex
@@ -230,11 +232,12 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
         display={{ base: 'flex', md: 'none' }}
       >
         <Image
-          src="/logo.png"
+          src={useColorModeValue('/logo-black.png', '/logo-white.png')}
           height={50}
           width={150}
           priority={true}
           alt="Wiremap logo"
+          style={{ height: "auto", width: "auto" }}
         />
       </Box>
 
@@ -266,7 +269,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                     ml="2"
                   >
                     <Text fontSize="sm">{session?.user?.name}</Text>
-                    <Text fontSize="xs" color="gray.600">
+                    <Text fontSize="xs" color={subtitleColor}>
                       User
                     </Text>
                   </VStack>
@@ -304,7 +307,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
               rounded="md"
               colorScheme="teal"
               variant="outline"
-              onClick={() => signIn('keycloak')}
+              onClick={() => signIn('keycloak', { callbackUrl: '/homepage' })}
             >
               Login
             </Button>
