@@ -27,7 +27,6 @@ import {
 import {
   FiHome,
   FiMenu,
-  FiBell,
   FiChevronDown,
   FiRadio,
   FiMessageCircle,
@@ -37,6 +36,7 @@ import { IconType } from 'react-icons'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
 import { signOut, signIn } from 'next-auth/react'
+import { ColorModeSwitcher } from '../ColorModeSwitcher'
 
 interface LinkItemProps {
   name: string
@@ -52,7 +52,6 @@ const linkItems: Array<LinkItemProps> = [
 ]
 
 const profileItems: Array<Omit<LinkItemProps, 'icon'>> = [
-  { name: 'Settings', href: '/settings' },
 ]
 
 if (!process.env.NEXT_PUBLIC_API_ACCOUNT_PAGE) {
@@ -231,12 +230,9 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
       </Text>
 
       <HStack spacing={{ base: '0', md: '6' }}>
-        <IconButton
-          size="lg"
-          variant="ghost"
-          aria-label="open menu"
-          icon={<FiBell />}
-        />
+        {/* Color mode switcher */}
+        <ColorModeSwitcher />
+
         <Flex alignItems={'center'}>
           {status == 'authenticated' && session ? (
             <Menu>
