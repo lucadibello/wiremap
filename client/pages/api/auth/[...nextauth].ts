@@ -75,6 +75,9 @@ export default NextAuth({
       // Save the access token
       token.access_token && (session.accessToken = token.access_token)
 
+      // Save error if any
+      token.error && (session.error = token.error)
+
       // Return the session with the updated fields
       return session
     },
