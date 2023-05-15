@@ -38,6 +38,8 @@ import { Session } from 'next-auth'
 import { signOut, signIn } from 'next-auth/react'
 import { ColorModeSwitcher } from '../ColorModeSwitcher'
 
+import Image from 'next/image';
+
 interface LinkItemProps {
   name: string
   href: string
@@ -131,9 +133,12 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       {...rest}
     >
       <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
-        <Text fontSize="2xl" fontWeight="bold">
-          Wiremap
-        </Text>
+        <Image
+          src="/logo.png"
+          height={50}
+          width={200}
+          alt="Wiremap logo"
+        />
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
       {linkItems.map(link => (
@@ -220,14 +225,16 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
         aria-label="open menu"
         icon={<FiMenu />}
       />
-
-      <Text
+      <Box
         display={{ base: 'flex', md: 'none' }}
-        fontSize="2xl"
-        fontWeight="bold"
       >
-        Wiremap
-      </Text>
+        <Image
+          src="/logo.png"
+          height={50}
+          width={150}
+          alt="Wiremap logo"
+        />
+      </Box>
 
       <HStack spacing={{ base: '0', md: '6' }}>
         {/* Color mode switcher */}
