@@ -138,7 +138,12 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
       {linkItems.map(link => (
-        <NavItem key={link.name} icon={link.icon} href={link.href}>
+        <NavItem
+          key={link.name}
+          icon={link.icon}
+          href={link.href}
+          onClick={onClose}
+        >
           {link.name}
         </NavItem>
       ))}
@@ -246,7 +251,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                     src={
                       session.user?.image ||
                       'https://api.dicebear.com/6.x/bottts-neutral/svg?seed=' +
-                        session.user?.email
+                      session.user?.email
                     }
                   />
                   <VStack
