@@ -8,6 +8,5 @@ export const config = {
     '/help',
     '/profile',
     '/reporting',
-    '/settings',
   ],
 }
