@@ -1,20 +1,38 @@
-import Layout from "@/components/layouts/Layout";
+import GuestLayout from "@/components/layouts/GuestLayout";
 import { NextPageWithLayout } from "./_app";
-import { Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text, useColorModeValue } from "@chakra-ui/react";
+import Image from "next/image";
+import { signIn } from "next-auth/react";
 
 const IndexPage: NextPageWithLayout = () => {
+
+  const logoUri = useColorModeValue('/logo-black.png', '/logo-white.png')
+
   return (
-    <Flex height="100vh" width="100%" display="flex" flexDirection="column">
-      <Text
-        fontSize={["2xl", "4xl"]}
-      >
-        Wiremap
-      </Text>
-      <Text>A sophisticated network mapper and analyser</Text>
-    </Flex>
+    <Flex height="70vh" width="100%" display="flex" flexDirection="column" justifyContent="center" alignItems="center">
+      {/* Webapp logo + slogan */}
+      <Box>
+        <Image
+          src={logoUri}
+          height={200}
+          width={500}
+          priority={true}
+          style={{ height: "auto", width: "auto" }}
+          alt="Wiremap logo"
+        />
+        <Text textAlign={"center"}>A sophisticated network mapper and analyser</Text>
+      </Box>
+
+      {/* Login button */}
+      <Box mt={10}>
+        <Button colorScheme="blue" size="lg" variant={"outline"} onClick={() => signIn('keycloak', { callbackUrl: '/homepage' })}>
+          Login to get started
+        </Button>
+      </Box>
+    </Flex >
   );
 }
 
-IndexPage.getLayout = page => <Layout>{page}</Layout>
+IndexPage.getLayout = page => <GuestLayout>{page}</GuestLayout>
 
 export default IndexPage
