@@ -12,7 +12,7 @@ export const SessionCheckerProvider = ({ children }: SessionCheckerProviderProps
 
   useEffect(() => {
     if (session?.error === "RefreshAccessTokenError") {
-      signIn(); // Force sign in to hopefully resolve error
+      signIn('keycloak', { callbackUrl: '/homepage' }) // Force sign in to hopefully resolve error
     }
   }, [session]);
 
