@@ -132,12 +132,13 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       h="full"
       {...rest}
     >
-      <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
+      <Flex h="20" alignItems="center" mx="8" mb={5} justifyContent="space-between">
         <Image
           src="/logo.png"
           height={50}
           width={200}
           alt="Wiremap logo"
+          priority={true}
         />
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
@@ -232,6 +233,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
           src="/logo.png"
           height={50}
           width={150}
+          priority={true}
           alt="Wiremap logo"
         />
       </Box>
