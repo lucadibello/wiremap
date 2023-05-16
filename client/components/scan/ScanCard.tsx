@@ -1,24 +1,23 @@
 import { Scan } from "@/service/scan/service";
 import { Text, Heading, VStack, HStack, Button, useColorModeValue, Divider, Card, CardBody, Badge } from "@chakra-ui/react";
 import { Link } from '@chakra-ui/next-js'
-import { convertFileSize } from "@/util/files";
+import { compactFilename, convertFileSize } from "@/util/files";
 
 interface ScanCardProps {
   id: number
   scan: Scan
-  onView: () => void
 }
 
-const ScanCard = ({ id, scan, onView }: ScanCardProps) => {
+const ScanCard = ({ id, scan }: ScanCardProps) => {
   const buttonTheme = useColorModeValue('blue', 'teal')
   return (
     <Card
       boxShadow="md"
     >
-      <CardBody>
+      <CardBody w="100%">
         <HStack justifyContent={'space-between'}>
-          <Heading as="h2" size="md" mt={2}>
-            {scan.filename}
+          <Heading size="md" mt={2} mb={2} whiteSpace={'nowrap'} overflow={'hidden'} textOverflow={'ellipsis'}>
+            {compactFilename(scan.filename)}
           </Heading>
           <Badge colorScheme="green" fontSize="sm">
             #{id}
@@ -45,10 +44,12 @@ const ScanCard = ({ id, scan, onView }: ScanCardProps) => {
           </Text>
 
           <HStack spacing={4}>
-            <Button colorScheme={buttonTheme} size="sm" onClick={onView}>
-              View Scan
-            </Button>
-            <Link href={`/scans/${scan.id}/hosts}`}>
+            <Link href={`/scans/${scan.id}`}>
+              <Button colorScheme={buttonTheme} size="sm">
+                View Scan
+              </Button>
+            </Link>
+            <Link href={`/scans/${scan.id}/hosts`}>
               <Button colorScheme={buttonTheme} variant="outline" size="sm">
                 View Hosts
               </Button>
