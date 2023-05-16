@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/lucadibello/Wiremap/recorder/ent"
+	"github.com/lucadibello/Wiremap/recorder/ent/migrate"
 	"github.com/lucadibello/Wiremap/recorder/internal/config"
 
 	_ "github.com/lib/pq"
@@ -36,7 +37,7 @@ func GetPostgresClient(config *config.Config, logger *log.Logger) (*Postgres, er
 	}
 
 	// Run the auto migration tool.
-	if err := client.Schema.Create(context.Background()); err != nil {
+	if err := client.Schema.Create(context.Background(), migrate.WithGlobalUniqueID(true)); err != nil {
 		return nil, err
 	}
 

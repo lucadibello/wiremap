@@ -2,13 +2,11 @@ export { default } from 'next-auth/middleware'
 
 export const config = {
   matcher: [
-    '/dashboard',
-    '/alerts',
-    '/details',
-    '/health',
+    '/homepage',
+    '/scans',
+    '/scans/[id]',
     '/help',
     '/profile',
     '/reporting',
-    '/settings',
   ],
 }

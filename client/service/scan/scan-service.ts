@@ -1,7 +1,42 @@
 import { PaginatedResponse, client } from '@/lib/apollo'
-import { FileUploadApiResponse, Scan } from './service'
+import { FileUploadApiResponse, Scan, ScanWithHosts } from './service'
 import { gql } from '@apollo/client'
 import { uploadFile } from '@/lib/uploader'
+import { NodeResponse } from '../service'
+
+const getScan = async (scanId: number): Promise<ScanWithHosts> => {
+  const { data } = await client.query<NodeResponse<ScanWithHosts>>({
+    query: gql`
+      query Node($nodeId: ID!) {
+        node(id: $nodeId) {
+          ... on Scan {
+            id
+            filename
+            totalHosts
+            totalPackets
+            fileSize
+            userID
+            createdAt
+            updatedAt
+            deletedAt
+            hosts {
+              id
+              isIpv4
+              ip
+              mac
+              packetsSent
+            }
+          }
+        }
+      }
+    `,
+    variables: {
+      nodeId: scanId.toString(),
+    },
+  })
+
+  return data.node
+}
 
 const getScans = async (): Promise<Scan[]> => {
   const { data } = await client.query<PaginatedResponse<'scans', Scan>>({
@@ -19,38 +54,6 @@ const getScans = async (): Promise<Scan[]> => {
               totalPackets
               updatedAt
               id
-            }
-          }
-        }
-      }
-    `,
-  })
-
-  return data.scans.edges.map(edge => edge.node)
-}
-
-const getScansWithHosts = async (): Promise<Scan[]> => {
-  const { data } = await client.query<PaginatedResponse<'scans', Scan>>({
-    query: gql`
-      query {
-        scans {
-          edges {
-            node {
-              id
-              filename
-              totalHosts
-              totalPackets
-              fileSize
-              createdAt
-              updatedAt
-              deletedAt
-              hosts {
-                id
-                ip
-                isIpv4
-                mac
-                packetsSent
-              }
             }
           }
         }
@@ -123,8 +126,6 @@ const startScan = async (fileId: string): Promise<number> => {
     },
   })
 
-  console.log(data)
-
   if (data && data.startScan) {
     return Promise.resolve(data.startScan)
   } else {
@@ -132,4 +133,4 @@ const startScan = async (fileId: string): Promise<number> => {
   }
 }
 
-export { getScans, uploadPCAP, startScan, getScansWithHosts }
+export { getScan, getScans, uploadPCAP, startScan }

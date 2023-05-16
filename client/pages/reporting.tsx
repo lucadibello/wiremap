@@ -18,52 +18,72 @@ import {
   Th,
   Td,
   TableCaption,
-  useBreakpointValue,
-  StackDirection,
   Container,
-  useColorMode,
+  TableContainer,
+  ButtonGroup,
+  IconButton,
+  Icon,
+  Tooltip,
+  useColorModeValue,
+  useDisclosure,
+  Portal,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
+  Divider
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from './_app'
 import Layout from '@/components/layouts/Layout'
+import { FiEye, FiTrash } from 'react-icons/fi'
 
 interface Note {
   id: number
   title: string
   date: string
   description: string
-  tag: string
+  priority: 'high' | 'important' | 'normal' | 'done'
 }
 
 const ReportingPage: NextPageWithLayout = () => {
   const loadNotes = () => {
-    if (typeof window !== 'undefined') {
-      const storedNotes = window.localStorage.getItem('notes')
-      return storedNotes ? JSON.parse(storedNotes) : []
-    }
-    return []
+    const storedNotes = localStorage.getItem('notes')
+    return storedNotes ? JSON.parse(storedNotes) : []
   }
 
   const [notes, setNotes] = useState<Note[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [tag, setTag] = useState('normal')
-  const { colorMode } = useColorMode()
-  const containerBg = colorMode === 'light' ? 'gray.100' : 'gray.800'
-  const tableBg = colorMode === 'light' ? 'gray.50' : 'gray.700'
-  const textColor = colorMode === 'light' ? 'black' : 'white'
+  const [priority, setPriority] = useState('normal')
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null)
+
+  const containerBg = useColorModeValue('gray.100', 'gray.800')
+  const tableBg = useColorModeValue('gray.50', 'gray.700')
+  const textColor = useColorModeValue('black', 'white')
+
+  const { isOpen, onOpen, onClose } = useDisclosure()
 
   const truncate = (text: string) => {
     return text.length > 30 ? text.substring(0, 30) + '...' : text
   }
 
   useEffect(() => {
+    console.log('load notes', loadNotes())
     setNotes(loadNotes())
   }, [])
 
+  // Clear note on modal close
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('notes', JSON.stringify(notes))
+    if (!isOpen) {
+      setSelectedNote(null)
     }
+  }, [isOpen])
+
+  useEffect(() => {
+    localStorage.setItem('notes', JSON.stringify(notes))
   }, [notes])
 
   const addNote = () => {
@@ -72,16 +92,16 @@ const ReportingPage: NextPageWithLayout = () => {
       title,
       date: new Date().toLocaleDateString(),
       description,
-      tag,
+      priority,
     }
     setNotes((prevNotes: any) => [...prevNotes, newNote])
     setTitle('')
     setDescription('')
-    setTag('normal')
+    setPriority('normal')
   }
 
-  const getTagColor = (tagValue: string) => {
-    switch (tagValue) {
+  const getPriorityColor = (priorityValue: string) => {
+    switch (priorityValue) {
       case 'high':
         return 'red.500'
       case 'important':
@@ -94,17 +114,18 @@ const ReportingPage: NextPageWithLayout = () => {
         return 'gray.500'
     }
   }
-  const stackDirection = useBreakpointValue<StackDirection | undefined>({
-    base: 'column',
-    md: 'row',
-  })
 
   return (
     <Container maxW="container.xl" py={12}>
-      <Heading mb={6} color={textColor}>
-        Reporting Page
+      <Heading mb={2} color={textColor}>
+        Reporting
       </Heading>
-      <Stack direction={stackDirection} spacing={{ base: '20px', md: '40px' }}>
+      <Text mb={6} color={textColor}>
+        With this page, you can add notes about your scans.
+      </Text>
+
+      <Divider mb={6} />
+      <Stack direction={{ base: 'column', xl: 'row' }} spacing={{ base: '20px', md: '40px' }}>
         <Box
           width="100%"
           p={5}
@@ -125,9 +146,9 @@ const ReportingPage: NextPageWithLayout = () => {
                 onChange={e => setDescription(e.target.value)}
               />
             </FormControl>
-            <FormControl id="noteTag">
-              <FormLabel>Tag</FormLabel>
-              <Select value={tag} onChange={e => setTag(e.target.value)}>
+            <FormControl id="notePriority">
+              <FormLabel>Priority</FormLabel>
+              <Select value={priority} onChange={e => setPriority(e.target.value)}>
                 <option value="high">High</option>
                 <option value="important">Important</option>
                 <option value="normal">Normal</option>
@@ -146,27 +167,59 @@ const ReportingPage: NextPageWithLayout = () => {
           bg={tableBg}
           flexGrow={1}
         >
-          <Table variant="simple">
-            <TableCaption>Notes List</TableCaption>
-            <Thead>
-              <Tr>
-                <Th>Title</Th>
-                <Th>Date</Th>
-                <Th>Description</Th>
-                <Th>Tag</Th>
-              </Tr>
-            </Thead>
-            <Tbody>
-              {notes.map((note: Note) => (
-                <Tr key={note.id}>
-                  <Td>{truncate(note.title)}</Td>
-                  <Td>{note.date}</Td>
-                  <Td>{truncate(note.description)}</Td>
-                  <Td color={getTagColor(note.tag)}>{note.tag}</Td>
+          <TableContainer>
+            <Table variant="simple">
+              <TableCaption>Notes List</TableCaption>
+              <Thead>
+                <Tr>
+                  <Th>Title</Th>
+                  <Th>Date</Th>
+                  <Th>Description</Th>
+                  <Th>Priority</Th>
+                  <Th></Th>
                 </Tr>
-              ))}
-            </Tbody>
-          </Table>
+              </Thead>
+              <Tbody>
+                {notes.map((note: Note) => (
+                  <Tr key={note.id}>
+                    <Td>{truncate(note.title)}</Td>
+                    <Td>{note.date}</Td>
+                    <Td>{truncate(note.description)}</Td>
+                    <Td color={getPriorityColor(note.priority)}>{note.priority}</Td>
+                    <Td>
+                      <ButtonGroup>
+                        {/* View button */}
+                        <Tooltip label="View note" hasArrow>
+                          <IconButton
+                            aria-label="View note"
+                            icon={<Icon as={FiEye} />}
+                            variant="ghost"
+                            colorScheme="blue"
+                            onClick={() => {
+                              setSelectedNote(note)
+                              onOpen()
+                            }}
+                          />
+                        </Tooltip>
+                        {/* Delete button */}
+                        <Tooltip label="Delete note" hasArrow>
+                          <IconButton
+                            aria-label="Delete note"
+                            icon={<Icon as={FiTrash} />}
+                            variant="ghost"
+                            colorScheme="red"
+                            onClick={() => {
+                              setNotes(notes.filter(n => n.id !== note.id))
+                            }}
+                          />
+                        </Tooltip>
+                      </ButtonGroup>
+                    </Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </TableContainer>
           {notes.length === 0 && (
             <Text
               fontSize="xl"
@@ -180,6 +233,53 @@ const ReportingPage: NextPageWithLayout = () => {
           )}
         </Box>
       </Stack>
+
+      {/* Modal */}
+      {selectedNote && (
+        <Portal>
+          <Modal isOpen={isOpen} onClose={onClose}>
+            <ModalOverlay />
+            <ModalContent>
+              <ModalHeader>{selectedNote.title}</ModalHeader>
+              <ModalCloseButton />
+              <ModalBody>
+                <FormControl>
+                  <FormLabel>Note description</FormLabel>
+                  <Textarea value={selectedNote.description} readOnly />
+                </FormControl>
+
+                <FormControl my={2}>
+                  <FormLabel display="inline">Note priority:</FormLabel>
+                  <Text display="inline" color={getPriorityColor(selectedNote.priority)} textTransform={'capitalize'} fontWeight={'bold'} fontSize={'lg'} mb={2}>
+                    {selectedNote.priority}
+                  </Text>
+                </FormControl>
+
+                <FormControl my={2}>
+                  <FormLabel display="inline">Created at:</FormLabel>
+                  <Text display="inline">{selectedNote.date}</Text>
+                </FormControl>
+              </ModalBody>
+
+              <ModalFooter>
+                <Button colorScheme='blue' mr={3} onClick={onClose}>
+                  Close
+                </Button>
+                <Button
+                  variant='ghost'
+                  colorScheme='red'
+                  onClick={() => {
+                    setNotes(notes.filter(n => n.id !== selectedNote.id))
+                    onClose()
+                  }}
+                >
+                  Delete note
+                </Button>
+              </ModalFooter>
+            </ModalContent>
+          </Modal>
+        </Portal>
+      )}
     </Container>
   )
 }
