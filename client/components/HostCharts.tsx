@@ -142,7 +142,7 @@ const HostCharts = ({
   }))
 
   return (
-    <VStack spacing={8}>
+    <VStack spacing={8} h={"125vh"} overflowY="scroll">
       <Box overflowX="scroll" display="flex" width="100%">
         <Grid templateColumns="repeat(3, 1fr)" gap={4}>
           {/* Packet count by IPv4 and IPv6 */}
@@ -441,7 +441,7 @@ const HostCharts = ({
           </Center>
         </VStack>
       </Box>
-    </VStack>
+    </VStack >
   )
 }
 

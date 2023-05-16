@@ -16,6 +16,7 @@ import {
   ListItem,
   List,
   ListIcon,
+  Badge,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
 import { NextPageWithLayout } from '../_app'
@@ -32,7 +33,7 @@ import Link from 'next/link'
 import HostTimeline from '@/components/nodegraph/HostTimeline'
 
 const HomePage: NextPageWithLayout = () => {
-  const [resizableHeight, setResizableHeight] = useState('30%')
+  const [resizableHeight, setResizableHeight] = useState<number>(400)
   const [packetsData, setPacketsData] = useState([])
   const [networkGraphData, setNetworkGraphData] = useState<NetworkGraphData>()
   const [scan, setScan] = useState<ScanWithHosts>()
@@ -98,22 +99,13 @@ const HomePage: NextPageWithLayout = () => {
     })
   }, [scanIdFromUrl, toast])
 
-  const handleResizeStop = (
-    _e: any,
-    _direction: any,
-    ref: { style: { height: React.SetStateAction<string> } },
-    _d: any
-  ) => {
-    setResizableHeight(ref.style.height)
-  }
-
-  const bgColor = useColorModeValue('white', 'gray.800')
   const textColor = useColorModeValue('black', 'white')
   const graphBgColor = useColorModeValue('gray.200', 'black')
+  const bgColor = useColorModeValue('gray.100', 'gray.900')
 
   if (isLoadingScan || isLoadingNetworkGraph || !scan || !networkGraphData) {
     return (
-      <Flex height="80vh" width="100%" alignItems="center" justifyContent="center">
+      <Flex height="90vh" width="100%" alignItems="center" justifyContent="center">
         <CircularProgress isIndeterminate color="blue.500" />
       </Flex >
     )
@@ -121,7 +113,7 @@ const HomePage: NextPageWithLayout = () => {
 
   if (hasError) {
     return (
-      <Flex height="80vh" width="100%" alignItems="center" justifyContent="center" flexDir={"column"} gap={4}>
+      <Flex height="90vh" width="100%" alignItems="center" justifyContent="center" flexDir={"column"} gap={4}>
         {/* Error icon */}
         <Icon as={FiAlertCircle} w={12} h={12} color="red.500" />
 
@@ -137,7 +129,7 @@ const HomePage: NextPageWithLayout = () => {
   }
 
   return (
-    <Box height={"100vh"} width="100%" display="flex" flexDirection="column">
+    <Box height={"90vh"} overflowY="hidden">
       {/* Button to go back to scans */}
       <HStack spacing={3} alignItems="center">
         <IconButton
@@ -181,7 +173,7 @@ const HomePage: NextPageWithLayout = () => {
 
       <Divider mb={4} mt={2} />
 
-      <Box flex="1">
+      <Box height={"full"}>
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
@@ -211,7 +203,10 @@ const HomePage: NextPageWithLayout = () => {
               paddingTop: '2px',
             },
           }}
-          onResizeStop={handleResizeStop}
+          onResizeStop={(e, direction, ref, d) => {
+            console.log(d.height, resizableHeight + d.height)
+            setResizableHeight(resizableHeight + d.height)
+          }}
         >
           <Box
             className={styles['graph-container']}
@@ -230,20 +225,24 @@ const HomePage: NextPageWithLayout = () => {
             )}
           </Box>
         </Resizable>
-        <Box bg={"gray.100"} mt={4}>
+        <Box bg={"gray.100"} backgroundColor={bgColor} mt={4} overflowY="scroll" position="relative" height={"100%"}>
           {/* Host timeline */}
-          <Box overflowX="scroll" width="full">
+          <Box width="full" p={4} borderRadius="md" mb={4}>
+            <Heading as="h2" size="md" color={textColor} mb={2}>
+              Host timeline <Badge colorScheme="green">{packetsData.length.toLocaleString()} packet{packetsData.length > 1 ? "s" : ""}</Badge>
+            </Heading>
+            <Divider mb={5} />
             <HostTimeline packetsData={packetsData} />
           </Box>
 
-          {/* Host Network statistics chart */}
-          <Box my={4}>
-            <Heading as="h2" size="lg">
-              Network Statistics
+
+          {/* Host charts */}
+          <Box width="full">
+            <Heading as="h2" size="md" color={textColor} mb={2}>
+              Scan statistics
             </Heading>
-            <HostCharts
-              scanHosts={scan?.hosts}
-            />
+            <Divider mb={5} />
+            <HostCharts scanHosts={scan.hosts} />
           </Box>
         </Box>
       </Box>

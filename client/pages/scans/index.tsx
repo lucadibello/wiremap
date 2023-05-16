@@ -17,9 +17,6 @@ import ScanCard from '@/components/scan/ScanCard'
 
 const ScansPage: NextPageWithLayout = () => {
   const [scans, setScans] = useState<Scan[]>([])
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     getScans()

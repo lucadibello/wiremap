@@ -1,5 +1,5 @@
-//UDP, TCP ,IPV4, IPV6 version of timeline
-import { Box, BoxProps, useColorMode } from '@chakra-ui/react'
+// UDP, TCP ,IPV4, IPV6 version of timeline
+import { Box, BoxProps } from '@chakra-ui/react'
 import React, { useEffect, useRef } from 'react'
 import { Timeline as VisTimeline } from 'vis-timeline/standalone'
 import { DataSet } from 'vis-network/standalone'
@@ -10,7 +10,6 @@ import { Packet } from '@/service/packet/service'
 const HostTimeline = ({ packetsData }: { packetsData: Packet[] }) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const timelineRef = useRef<VisTimeline | null>(null)
-  const { colorMode } = useColorMode()
 
   const containerStyles: BoxProps = {
     width: '100%',
@@ -20,38 +19,6 @@ const HostTimeline = ({ packetsData }: { packetsData: Packet[] }) => {
     borderRadius: 'md',
     overflow: 'hidden',
   }
-
-  const innerTimelineStyles = `
-      .timeline-container .vis-timeline {
-        border: none;
-        background-color: ${colorMode === 'light' ? 'white' : 'black'};
-      }
-
-      .timeline-container .vis-time-axis .vis-text {
-        font-size: 0.8rem;
-        color: ${colorMode === 'light' ? '#333' : 'white'};
-      }
-
-      .timeline-container .vis-item .vis-item-content {
-        background-color: #3182ce;
-        color: white;
-        border: none;
-        border-radius: 3px;
-        padding: 0.2rem 0.4rem;
-      }
-
-      .timeline-container .vis-item.vis-point .vis-item-content {
-        background-color: #3182ce;
-        border: none;
-        border-radius: 50%;
-        padding: 0;
-      }
-
-      .timeline-container .vis-item.vis-background {
-        background-color: #edf2f7;
-        border: none;
-      }
-    `
 
   useEffect(() => {
     const groups = [
@@ -114,14 +81,11 @@ const HostTimeline = ({ packetsData }: { packetsData: Packet[] }) => {
   }, [packetsData])
 
   return (
-    <>
-      <style>{innerTimelineStyles}</style>
-      <Box
-        ref={containerRef}
-        className="timeline-container"
-        {...containerStyles}
-      />
-    </>
+    <Box
+      ref={containerRef}
+      className="timeline-container"
+      {...containerStyles}
+    />
   )
 }
 
