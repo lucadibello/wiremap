@@ -69,7 +69,6 @@ interface FieldQueryBuilderProps {
   onQueryUpdate: (_query: QueryOperation[]) => void
 }
 
-
 const queryKindColor = "gray.300"
 const connectorColor = "purple.300"
 
@@ -214,6 +213,7 @@ const AddQueryElementMenu = <T,>({ title, options, onSelect, stringify }: { titl
 }
 
 const QueryElement = ({ backgroundColor, text }: QueryElementProps) => {
+
   return (
     <Flex
       backgroundColor={backgroundColor}
@@ -224,8 +224,8 @@ const QueryElement = ({ backgroundColor, text }: QueryElementProps) => {
       alignItems="center"
       justifyContent="center"
     >
-      <Text>{text}</Text>
-    </Flex>
+      <Text color="black">{text}</Text>
+    </Flex >
   )
 }
 
