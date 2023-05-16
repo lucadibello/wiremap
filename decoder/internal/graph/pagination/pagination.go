@@ -30,9 +30,6 @@ func DecodeCursor(cursor *string) (*Cursor, error) {
 		return nil, err
 	}
 
-	// Print decoded cursor
-	fmt.Println(string(decoded))
-
 	// Split the cursor
 	split := strings.Split(string(decoded), "|")
 	if len(split) != 3 {
