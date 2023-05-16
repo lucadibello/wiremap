@@ -19,7 +19,7 @@ import {
   Badge,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
-import { NextPageWithLayout } from '../_app'
+import { NextPageWithLayout } from '../../_app'
 import Layout from '@/components/layouts/Layout'
 import StarGraph from '@/components/nodegraph/d3graph'
 import { NetworkGraphData } from '@/service/networkgraph/service'
@@ -204,7 +204,6 @@ const HomePage: NextPageWithLayout = () => {
             },
           }}
           onResizeStop={(e, direction, ref, d) => {
-            console.log(d.height, resizableHeight + d.height)
             setResizableHeight(resizableHeight + d.height)
           }}
         >
