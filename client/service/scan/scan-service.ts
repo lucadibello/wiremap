@@ -126,8 +126,6 @@ const startScan = async (fileId: string): Promise<number> => {
     },
   })
 
-  console.log(data)
-
   if (data && data.startScan) {
     return Promise.resolve(data.startScan)
   } else {
