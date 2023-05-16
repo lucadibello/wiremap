@@ -10,16 +10,19 @@ import {
 } from '@chakra-ui/react'
 import { NextPageWithLayout } from '../_app'
 import Layout from '@/components/layouts/Layout'
-import { getScansWithHosts } from '@/service/scan/scan-service'
+import { getScans } from '@/service/scan/scan-service'
 import { Scan } from '@/service/scan/service'
 import { useRouter } from 'next/router'
 import ScanCard from '@/components/scan/ScanCard'
 
 const ScansPage: NextPageWithLayout = () => {
   const [scans, setScans] = useState<Scan[]>([])
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
-    getScansWithHosts()
+    getScans()
       .then(scans => setScans(scans))
       .catch(error => console.error(error))
   }, [])
@@ -63,9 +66,6 @@ const ScansPage: NextPageWithLayout = () => {
               id={idx + 1}
               key={scan.id}
               scan={scan}
-              onView={() => {
-                router.push(`/scans/${scan.id}`)
-              }}
             />
           ))}
         </SimpleGrid>
