@@ -17,6 +17,7 @@ import {
   List,
   ListIcon,
   Badge,
+  Spacer,
 } from '@chakra-ui/react'
 import { Resizable } from 're-resizable'
 import { NextPageWithLayout } from '../../_app'
@@ -236,12 +237,13 @@ const HomePage: NextPageWithLayout = () => {
 
 
           {/* Host charts */}
-          <Box width="full">
+          <Box width="full" height={"full"}>
             <Heading as="h2" size="md" color={textColor} mb={2}>
               Scan statistics
             </Heading>
             <Divider mb={5} />
             <HostCharts scanHosts={scan.hosts} />
+            <Spacer height={"500px"} />
           </Box>
         </Box>
       </Box>
