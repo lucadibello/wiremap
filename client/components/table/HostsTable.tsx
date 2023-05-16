@@ -19,6 +19,13 @@ export const defaultColumns: DeepKeys<Host>[] = [
 
 const generateColumns = (columns: DeepKeys<Host>[]) => {
   return columns.map(column => {
+    if (column === "packetsSent") {
+      return columnHelper.accessor(column, {
+        cell: (row) => row.getValue(),
+        header: "Packets Sent"
+      })
+    }
+
     return columnHelper.accessor(column, {
       cell: (row) => row.getValue(),
     })
