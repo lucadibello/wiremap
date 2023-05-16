@@ -16,7 +16,7 @@ const IndexPage: NextPageWithLayout = () => {
           src={logoUri}
           height={200}
           width={500}
-          priority={true}
+          priority={false}
           style={{ height: "auto", width: "auto" }}
           alt="Wiremap logo"
         />

@@ -140,7 +140,7 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
             height={50}
             width={150}
             alt="Wiremap logo"
-            priority={true}
+            priority={false}
             style={{ height: "auto", width: "auto" }}
           />
         </Box>
@@ -238,7 +238,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
           src={useColorModeValue('/logo-black.png', '/logo-white.png')}
           height={50}
           width={100}
-          priority={true}
+          priority={false}
           alt="Wiremap logo"
           style={{ height: "auto", width: "auto" }}
         />

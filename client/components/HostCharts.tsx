@@ -22,14 +22,11 @@ import {
   LineChart,
 } from 'recharts'
 import { Host } from '@/service/host/service'
-import HostTimeline from './nodegraph/HostTimeline'
 
 const HostCharts = ({
   scanHosts,
-  packetsData,
 }: {
   scanHosts: Host[]
-  packetsData: any
 }) => {
   const ipv4Count = scanHosts.filter(host => host.isIpv4).length
   const ipv6Count = scanHosts.length - ipv4Count
@@ -146,16 +143,6 @@ const HostCharts = ({
 
   return (
     <VStack spacing={8}>
-      <Box overflowX="scroll" display="flex" width="100%">
-        <HostTimeline packetsData={packetsData} />
-      </Box>
-
-      <Box display="flex" alignItems="center" justifyContent="space-between">
-        <Heading as="h2" size="lg">
-          Network Statistics
-        </Heading>
-      </Box>
-
       <Box overflowX="scroll" display="flex" width="100%">
         <Grid templateColumns="repeat(3, 1fr)" gap={4}>
           {/* Packet count by IPv4 and IPv6 */}

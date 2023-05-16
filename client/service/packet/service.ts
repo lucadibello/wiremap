@@ -1,5 +1,5 @@
 export interface PacketsByHostInput {
-  hostId: string
+  hostId: number
   scanId: number
   pagination: PaginationInput
 }

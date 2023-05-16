@@ -250,16 +250,16 @@ interface NodeTooltipProps {
   isOpen: boolean
   onClose: () => void
   position: { x: number; y: number }
-  onUpdateTimelineClick: (_hostId: string) => void
+  onUpdateTimelineClick: (_hostId: number) => void
 }
 
-const NodeTooltip: React.FC<NodeTooltipProps> = ({
+const NodeTooltip = ({
   host,
   isOpen,
   onClose,
   position,
   onUpdateTimelineClick,
-}) => {
+}: NodeTooltipProps) => {
   if (!host) return null
 
   return (
@@ -287,7 +287,7 @@ const NodeTooltip: React.FC<NodeTooltipProps> = ({
             <Button
               size="sm"
               colorScheme="blue"
-              onClick={() => onUpdateTimelineClick(host.id.toString())} // convert host.id to string
+              onClick={() => onUpdateTimelineClick(host.id)}
             >
               Update Timeline
             </Button>
@@ -309,7 +309,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
   const { isOpen, onOpen, onClose } = useDisclosure()
   const [hoveredHost, setHoveredHost] = useState<Host | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
-  const [selectedHostId, setSelectedHostId] = useState<string | undefined>()
+  const [selectedHostId, setSelectedHostId] = useState<number | undefined>()
   const [isClustered, setIsClustered] = useState(false)
   const [physicsEnabled, setPhysicsEnabled] = useState(false)
   const { colorMode } = useColorMode()
@@ -327,7 +327,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
     hasNextPage: false,
   })
 
-  const handleUpdateTimelineClick = async (hostId: string) => {
+  const handleUpdateTimelineClick = async (hostId: number) => {
     if (hostId && scanId !== undefined) {
       const packetsData = await getPacketsByHost({
         hostId: hostId,
