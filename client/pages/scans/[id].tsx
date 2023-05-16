@@ -137,9 +137,8 @@ const HomePage: NextPageWithLayout = () => {
   }
 
   return (
-    <Box height="100vh" width="100%" display="flex" flexDirection="column">
+    <Box height={"100vh"} width="100%" display="flex" flexDirection="column">
       {/* Button to go back to scans */}
-
       <HStack spacing={3} alignItems="center">
         <IconButton
           aria-label="Go back to scans"
@@ -186,7 +185,7 @@ const HomePage: NextPageWithLayout = () => {
         <Resizable
           className={styles['resizable-container']}
           size={{ width: '100%', height: resizableHeight }}
-          minHeight={100}
+          minHeight={"15%"}
           maxHeight="100%"
           enable={{
             top: false,
@@ -200,8 +199,16 @@ const HomePage: NextPageWithLayout = () => {
           }}
           handleStyles={{
             bottom: {
-              height: '40px',
-              background: '#ccc',
+              /* DRAG BAR */
+              height: '8px',
+              width: '100%',
+              background: 'transparent',
+              cursor: 'row-resize',
+              borderTop: '3px solid #aaa',
+              borderBottom: '3px solid #aaa',
+              margin: '0px',
+              zIndex: 1,
+              paddingTop: '2px',
             },
           }}
           onResizeStop={handleResizeStop}
@@ -223,7 +230,7 @@ const HomePage: NextPageWithLayout = () => {
             )}
           </Box>
         </Resizable>
-        <Box bg={"red"}>
+        <Box bg={"gray.100"} mt={4}>
           {/* Host timeline */}
           <Box overflowX="scroll" width="full">
             <HostTimeline packetsData={packetsData} />
