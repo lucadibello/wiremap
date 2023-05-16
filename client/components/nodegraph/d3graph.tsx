@@ -572,7 +572,7 @@ const StarGraph: React.FC<StarGraphProps> = ({
           Previous Packets
         </Button>
         <Button
-          //isDisabled={!pageInfo.hasNextPage}
+          isDisabled={!pageInfo.hasNextPage}
           onClick={handleNextPacketsClick}
         >
           Next Packets
