@@ -16,41 +16,33 @@ import Layout from '@/components/layouts/Layout'
 import StarGraph from '@/components/nodegraph/d3graph'
 import { NetworkGraphData } from '@/service/networkgraph/service'
 import { useRouter } from 'next/router'
-import { Host } from '@/service/host/service'
 import HostCharts from '@/components/HostCharts'
 import { getNetworkGraph } from '@/service/host/host-service'
-import { getScansWithHosts } from '@/service/scan/scan-service'
+import { getScan } from '@/service/scan/scan-service'
+import { ScanWithHosts } from '@/service/scan/service'
 
 const HomePage: NextPageWithLayout = () => {
   const [resizableHeight, setResizableHeight] = useState('30%')
   const [packetsData, setPacketsData] = useState([])
 
-  const handleUpdateTimeline = (data: any) => {
-    setPacketsData(data)
-  }
-
   const [networkGraphData, setNetworkGraphData] = useState<NetworkGraphData>()
-  const [scanId, setScanId] = useState<number>()
+  const [scan, setScan] = useState<ScanWithHosts>()
+
   const router = useRouter()
-  const [hosts, setHosts] = useState<Host[]>([])
+
+  // Extract scan id from url
+  const scanIdFromUrl = parseInt(router.query.id as string)
 
   useEffect(() => {
-    const fetchData = async () => {
-      const scanIdFromUrl = parseInt(router.query.id as string)
-      if (!isNaN(scanIdFromUrl)) {
-        const scans = await getScansWithHosts()
-        const scan = scans.find(scan => scan.id === scanIdFromUrl)
-
-        if (scan) {
-          setScanId(scan.id)
-          setHosts(scan.hosts)
-          const networkData = await getNetworkGraph({ scanId: scan.id })
-          setNetworkGraphData(networkData)
-        }
-      }
-    }
-    fetchData()
-  }, [router.query.id])
+    getScan(scanIdFromUrl).then((scan) => {
+      // Set scan
+      setScan(scan)
+      // Now, fetch the network graph
+      getNetworkGraph({ scanId: scan.id }).then((networkData) => {
+        setNetworkGraphData(networkData)
+      })
+    }).catch(console.error)
+  })
 
   const handleResizeStop = (
     _e: any,
@@ -97,12 +89,12 @@ const HomePage: NextPageWithLayout = () => {
             fontSize="xl"
             backgroundColor={useColorModeValue('gray.200', 'black')}
           >
-            {networkGraphData && hosts.length > 0 && (
+            {networkGraphData && scan && (
               <StarGraph
-                scanId={scanId}
+                scanId={scan.id}
                 hosts={networkGraphData.nodes}
-                scanHosts={hosts}
-                onUpdateTimeline={handleUpdateTimeline}
+                scanHosts={scan.hosts}
+                onUpdateTimeline={setPacketsData}
               />
             )}
           </Box>
@@ -114,12 +106,12 @@ const HomePage: NextPageWithLayout = () => {
             </TabList>
             <TabPanels>
               <TabPanel>
-                <HostCharts
-                  scanHosts={hosts}
-                  scanId={scanId}
-                  packetsData={packetsData}
-                  onUpdateTimeline={handleUpdateTimeline}
-                />
+                {scan && (
+                  <HostCharts
+                    scanHosts={scan?.hosts}
+                    packetsData={packetsData}
+                  />
+                )}
               </TabPanel>
             </TabPanels>
           </Tabs>
