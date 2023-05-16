@@ -245,7 +245,7 @@ const ReportingPage: NextPageWithLayout = () => {
               <ModalBody>
                 <FormControl>
                   <FormLabel>Note description</FormLabel>
-                  <Textarea value={selectedNote.description} />
+                  <Textarea value={selectedNote.description} readOnly />
                 </FormControl>
 
                 <FormControl my={2}>
