@@ -70,7 +70,6 @@ const NewScanPage: NextPageWithLayout = () => {
               isClosable: true,
             })
           }).finally(() => {
-            console.log('Scan finished')
             setIsScanning(false)
           })
       })
