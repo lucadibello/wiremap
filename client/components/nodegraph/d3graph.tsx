@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Link } from '@chakra-ui/next-js'
 import {
   Popover,
   PopoverTrigger,
@@ -14,7 +15,6 @@ import {
   useColorMode,
   Button,
   Flex,
-  Link,
   HStack,
 } from '@chakra-ui/react'
 import {
@@ -29,7 +29,6 @@ import 'vis-network/styles/vis-network.css'
 import { Host } from '@/service/host/service'
 import { NetworkGraphNode } from '@/service/networkgraph/service'
 import { getPacketsByHost } from '@/service/host/host-service'
-import NextLink from 'next/link'
 
 interface BaseNode {
   id: string
@@ -578,47 +577,18 @@ const StarGraph: React.FC<StarGraphProps> = ({
           Next Packets
         </Button>
       </HStack>
-      <Flex position="absolute" top={2} right={2} zIndex={2}>
-        <NextLink href={`/hosts?hosts=${JSON.stringify(scanHosts)}`} passHref>
-          <Link
-            as="button"
-            colorScheme="teal"
-            size="sm"
-            textDecoration="none"
-            p={2}
-            borderWidth={1}
-            borderRadius="md"
-            borderColor="teal.500"
-            _hover={{
-              backgroundColor: 'teal.500',
-              color: 'white',
-            }}
-          >
+      <Flex position="absolute" top={2} right={2} zIndex={2} gap={2}>
+        <Link href={`/scans/${scanId}/hosts`}>
+          <Button variant={'solid'} colorScheme="teal" size="sm" p={2}>
             Hosts Table
-          </Link>
-        </NextLink>
-        <NextLink
-          href={`/hostsmap?hosts=${JSON.stringify(scanHosts)}`}
-          passHref
-        >
-          <Link
-            as="button"
-            colorScheme="teal"
-            size="sm"
-            textDecoration="none"
-            p={2}
-            borderWidth={1}
-            borderRadius="md"
-            borderColor="teal.500"
-            _hover={{
-              backgroundColor: 'teal.500',
-              color: 'white',
-            }}
-          >
-            Hosts Map
-          </Link>
-        </NextLink>
-      </Flex>
+          </Button>
+        </Link>
+        <Link href={`/scans/${scanId}/map`}>
+          <Button variant={'solid'} size="sm" p={2}>
+            World Map
+          </Button>
+        </Link>
+      </Flex >
 
       <div ref={containerRef} style={{ width: '100%', height: '90%' }}></div>
       <NodeTooltip
