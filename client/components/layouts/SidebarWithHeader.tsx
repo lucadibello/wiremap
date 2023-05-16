@@ -27,7 +27,6 @@ import {
 import {
   FiHome,
   FiMenu,
-  FiBell,
   FiChevronDown,
   FiRadio,
   FiMessageCircle,
@@ -37,6 +36,10 @@ import { IconType } from 'react-icons'
 import { useSession } from 'next-auth/react'
 import { Session } from 'next-auth'
 import { signOut, signIn } from 'next-auth/react'
+import { ColorModeSwitcher } from '../ColorModeSwitcher'
+
+import Image from 'next/image';
+import base64Encode from '@/util/encode'
 
 interface LinkItemProps {
   name: string
@@ -52,7 +55,6 @@ const linkItems: Array<LinkItemProps> = [
 ]
 
 const profileItems: Array<Omit<LinkItemProps, 'icon'>> = [
-  { name: 'Settings', href: '/settings' },
 ]
 
 if (!process.env.NEXT_PUBLIC_API_ACCOUNT_PAGE) {
@@ -131,14 +133,26 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       h="full"
       {...rest}
     >
-      <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
-        <Text fontSize="2xl" fontWeight="bold">
-          Wiremap
-        </Text>
+      <Flex h="20" alignItems="center" mx="8" mb={5} justifyContent="space-between">
+        <Box pt={{ base: 4, md: 0 }}>
+          <Image
+            src={useColorModeValue('/logo-black.png', '/logo-white.png')}
+            height={50}
+            width={150}
+            alt="Wiremap logo"
+            priority={false}
+            style={{ height: "auto", width: "auto" }}
+          />
+        </Box>
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
       {linkItems.map(link => (
-        <NavItem key={link.name} icon={link.icon} href={link.href}>
+        <NavItem
+          key={link.name}
+          icon={link.icon}
+          href={link.href}
+          onClick={onClose}
+        >
           {link.name}
         </NavItem>
       ))}
@@ -196,6 +210,7 @@ interface MobileProps extends FlexProps {
 const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
   const bgColor = useColorModeValue('white', 'gray.900')
   const borderColor = useColorModeValue('gray.200', 'gray.700')
+  const subtitleColor = useColorModeValue('gray.600', 'gray.200')
 
   return (
     <Flex
@@ -216,22 +231,23 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
         aria-label="open menu"
         icon={<FiMenu />}
       />
-
-      <Text
+      <Box
         display={{ base: 'flex', md: 'none' }}
-        fontSize="2xl"
-        fontWeight="bold"
       >
-        Wiremap
-      </Text>
+        <Image
+          src={useColorModeValue('/logo-black.png', '/logo-white.png')}
+          height={50}
+          width={100}
+          priority={false}
+          alt="Wiremap logo"
+          style={{ height: "auto", width: "auto" }}
+        />
+      </Box>
 
       <HStack spacing={{ base: '0', md: '6' }}>
-        <IconButton
-          size="lg"
-          variant="ghost"
-          aria-label="open menu"
-          icon={<FiBell />}
-        />
+        {/* Color mode switcher */}
+        <ColorModeSwitcher />
+
         <Flex alignItems={'center'}>
           {status == 'authenticated' && session ? (
             <Menu>
@@ -246,7 +262,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                     src={
                       session.user?.image ||
                       'https://api.dicebear.com/6.x/bottts-neutral/svg?seed=' +
-                        session.user?.email
+                      base64Encode(session.user?.email || '')
                     }
                   />
                   <VStack
@@ -256,7 +272,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                     ml="2"
                   >
                     <Text fontSize="sm">{session?.user?.name}</Text>
-                    <Text fontSize="xs" color="gray.600">
+                    <Text fontSize="xs" color={subtitleColor}>
                       User
                     </Text>
                   </VStack>
@@ -294,7 +310,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
               rounded="md"
               colorScheme="teal"
               variant="outline"
-              onClick={() => signIn('keycloak')}
+              onClick={() => signIn('keycloak', { callbackUrl: '/homepage' })}
             >
               Login
             </Button>

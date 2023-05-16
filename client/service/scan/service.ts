@@ -1,4 +1,5 @@
 import { Host } from '../host/service'
+import { ApiResponse } from '../service'
 
 export type Scan = {
   id: number
@@ -6,7 +7,6 @@ export type Scan = {
   fileSize: number
   totalHosts: number
   totalPackets: number
-  hosts: Host[]
 
   // timestamps
   createdAt: Date
@@ -14,10 +14,8 @@ export type Scan = {
   deletedAt: Date
 }
 
-export type ApiResponse<T> = {
-  success: boolean
-  data: T
-  errors: string[]
+export type ScanWithHosts = Scan & {
+  hosts: Host[]
 }
 
 export type FileUploadApiResponse = ApiResponse<{
