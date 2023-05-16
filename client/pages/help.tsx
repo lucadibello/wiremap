@@ -11,7 +11,6 @@ import {
   AccordionPanel,
   AccordionIcon,
   useColorModeValue,
-  Container,
   Code,
   ListItem,
   UnorderedList,
@@ -33,19 +32,17 @@ const HelpPage: NextPageWithLayout = () => {
           'linear(to-t, teal.600, teal.700)'
         )}
       >
-        <Container maxW="container.xl">
-          <VStack align="start" spacing={6}>
-            <Heading as="h1" size="xl" color={textColor}>
-              Help and Documentation
-            </Heading>
+        <VStack align="start" spacing={6}>
+          <Heading as="h1" size="xl" color={textColor}>
+            Help and Documentation
+          </Heading>
 
-            <Text color={textColor}>
-              Welcome to our Help and Documentation page! Here you can find user
-              guides, FAQs, and troubleshooting tips for using our tool. If you
-              need further assistance, feel free to contact our support team.
-            </Text>
-          </VStack>
-        </Container>
+          <Text color={textColor}>
+            Welcome to our Help and Documentation page! Here you can find user
+            guides, FAQs, and troubleshooting tips for using our tool. If you
+            need further assistance, feel free to contact our support team.
+          </Text>
+        </VStack>
       </Box>
       <Box flex="1" p={4}>
         <VStack w="full" align="start" alignItems="center" spacing={6}>
