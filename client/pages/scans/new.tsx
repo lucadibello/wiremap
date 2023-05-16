@@ -84,7 +84,7 @@ const NewScanPage: NextPageWithLayout = () => {
 
 
   return (
-    <Flex direction="column" align="center" justify="center" h="100vh">
+    <Flex direction="column" align="center" justify="center" h="70vh">
       <Box textAlign={'center'}>
 
         {!isBusy ? (
