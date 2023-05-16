@@ -1,3 +1,4 @@
+import { convertFileSize, compactFilename } from '@/util/files';
 import { Box } from '@chakra-ui/react';
 import { useDropzone } from 'react-dropzone';
 
@@ -37,7 +38,7 @@ const PcapDropzone = ({ file, onDrop, onError }: PcapDropzoneProps) => {
 
       {file && (
         <p>
-          {file.name} - {file.size} bytes
+          {compactFilename(file.name)} - {convertFileSize(file.size)}
         </p>
       )}
 
