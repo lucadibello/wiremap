@@ -39,6 +39,7 @@ import { signOut, signIn } from 'next-auth/react'
 import { ColorModeSwitcher } from '../ColorModeSwitcher'
 
 import Image from 'next/image';
+import base64Encode from '@/util/encode'
 
 interface LinkItemProps {
   name: string
@@ -133,14 +134,16 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
       {...rest}
     >
       <Flex h="20" alignItems="center" mx="8" mb={5} justifyContent="space-between">
-        <Image
-          src={useColorModeValue('/logo-black.png', '/logo-white.png')}
-          height={50}
-          width={200}
-          alt="Wiremap logo"
-          priority={true}
-          style={{ height: "auto", width: "auto" }}
-        />
+        <Box pt={{ base: 4, md: 0 }}>
+          <Image
+            src={useColorModeValue('/logo-black.png', '/logo-white.png')}
+            height={50}
+            width={150}
+            alt="Wiremap logo"
+            priority={true}
+            style={{ height: "auto", width: "auto" }}
+          />
+        </Box>
         <CloseButton display={{ base: 'flex', md: 'none' }} onClick={onClose} />
       </Flex>
       {linkItems.map(link => (
@@ -234,7 +237,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
         <Image
           src={useColorModeValue('/logo-black.png', '/logo-white.png')}
           height={50}
-          width={150}
+          width={100}
           priority={true}
           alt="Wiremap logo"
           style={{ height: "auto", width: "auto" }}
@@ -259,7 +262,7 @@ const MobileNav = ({ onOpen, session, status, ...rest }: MobileProps) => {
                     src={
                       session.user?.image ||
                       'https://api.dicebear.com/6.x/bottts-neutral/svg?seed=' +
-                      session.user?.email
+                      base64Encode(session.user?.email || '')
                     }
                   />
                   <VStack
