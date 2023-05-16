@@ -22,7 +22,7 @@ const ScansPage: NextPageWithLayout = () => {
     getScans()
       .then(scans => setScans(scans))
       .catch(error => console.error(error))
-  }, [])
+  })
 
   const router = useRouter()
 

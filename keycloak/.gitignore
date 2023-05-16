@@ -3,4 +3,3 @@
 
 # From "config" folder, allow only the "realm.json" file
 config/*
-!config/realm.json
