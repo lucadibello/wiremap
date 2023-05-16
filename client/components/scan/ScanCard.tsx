@@ -45,7 +45,7 @@ const ScanCard = ({ id, scan, onView }: ScanCardProps) => {
           </Text>
 
           <HStack spacing={4}>
-            <Button colorScheme={buttonTheme} variant="outline" size="sm" onClick={onView}>
+            <Button colorScheme={buttonTheme} size="sm" onClick={onView}>
               View Scan
             </Button>
             <Link href={`/scans/${scan.id}/hosts}`}>

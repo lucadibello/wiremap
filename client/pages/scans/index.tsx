@@ -56,18 +56,22 @@ const ScansPage: NextPageWithLayout = () => {
         </VStack>
       </Flex>
 
-      <SimpleGrid columns={columns} spacing={6} w="100%">
-        {scans.map((scan, idx) => (
-          <ScanCard
-            id={idx + 1}
-            key={scan.id}
-            scan={scan}
-            onView={() => {
-              router.push(`/scans/${scan.id}`)
-            }}
-          />
-        ))}
-      </SimpleGrid>
+      {scans.length > 0 ? (
+        <SimpleGrid columns={columns} spacing={6} w="100%">
+          {scans.map((scan, idx) => (
+            <ScanCard
+              id={idx + 1}
+              key={scan.id}
+              scan={scan}
+              onView={() => {
+                router.push(`/scans/${scan.id}`)
+              }}
+            />
+          ))}
+        </SimpleGrid>
+      ) : (
+        <Text fontSize="xl">No scans found.</Text>
+      )}
     </VStack>
   )
 }
