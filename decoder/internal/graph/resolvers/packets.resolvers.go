@@ -273,7 +273,7 @@ func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInpu
 	edges := make([]*generated.PacketEdge, 0)
 	endCursor := ""
 	startCursor := ""
-	hasPreviousPage := false
+	hasPreviousPage := pagination.After != nil
 	hasNextPage := false
 	if len(packets) > 0 {
 		for _, packet := range packets {
@@ -290,39 +290,6 @@ func (r *queryResolver) Packets(ctx context.Context, input generated.PacketsInpu
 		startCursor = cursor.NewCursor(packets[0].ID, fmt.Sprintf("%d", packets[0].FlowID)) // Cursor of the first packet
 		lastPacket := packets[len(packets)-1]
 		endCursor = cursor.NewCursor(lastPacket.ID, fmt.Sprintf("%d", lastPacket.FlowID)) // Cursor of the last packet
-
-		if packets[0].FlowID > 0 {
-			// Check if pagination is enabled
-			if pagination != nil {
-				fmt.Println(pagination.After)
-
-				// If pagination is enabled, check if there are previous pages
-				hasPreviousPage = true
-
-				// Check if there are previous pages
-				if pagination.After != nil {
-
-					fmt.Println("Checking if there are previous pages")
-
-					// Try to decode cursor
-					cursor, err := cursor.DecodeCursor(pagination.After)
-
-					// Check if the cursor is valid
-					if err != nil {
-						// Check if the cursor is valid
-						if cursor.FlowID > 0 {
-							hasPreviousPage = true
-						} else {
-							hasPreviousPage = false
-						}
-					} else {
-						hasPreviousPage = false
-					}
-				}
-			} else {
-				hasPreviousPage = false
-			}
-		}
 
 		if lastPacket.FlowID < totalCount {
 			hasNextPage = true
