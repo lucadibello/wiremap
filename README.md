@@ -1,11 +1,11 @@
 # Wiremap <!-- omit in toc -->
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./doc/logo/logo-white.png">
-    <source media="(prefers-color-scheme: white)" srcset="./doc/logo/logo-black.png">
-    <img alt="Wiremap logo" src="./doc/logo/logo-black.png">
-  </picture>
+	<picture>
+		<source media="(prefers-color-scheme: dark)" srcset="./doc/logo/logo-white.png">
+		<source media="(prefers-color-scheme: light)" srcset="./doc/logo/logo-black.png">
+		<img alt="Wiremap logo" src="./doc/logo/logo-black.png" />
+	</picture>
 </p>
 
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
