@@ -1,42 +1,52 @@
 # Wiremap <!-- omit in toc -->
 
-<p align="center">
-	<img alt="Wiremap logo" src="./doc/logo/logo.png" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./doc/logo/logo-white.png">
+	<source media="(prefers-color-scheme: white)" srcset="./doc/logo/logo-black.png">
+  <img alt="Wiremap logo" src="./doc/logo/logo-white.png">
+</picture>
+
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 
 ## Table of Contents <!-- omit in toc -->
 
-- [1. System architecture](#1-system-architecture)
-- [2. Tech stack](#2-tech-stack)
-	- [2.1. Frontend](#21-frontend)
-	- [2.2. Backend](#22-backend)
-		- [2.2.1. Decoder Microservice](#221-decoder-microservice)
-		- [2.2.2. Recorder microservice](#222-recorder-microservice)
-		- [2.2.3. API gateway](#223-api-gateway)
-		- [2.2.4. Keycloak](#224-keycloak)
-- [3. Getting started](#3-getting-started)
-- [4. Wiremap inner workings](#4-wiremap-inner-workings)
-	- [4.1. GraphQL federation diagram](#41-graphql-federation-diagram)
-		- [4.1.1. `decoder` GraphQL diagram](#411-decoder-graphql-diagram)
-		- [4.1.2. `recorder` GraphQL diagram](#412-recorder-graphql-diagram)
-	- [4.2. Client authentication flow](#42-client-authentication-flow)
-	- [4.3. Client file upload through the API Gateway](#43-client-file-upload-through-the-api-gateway)
-	- [4.4. PCAP file decoding, scanning and indexing](#44-pcap-file-decoding-scanning-and-indexing)
-- [5. Directory structure](#5-directory-structure)
-- [6. Additional tools](#6-additional-tools)
+- [1. Showcase video](#1-showcase-video)
+- [2. System architecture](#2-system-architecture)
+- [3. Tech stack](#3-tech-stack)
+	- [3.1. Frontend](#31-frontend)
+	- [3.2. Backend](#32-backend)
+		- [3.2.1. Decoder Microservice](#321-decoder-microservice)
+		- [3.2.2. Recorder microservice](#322-recorder-microservice)
+		- [3.2.3. API gateway](#323-api-gateway)
+		- [3.2.4. Keycloak](#324-keycloak)
+- [4. Getting started](#4-getting-started)
+- [5. Wiremap inner workings](#5-wiremap-inner-workings)
+	- [5.1. GraphQL federation diagram](#51-graphql-federation-diagram)
+		- [5.1.1. `decoder` GraphQL diagram](#511-decoder-graphql-diagram)
+		- [5.1.2. `recorder` GraphQL diagram](#512-recorder-graphql-diagram)
+	- [5.2. Client authentication flow](#52-client-authentication-flow)
+	- [5.3. Client file upload through the API Gateway](#53-client-file-upload-through-the-api-gateway)
+	- [5.4. PCAP file decoding, scanning and indexing](#54-pcap-file-decoding-scanning-and-indexing)
+- [6. Directory structure](#6-directory-structure)
+- [7. Additional tools](#7-additional-tools)
 
-## 1. System architecture
+## 1. Showcase video
+
+[![Wiremap showcase video](./doc/assets/images/showcase-video.png)](https://www.youtube.com/watch?v=Z3Z3X6Z3Z3w)
+
+To see more screenshots, visit the [showcase](./doc/showcase/README.md) directory.
+
+## 2. System architecture
 
 <p align="center">
 	<img alt="Wiremap system architecture" src="./doc/diagrams/system-architecture.png" />
 </p>
 
-## 2. Tech stack
+## 3. Tech stack
 
 The project is divided into two parts: the frontend and the backend. The frontend is a [Next.js](https://nextjs.org/) application written in [TypeScript](https://www.typescriptlang.org/) and the backend is a set of microservices written in [Go](https://golang.org/). The communication between the frontend and the backend is done through a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway, which provides a single API endpoint for all clients. This approach simplifies the communication between clients and services and makes it easier to scale the system horizontally as needed. The authentication is done through [Keycloak](https://www.keycloak.org/), an open-source identity and access management solution.
 
-### 2.1. Frontend
+### 3.1. Frontend
 
 In the frontend, we use [React](https://reactjs.org/) with [TypeScript](https://www.typescriptlang.org/) and [Chakra UI](https://chakra-ui.com/) to build a modern and responsive user interface. The communication with the backend is done through [Apollo Client](https://www.apollographql.com/docs/react/), which provides a simple and powerful way to query the data. To cache the data, we use [Stale While Revalidate](https://swr.vercel.app/), which provides a great user experience by showing the cached data while fetching the latest data from the server.
 
@@ -47,7 +57,7 @@ In the frontend, we use [React](https://reactjs.org/) with [TypeScript](https://
 - [Apollo Client](https://www.apollographql.com/docs/react/)
 - [Stale While Revalidate](https://swr.vercel.app/)
 
-### 2.2. Backend
+### 3.2. Backend
 
 The backend has a microservice architecture, with two services:
 
@@ -64,7 +74,7 @@ By using these technologies, we have created a scalable, secure and maintainable
 
 In addition, all the GraphQL queries follows [relay.dev Cursor Connections Specification](https://relay.dev/graphql/connections.htm) to provide a standardized way to paginate through the data.
 
-#### 2.2.1. Decoder Microservice
+#### 3.2.1. Decoder Microservice
 
 Decodes PCAP files and stores the extracted packets into ElasticSearch. It also provides a GraphQL API to query the data.
 
@@ -76,7 +86,7 @@ Tech stack:
 - [gopacket](https://github.com/google/gopacket)
 - [gRPC](https://grpc.io/)
 
-#### 2.2.2. Recorder microservice
+#### 3.2.2. Recorder microservice
 
 Keeps track of the scanned PCAP files and the hosts that were found during the scan. It also provides a GraphQL API to query the data.
   
@@ -88,11 +98,11 @@ Tech stack:
 - [Ent](https://entgo.io/)
 - [gRPC](https://grpc.io/)
 
-#### 2.2.3. API gateway
+#### 3.2.3. API gateway
 
 The API gateway is a [GraphQL Federation](https://www.apollographql.com/docs/federation/) gateway that provides a single API endpoint for all the clients. The router is self-hosted using [Apollo Router](https://www.apollographql.com/docs/router/) which provides a precompiled Rust binary that runs as a standalone server. It includes a built-in [OpenTelemetry](https://opentelemetry.io/) collector that can be used to collect metrics and traces from the services and also [Apollo Studio Explorer](https://www.apollographql.com/docs/studio/explorer/) which provides a web interface to explore and query the supergraph.
 
-#### 2.2.4. Keycloak
+#### 3.2.4. Keycloak
 
 While traditional JWT tokens can provide a simple and lightweight way to handle user authentication and authorization, they can be difficult to manage and secure at scale. Keycloak provides a centralized and scalable solution that simplifies user management and enables fine-grained access control across our services (see [Keycloak documentation](https://www.keycloak.org/documentation.html)).
 
@@ -102,17 +112,17 @@ Another advantage of Keycloak is that it supports OAuth 2.0 and OpenID Connect p
 
 In summary, Keycloak provides a comprehensive and secure solution for user authentication and authorization, with features like centralized user management, fine-grained access control, and support for modern authentication protocols. These features make it easier to implement secure and scalable authentication in our services, which is why we chose to use Keycloak in our project.
 
-## 3. Getting started
+## 4. Getting started
 
 Please, follow the [Getting Started Guide](./doc/getting-started-guide/getting-started.md) to run the project.
 
 The guide will walk you through the process of setting up the project and running it locally.
 
-## 4. Wiremap inner workings
+## 5. Wiremap inner workings
 
 In this section, we will describe the inner workings of *Wiremap*. We will start by describing how we integrated Keycloak with the client and microservices. Then, we will describe how we implemented the file upload process and, at last, will be described how a file scan is performed in *Wiremap*.
 
-### 4.1. GraphQL federation diagram
+### 5.1. GraphQL federation diagram
 
 This diagram shows the resulting GraphQL schema after the federation process:
 
@@ -120,19 +130,19 @@ This diagram shows the resulting GraphQL schema after the federation process:
 
 As we can see, the `decoder` and `recorder` services are federated to the `router` service. The `router` service is the only service exposed to the client. The `router` service is responsible for routing the requests to the correct service.
 
-#### 4.1.1. `decoder` GraphQL diagram
+#### 5.1.1. `decoder` GraphQL diagram
 
 This diagram shows the GraphQL schema of the `decoder` service:
 
 ![Decoder GraphQL diagram](./doc/diagrams/graphql-decoder.png)
 
-#### 4.1.2. `recorder` GraphQL diagram
+#### 5.1.2. `recorder` GraphQL diagram
 
 This diagram shows the GraphQL schema of the `recorder` service:
 
 ![Recorder GraphQL diagram](./doc/diagrams/graphql-recorder.png)
 
-### 4.2. Client authentication flow
+### 5.2. Client authentication flow
 
 In *Wiremap*, the clients authenticates using [OpenID Connect](https://openid.net/connect/) protocol against `wiremap` realm in Keycloak.
 
@@ -140,7 +150,7 @@ In the following diagram, we can see the authentication flow of a client interac
 
 ![Authentication flow](./doc/diagrams/authentication-flow.png)
 
-### 4.3. Client file upload through the API Gateway
+### 5.3. Client file upload through the API Gateway
 
 To optimize file uploading in the decoder service, we use a two-step process inspired by Google and Amazon APIs. When a user wants to upload a file, they first send a request to the API Gateway with the file metadata. The API Gateway then returns a signed URL, which the user can use to upload the file directly to the decoder service. This approach has two main advantages:
 
@@ -154,7 +164,7 @@ The following diagram shows the two-step process for uploading a file:
 
 > Apollo published a [blog post](https://www.apollographql.com/blog/backend/file-uploads/file-upload-best-practices/) about the best practices for file uploading in GraphQL-based services.
 
-### 4.4. PCAP file decoding, scanning and indexing
+### 5.4. PCAP file decoding, scanning and indexing
 
 The following diagram provides an overview of the decoding, scanning, and indexing process of a PCAP file. Once the client uploads the file, it sends a `startScan` mutation to the decoder service, specifying the file ID that the user wants to scan. The router then dispatches this request to the decoder service, which begins the decoding process.
 
@@ -166,7 +176,7 @@ Once the decoding process is complete, a network graph is generated and saved in
 
 ![PCAP file decoding, scanning and indexing](./doc/diagrams/scan-flow.png)
 
-## 5. Directory structure
+## 6. Directory structure
 
 The following diagram shows the directory structure of the project:
 
@@ -181,6 +191,6 @@ The following diagram shows the directory structure of the project:
 └── doc # Documentation (diagrams, etc.)
 ```
 
-## 6. Additional tools
+## 7. Additional tools
 
 - [**Snyk**](https://snyk.io/) - Snyk is a developer-first platform that helps developers use open source code and stay secure. Snyk’s CLI and CI/CD plugins identify vulnerabilities and license issues in open source dependencies, helping developers fix them early in the development process.
