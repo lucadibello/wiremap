@@ -29,8 +29,9 @@
 	- [5.2. Client authentication flow](#52-client-authentication-flow)
 	- [5.3. Client file upload through the API Gateway](#53-client-file-upload-through-the-api-gateway)
 	- [5.4. PCAP file decoding, scanning and indexing](#54-pcap-file-decoding-scanning-and-indexing)
-- [6. Directory structure](#6-directory-structure)
-- [7. Additional tools](#7-additional-tools)
+- [6. Additional material](#6-additional-material)
+- [7. Directory structure](#7-directory-structure)
+- [8. Additional tools](#8-additional-tools)
 
 ## 1. Showcase video
 
@@ -178,7 +179,19 @@ Once the decoding process is complete, a network graph is generated and saved in
 
 ![PCAP file decoding, scanning and indexing](./doc/diagrams/scan-flow.png)
 
-## 6. Directory structure
+## 6. Additional material
+
+- User guides
+  - [Getting started guide](./doc/getting-started-guide/getting-started.md)
+  - [`decoder` microservice configuration guide](./decoder/configs/README.md)
+  - [`recorder` microservice configuration guide](./recorder/configs/README.md)
+- Academic material
+  - Paper: [Wiremap: Sistema di gestione sicurezza per reti IT e OT (italian)](./doc/paper/Babbucci_DiBello_rapporto.pdf)
+  - Poster: [Wiremap poster (italian)](./doc/poster/poster.pdf)
+  - Presentation: [Wiremap presentation (italian)](./doc/presentation/Wiremap-Presentation-Ita.pdf)
+  - SUPSI bibliography metadata: [Wiremap bibliography metadata (italian)](./doc/supsi-bibliography-metadata/MetadatiBibliotecaSUPSI_DTI.pdf)
+
+## 7. Directory structure
 
 The following diagram shows the directory structure of the project:
 
@@ -193,6 +206,6 @@ The following diagram shows the directory structure of the project:
 └── doc # Documentation (diagrams, etc.)
 ```
 
-## 7. Additional tools
+## 8. Additional tools
 
 - [**Snyk**](https://snyk.io/) - Snyk is a developer-first platform that helps developers use open source code and stay secure. Snyk’s CLI and CI/CD plugins identify vulnerabilities and license issues in open source dependencies, helping developers fix them early in the development process.
