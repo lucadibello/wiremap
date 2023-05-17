@@ -187,7 +187,7 @@ Once the decoding process is complete, a network graph is generated and saved in
   - [`recorder` microservice configuration guide](./recorder/configs/README.md)
 - Academic material
   - Paper: [Wiremap: Sistema di gestione sicurezza per reti IT e OT (italian)](./doc/paper/Babbucci_DiBello_rapporto.pdf)
-  - Poster: [Wiremap poster (italian)](./doc/poster/poster.pdf)
+  - Poster: [Wiremap poster (italian)](./doc/poster/Wiremap-Poster-SUPSI-ita.pdf)
   - Presentation: [Wiremap presentation (italian)](./doc/presentation/Wiremap-Presentation-Ita.pdf)
   - SUPSI bibliography metadata: [Wiremap bibliography metadata (italian)](./doc/supsi-bibliography-metadata/MetadatiBibliotecaSUPSI_DTI.pdf)
 
