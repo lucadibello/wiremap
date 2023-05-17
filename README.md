@@ -1,10 +1,12 @@
 # Wiremap <!-- omit in toc -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./doc/logo/logo-white.png">
-	<source media="(prefers-color-scheme: white)" srcset="./doc/logo/logo-black.png">
-  <img alt="Wiremap logo" src="./doc/logo/logo-white.png">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./doc/logo/logo-white.png">
+    <source media="(prefers-color-scheme: white)" srcset="./doc/logo/logo-black.png">
+    <img alt="Wiremap logo" src="./doc/logo/logo-black.png">
+  </picture>
+</p>
 
 <p align="center"><strong>🛰️ A sophisticated network mapper and analyser</strong></p>
 
@@ -32,7 +34,7 @@
 
 ## 1. Showcase video
 
-[![Wiremap showcase video](./doc/assets/images/showcase-video.png)](https://www.youtube.com/watch?v=Z3Z3X6Z3Z3w)
+https://github.com/lucadibello/Wiremap/assets/37295664/80f44d00-31cb-4642-99fa-2ecde8475deb
 
 To see more screenshots, visit the [showcase](./doc/showcase/README.md) directory.
 
