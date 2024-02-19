@@ -30,7 +30,7 @@
     "eslint-config-next": "13.2.4",
     "framer-motion": "^10.10.0",
     "graphql": "^16.6.0",
-    "ip": "^1.1.8",
+    "ip": "^1.1.9",
     "next": "13.2.4",
     "next-auth": "^4.22.1",
     "re-resizable": "^6.9.9",
