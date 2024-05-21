@@ -27,7 +27,7 @@
     "crypto-hash": "^2.0.1",
     "d3-color": "3.1.0",
     "eslint": "8.37.0",
-    "eslint-config-next": "13.2.4",
+    "eslint-config-next": "13.3.0",
     "framer-motion": "^10.10.0",
     "graphql": "^16.6.0",
     "ip": "^1.1.8",
